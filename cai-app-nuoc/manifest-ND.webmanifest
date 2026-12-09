@@ -1,0 +1,25 @@
+{
+  "id": "/ghi-so-nuoc/cai-app-nuoc-test/nd-v1",
+  "name": "Ghi Chỉ Số Nước - ND",
+  "short_name": "NƯỚC ND",
+  "description": "Ứng dụng ghi chỉ số nước – Khu đô thị Nghĩa Đô",
+  "start_url": "/ghi-so-nuoc/r1135-v20-direct.html?project=ND",
+  "scope": "/ghi-so-nuoc/",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#23679d",
+  "icons": [
+    {
+      "src": "../icon-module-v2/pwa-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-module-v2/pwa-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

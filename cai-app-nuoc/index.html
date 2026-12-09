@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#23679d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GHI CHỈ SỐ NƯỚC"><link rel="apple-touch-icon" href="../icon-module-v2/pwa-icon-192.png"><link rel="icon" href="../icon-module-v2/pwa-icon-192.png"><title>Cài ứng dụng ghi chỉ số nước</title>
+<script>
+window.waterPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.waterPrompt=e;window.dispatchEvent(new Event('water-ready'));});
+const params=new URLSearchParams(location.search);
+const project=String(params.get('project')||params.get('projectId')||'').trim().toUpperCase();
+const valid=/^[A-Z0-9_-]{2,40}$/.test(project);
+const target=new URL('../r1135-v20-direct.html',location.href);
+if(valid){target.searchParams.set('project',project);document.querySelector('meta[name="apple-mobile-web-app-title"]').content='NƯỚC '+project;if(project==='ND'){const l=document.createElement('link');l.rel='manifest';l.href='./manifest-ND.webmanifest';document.head.appendChild(l);}}
+if(valid&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)){location.replace(target.href);}
+</script><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;background:#edf6ff;color:#123b65;font:15px/1.5 system-ui,Arial,sans-serif}.card{width:min(100%,440px);background:white;border:1px solid #d4e5f4;border-radius:22px;padding:22px;text-align:center;box-shadow:0 12px 36px #123b651c}img{width:120px;height:120px;border-radius:22px}h1{font-size:21px;margin:12px 0 2px}p{margin:5px 0}.status{background:#f0f7ff;border-radius:12px;padding:12px;text-align:left;margin:16px 0}button,a{display:block;width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #23679d;font:700 15px system-ui;text-decoration:none}button{background:#23679d;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}a{color:#23679d}.guide{text-align:left;font-size:13px;color:#405a72;margin-top:16px}.foot{font-size:12px;color:#64748b;margin-top:15px}</style></head>
+<body><main class="card"><img src="../icon-module-v2/pwa-icon-512.png" alt="Ghi chỉ số nước"><h1>GHI CHỈ SỐ NƯỚC</h1><p id="projectLabel"></p><div id="status" class="status" role="status" aria-live="polite">Chọn cài ICON hoặc mở ứng dụng.</div><button id="install" type="button">CÀI ICON</button><a id="open">MỞ APP</a><div class="guide"><p><b>Android:</b> Chrome → ⋮ → Cài đặt ứng dụng hoặc Thêm vào màn hình chính.</p><p><b>iPhone/iPad:</b> Safari → Chia sẻ → Thêm vào Màn hình chính → Thêm.</p><p><b>Windows:</b> Chrome/Edge → menu → Cài đặt trang này dưới dạng ứng dụng.</p><p>Nếu mở từ Zalo, chọn mở bằng Chrome hoặc Safari trước.</p></div><div class="foot">Bộ cài chung · V2 – 09/12/2026</div></main><script>
+(()=>{'use strict';
+const status=document.querySelector('#status'),btn=document.querySelector('#install'),open=document.querySelector('#open');
+document.querySelector('#projectLabel').textContent=valid?'Dự án: '+project:'Chưa xác định dự án';
+if(!valid){status.textContent='Link cài chưa có mã PROJECT_ID hợp lệ. Hãy mở link cài của dự án.';btn.disabled=true;open.hidden=true;open.style.display='none';return;}
+open.href=target.href;
+let installed=false,ready=project==='ND',failed=false;
+const guide='Nếu không hiện hộp cài, sử dụng menu trình duyệt theo hướng dẫn bên dưới.';
+function render(){if(installed)return;btn.disabled=false;btn.textContent='CÀI ICON';if(failed){status.textContent='Chưa chuẩn bị được bộ cài. Bấm CÀI ICON để thử lại.';return;}if(!ready){btn.disabled=true;status.textContent='Đang chuẩn bị bộ cài…';return;}status.textContent=window.waterPrompt?'Sẵn sàng cài ICON.':guide;}
+window.addEventListener('water-ready',render);
+window.addEventListener('appinstalled',()=>{installed=true;window.waterPrompt=null;btn.disabled=true;btn.textContent='ĐÃ CÀI ICON';status.textContent='Đã nhận xác nhận cài đặt. Mở NƯỚC '+project+' từ màn hình chính hoặc danh sách ứng dụng.';});
+btn.addEventListener('click',async()=>{if(failed){location.reload();return;}const e=window.waterPrompt;if(!e){status.textContent='Hãy cài bằng menu Chrome/Edge hoặc nút Chia sẻ của Safari theo hướng dẫn bên dưới.';return;}window.waterPrompt=null;btn.disabled=true;try{await e.prompt();const c=await e.userChoice;if(!installed){render();status.textContent=c.outcome==='accepted'?'Đã chấp nhận yêu cầu. Kiểm tra ICON NƯỚC '+project+' trên thiết bị.':'Đã hủy cài đặt.';}}catch(_){render();}});
+const workerURL=new URL('./sw.js',location.href).href;
+function controlled(){return navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL===workerURL;}
+function waitControl(){return new Promise((resolve,reject)=>{if(controlled()){resolve();return;}let timer;const finish=()=>{clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',check);};const check=()=>{if(controlled()){finish();resolve();}};navigator.serviceWorker.addEventListener('controllerchange',check);timer=setTimeout(()=>{finish();reject(new Error('CONTROL_TIMEOUT'));},8000);check();});}
+async function setup(){try{if(!('serviceWorker' in navigator))throw new Error('NO_SW');await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});if(project==='ND')return;await waitControl();const url=new URL('./manifest-project.webmanifest',location.href);url.searchParams.set('project',project);const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('MANIFEST_HTTP');const m=await r.json();if(new URL(m.start_url,location.origin).href!==target.href||m.id!=='/ghi-so-nuoc/cai-app-nuoc/app-id/'+project)throw new Error('MANIFEST_MISMATCH');const link=document.createElement('link');link.rel='manifest';link.href=url.href;document.head.appendChild(link);ready=true;render();}catch(_){if(project==='ND'){if(!installed)status.textContent=guide;return;}failed=true;render();}}
+render();setup();
+})();
+</script></body></html>
