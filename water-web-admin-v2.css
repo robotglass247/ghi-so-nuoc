@@ -134,3 +134,38 @@ body.webCompact.webAdminV2 .dmGroupsTable th:last-child,body.webCompact.webAdmin
 /* V2.8: continuous draft list, scroll only */
 body.webCompact.webAdminV2 #dmVisibleCount{font-size:12px;color:#45647b;font-weight:600}
 body.webCompact.webAdminV2 .dmPreviewTable{max-height:360px!important;overflow:auto!important}
+
+/* V2.12: dedicated compact meter-data workspace, no pagination */
+body.webCompact.webAdminV2 #webCatalog.dmMode{padding:7px!important}
+body.webCompact.webAdminV2 .dmMode>.catToolbar{margin-bottom:4px!important}
+body.webCompact.webAdminV2 .dmMode>.catToolbar .catActions{display:none!important}
+body.webCompact.webAdminV2 .dmMode .dmPanel{margin:0!important;border:0!important;padding:3px!important;background:#fff!important}
+body.webCompact.webAdminV2 .dmMode .dmHead{margin:0 0 5px!important;padding:3px 0;border-bottom:1px solid #e0e9ef}
+body.webCompact.webAdminV2 .dmMode .dmHead h3{margin:0!important;font-size:13px!important}
+body.webCompact.webAdminV2 .dmMode .dmSetup{grid-template-columns:minmax(100px,1fr) minmax(140px,2fr);gap:6px;margin:4px 0!important}
+body.webCompact.webAdminV2 .dmMode .dmSetup label{gap:2px;font-size:11.5px}
+body.webCompact.webAdminV2 .dmMode .dmHelp{margin:3px 0!important;font-size:11px!important;line-height:1.35!important}
+body.webCompact.webAdminV2 .dmMode .dmGroupsTable{margin-top:4px!important;max-height:148px!important}
+body.webCompact.webAdminV2 .dmMode .dmActions{margin:5px 0!important}
+body.webCompact.webAdminV2 .dmMode .dmPanel input:not([type=file]){height:27px!important;padding:3px 6px!important;font-size:12px!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewHead{gap:6px;margin:6px 0 3px!important;padding-top:5px;border-top:1px solid #e0e9ef}
+body.webCompact.webAdminV2 .dmMode .dmPreviewHead b{font-size:13px;color:#193b54}
+body.webCompact.webAdminV2 .dmMode #dmVisibleCount{margin-right:auto;font-size:11.5px}
+body.webCompact.webAdminV2 .dmMode .dmPreviewFilters{margin:4px 0!important;gap:5px!important;grid-template-columns:minmax(85px,1fr) minmax(70px,.65fr) minmax(70px,.65fr) minmax(120px,1.35fr) auto!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewFilters label{gap:2px;margin:0!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewFilters select{height:27px!important;min-height:27px!important}
+body.webCompact.webAdminV2 .dmMode .dmFloorStats{margin:4px 0!important;padding:4px 6px!important;font-size:11.5px}
+body.webCompact.webAdminV2 .dmMode #dmStatus{margin:4px 0!important;font-size:11.5px}
+body.webCompact.webAdminV2 .dmMode #dmStatus:empty{display:none}
+body.webCompact.webAdminV2 .dmMode .dmPreviewTable{max-height:max(190px,calc(100dvh - 440px))!important;overflow:auto!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewTable table{table-layout:fixed!important;min-width:650px!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewTable th:first-child,body.webCompact.webAdminV2 .dmMode .dmPreviewTable td:first-child{width:42px!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewTable th:nth-child(2),body.webCompact.webAdminV2 .dmMode .dmPreviewTable td:nth-child(2){width:12%!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewTable th:nth-child(3),body.webCompact.webAdminV2 .dmMode .dmPreviewTable td:nth-child(3),body.webCompact.webAdminV2 .dmMode .dmPreviewTable th:nth-child(4),body.webCompact.webAdminV2 .dmMode .dmPreviewTable td:nth-child(4){width:10%!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewTable th:last-child,body.webCompact.webAdminV2 .dmMode .dmPreviewTable td:last-child{width:66px!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewTable td,body.webCompact.webAdminV2 .dmMode .dmGroupsTable td{padding:3px 5px!important}
+body.webCompact.webAdminV2 .dmMode .dmPreviewTable th,body.webCompact.webAdminV2 .dmMode .dmGroupsTable th{height:28px!important;padding:4px 5px!important}
+body.webCompact.webAdminV2 .dmMode .dmFoot{margin:4px 0!important}
+body.webCompact.webAdminV2 .dmMode:has(#dmSetupBody[hidden]) .dmPreviewTable{max-height:max(220px,calc(100dvh - 290px))!important}
+body.webCompact.webAdminV2 .dmMode #catNote{margin-top:4px!important;font-size:11px!important}
+@media(max-width:760px){body.webCompact.webAdminV2 .dmMode .dmSetup{grid-template-columns:1fr}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.webCompact.webAdminV2 .dmMode .dmPreviewTable{max-height:48vh!important}body.webCompact.webAdminV2 .dmMode:has(#dmSetupBody[hidden]) .dmPreviewTable{max-height:55vh!important}}
