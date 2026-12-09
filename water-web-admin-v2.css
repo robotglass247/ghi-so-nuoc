@@ -89,3 +89,15 @@ body.webCompact.webAdminV2 [hidden]{display:none!important}
 @media(max-width:1050px){body.webAdmin.webAdminV2.webCompact>.webLayout{grid-template-columns:190px minmax(0,1fr)!important}}
 @media(max-width:760px){body.webAdmin.webAdminV2.webCompact>.webLayout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}body.webAdmin.webAdminV2.webCompact .webLayout>.wrap{padding:8px!important}body.webAdmin.webAdminV2.webCompact .webLayout>.webNav{padding:5px!important;gap:4px!important}body.webCompact.webAdminV2 .webNav details{min-width:145px!important;border-bottom:0!important}body.webCompact.webAdminV2 .topin{min-height:46px!important;padding:5px 8px!important}body.webCompact.webAdminV2 .brand b{font-size:13px!important}body.webCompact.webAdminV2 .webLogo{width:30px!important;height:30px!important}body.webCompact.webAdminV2 .webTitle h1{font-size:17px!important}body.webCompact.webAdminV2 .summary>.overview .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.webCompact.webAdminV2 .webPeriod .status{flex-basis:100%!important}body.webCompact.webAdminV2 .projectPhotoBox{grid-template-columns:minmax(0,1fr)!important}body.webCompact.webAdminV2 .projectPhotoPreview{max-width:220px!important}body.webCompact.webAdminV2 .webPeriod select,body.webCompact.webAdminV2 .webPeriod button,body.webCompact.webAdminV2 .webCatalog button{min-height:36px!important}}
 @media(max-width:380px){body.webCompact.webAdminV2 .catProjectGrid{grid-template-columns:minmax(0,1fr)!important}}
+
+/* V2.5 project edit mode: shared Save/Close toolbar */
+body.webCompact.webAdminV2 .projectEditActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 0;border-top:1px solid #dce7ef;margin-top:8px}
+body.webCompact.webAdminV2 #projectEditStatus{font-size:12px;color:#365d76;flex:1;min-width:120px;overflow-wrap:anywhere}
+body.webCompact.webAdminV2 .projectEditActions button{min-width:72px;min-height:32px!important;font-weight:700!important}
+body.webCompact.webAdminV2 #projectEdit,body.webCompact.webAdminV2 #projectSave{background:#12618e;color:#fff;border-color:#12618e}
+body.webCompact.webAdminV2 #projectClose{background:#fff;color:#365d76}
+body.webCompact.webAdminV2 .projectInputField{display:flex;flex-direction:column;gap:2px}
+body.webCompact.webAdminV2 .projectInputField input,body.webCompact.webAdminV2 .projectInputField select,body.webCompact.webAdminV2 .projectInputField textarea{width:100%;min-width:0;min-height:32px;border:1px solid #b6ccdc;border-radius:5px;background:#fff;padding:5px 8px;font:600 13px/1.35 "Segoe UI",Tahoma,Arial,sans-serif;color:#193b54}
+body.webCompact.webAdminV2 .projectInputField textarea{resize:vertical}
+body.webCompact.webAdminV2 .projectInputField :focus{outline:2px solid #8bc4e5;outline-offset:1px}
+body.webCompact.webAdminV2 .projectEditActions[hidden]{display:none!important}

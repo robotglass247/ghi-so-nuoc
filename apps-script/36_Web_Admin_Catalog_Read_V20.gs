@@ -13,7 +13,7 @@ function waterBqlCatalogListV20_(p,g,requestId){
   const values=n?sh.getRange(3,2,n,6).getDisplayValues():[];
   const catalog=[];
   values.forEach(function(r){const tower=String(r[0]||'').trim(),floor=String(r[1]||'').trim(),apartment=String(r[2]||'').trim(),meter=String(r[3]||'').trim(),qr=String(r[5]||'').trim();if(!tower&&!floor&&!apartment&&!meter)return;catalog.push({tower:tower,floor:floor,apartment:apartment,meter:meter,qr:qr});});
-  return {type:'WATER_BQL_ACTION_RESULT',requestId:requestId,ok:true,projectId:g.projectId,info:{name:a[1],address:a[2],unit:a[3],manager:a[4],status:a[5],startDay:a[6],endDay:a[7],notes:a[9],avgMonths:a[12],imageUrl:a[11]},catalog:catalog};
+  return {type:'WATER_BQL_ACTION_RESULT',requestId:requestId,ok:true,projectId:g.projectId,info:waterWebProjectInfoFromRowV20_(a),infoVersion:waterWebProjectInfoVersionV20_(a),catalog:catalog};
 }
 
 /** Project image read/upload with existing manager and registry isolation checks. */
@@ -55,6 +55,41 @@ function waterWebProjectImageV20_(p,g,requestId,action){
     const url='https://drive.google.com/file/d/'+file.getId()+'/view';
     cell.setValue(url);committed=true;SpreadsheetApp.flush();
     result.imageUrl=url;return result;
+  }catch(e){if(file&&!committed){try{file.setTrashed(true)}catch(_){}}throw e}
+  finally{lock.releaseLock()}
+}
+
+/** V2.5: one save for editable project information and optional image. */
+function waterWebProjectInfoFromRowV20_(a){
+  return {name:a[1],address:a[2],unit:a[3],manager:a[4],status:a[5],startDay:a[6],endDay:a[7],notes:a[9],imageUrl:a[11],avgMonths:a[12]};
+}
+function waterWebProjectInfoVersionV20_(a){
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify([a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[9],a[11],a[12]]))).replace(/=+$/g,'');
+}
+function waterWebProjectValidateInfoV20_(p){
+  let x;try{x=JSON.parse(String(p.info||''))}catch(e){throw new Error('Dữ liệu thông tin dự án không hợp lệ.')}
+  if(!x||typeof x!=='object'||Array.isArray(x))throw new Error('Thiếu thông tin dự án.');
+  function clean(k,max){if(typeof x[k]!=='string')throw new Error('Thiếu trường '+k);const s=x[k].trim();if(s.length>max||/^[=+@\-]/.test(s)||/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(s))throw new Error('Nội dung '+k+' không hợp lệ hoặc quá dài.');return s}
+  const start=Number(x.startDay),end=Number(x.endDay),avg=Number(x.avgMonths);
+  if(!Number.isInteger(start)||start<1||start>31||!Number.isInteger(end)||end<start||end>31||![2,3].includes(avg))throw new Error('Ngày ghi phải từ 1–31, kết thúc không trước bắt đầu; bình quân 2 hoặc 3 tháng.');
+  return {address:clean('address',300),unit:clean('unit',150),manager:clean('manager',120),startDay:start,endDay:end,avgMonths:avg,notes:clean('notes',500)};
+}
+function waterWebProjectInfoSaveV20_(p,g,requestId){
+  const x=waterWebProjectValidateInfoV20_(p),ctx=waterWebProjectImageContextV20_(g),raw=String(p.imageData||'');
+  let bytes=null;
+  if(raw){if(raw.length>1400000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(raw))throw new Error('Ảnh JPEG không hợp lệ hoặc quá lớn.');bytes=Utilities.base64Decode(raw.slice('data:image/jpeg;base64,'.length));if(bytes.length<4||bytes.length>1050000||(bytes[0]&255)!==255||(bytes[1]&255)!==216||(bytes[2]&255)!==255)throw new Error('Dữ liệu ảnh không hợp lệ.')}
+  const lock=LockService.getScriptLock();if(!lock.tryLock(10000))throw new Error('Hệ thống đang bận.');
+  let file=null,committed=false;
+  try{
+    const old=ctx.info.getRange('A2:M2').getDisplayValues()[0];
+    if(waterWebProjectInfoVersionV20_(old)!==String(p.expectedVersion||''))throw new Error('Thông tin đã thay đổi. Đóng chế độ sửa, làm mới và thử lại.');
+    const target=ctx.info.getRange('C2:M2'),values=target.getValues()[0],formulas=target.getFormulas()[0];
+    const row=values.map(function(v,i){return formulas[i]||v});
+    row[0]=x.address;row[1]=x.unit;row[2]=x.manager;row[4]=x.startDay;row[5]=x.endDay;row[7]=x.notes;row[10]=x.avgMonths;
+    if(bytes){file=ctx.folder.createFile(Utilities.newBlob(bytes,'image/jpeg','ANH_DU_AN_'+String(g.projectId).replace(/[^A-Z0-9_-]/g,'')+'_'+Utilities.getUuid()+'.jpg'));row[9]='https://drive.google.com/file/d/'+file.getId()+'/view'}
+    target.setValues([row]);committed=true;SpreadsheetApp.flush();
+    const fresh=ctx.info.getRange('A2:M2').getDisplayValues()[0];
+    return {type:'WATER_BQL_ACTION_RESULT',requestId:requestId,ok:true,projectId:g.projectId,info:waterWebProjectInfoFromRowV20_(fresh),infoVersion:waterWebProjectInfoVersionV20_(fresh)};
   }catch(e){if(file&&!committed){try{file.setTrashed(true)}catch(_){}}throw e}
   finally{lock.releaseLock()}
 }
