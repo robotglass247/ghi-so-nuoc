@@ -101,3 +101,21 @@ body.webCompact.webAdminV2 .projectInputField input,body.webCompact.webAdminV2 .
 body.webCompact.webAdminV2 .projectInputField textarea{resize:vertical}
 body.webCompact.webAdminV2 .projectInputField :focus{outline:2px solid #8bc4e5;outline-offset:1px}
 body.webCompact.webAdminV2 .projectEditActions[hidden]{display:none!important}
+
+/* DM01 generator draft */
+body.webCompact.webAdminV2 .dmPanel{margin:8px 0;padding:10px;border:1px solid #c9dce9;border-radius:7px;background:#f8fbfd}
+body.webCompact.webAdminV2 .dmHead,body.webCompact.webAdminV2 .dmFoot,body.webCompact.webAdminV2 .dmPreviewHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0}
+body.webCompact.webAdminV2 .dmSetup{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin:8px 0}
+body.webCompact.webAdminV2 .dmSetup label{display:grid;gap:4px;font-size:12px;color:#45647b}
+body.webCompact.webAdminV2 .dmPanel input:not([type=file]){width:100%;min-width:0;height:30px;padding:4px 7px;border:1px solid #bfd2df;border-radius:5px;background:#fff;color:#193b54;font:inherit}
+body.webCompact.webAdminV2 .dmGroupsTable table{min-width:540px!important}
+body.webCompact.webAdminV2 .dmPreviewTable table{min-width:690px!important}
+body.webCompact.webAdminV2 .dmGroupsTable{max-height:220px!important;margin-top:8px}
+body.webCompact.webAdminV2 .dmPreviewTable{max-height:360px!important}
+body.webCompact.webAdminV2 .dmActions{margin:8px 0}
+body.webCompact.webAdminV2 .dmPrimary{background:#12618e;color:white}
+body.webCompact.webAdminV2 .dmPanel .dmError{color:#b42318}
+body.webCompact.webAdminV2 .dmPanel .dmWarn{color:#93621e}
+body.webCompact.webAdminV2 #dmStatus{margin:6px 0;font-size:12px;overflow-wrap:anywhere}
+body.webCompact.webAdminV2 #dmSummary,body.webCompact.webAdminV2 #dmPage{font-size:12px;color:#45647b}
+@media(max-width:600px){body.webCompact.webAdminV2 .dmSetup{grid-template-columns:1fr}}
