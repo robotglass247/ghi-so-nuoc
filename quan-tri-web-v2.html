@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f5f8f">
-<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2 TEST</title>
+<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2.2 TEST</title>
 <style>
 :root{--bg:#f4f7f9;--ink:#172033;--muted:#607080;--line:#d3dde4;--blue:#0f5f8f;--blue2:#eaf5fb;--green:#157347;--yellow:#fff7d6;--red:#ffe8e6;--head:#f3dfc5}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -55,7 +55,7 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 .imgBtn{font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;text-decoration:none;padding:7px 5px;border:1px solid #c8dce8;border-radius:5px;background:#f4f9fc}
 .imgBtn:hover{background:#e3f0f8}.photoPanel{max-width:96vw;max-height:90vh;overflow:auto;text-align:center;background:#fff;padding:16px;border-radius:10px;min-width:min(300px,90vw)}.photoPanel img{max-width:100%;max-height:72vh;object-fit:contain}.photoPanel img[hidden]{display:none}.photoPanel p{font-size:14px;margin:12px 0;color:#425466}.photoPanel a{display:inline-block;padding:8px 12px;color:#0f5f8f;font-size:14px}.photoPanel a[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./water-web-admin-v1.css?v=1"><link rel="stylesheet" href="./water-web-admin-v2.css?v=20261209-2">
+<link rel="stylesheet" href="./water-web-admin-v1.css?v=1"><link rel="stylesheet" href="./water-web-admin-v2.css?v=20261209-3">
 </head>
 <body class="webAdmin webAdminV2">
 <div class="top"><div class="topin"><div class="brand"><img class="webLogo" src="./icon-module-v2/pwa-icon-192.png" alt=""><div><b>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</b><small id="projectName">Đang xác định dự án…</small></div></div></div></div>
@@ -80,7 +80,7 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
         <div class="metric"><span>Chưa có chỉ số</span><b id="sumNotShot">—</b></div>
         <div class="metric"><span>Chờ xử lý</span><b id="sumWaiting">—</b></div>
         <div class="metric span2"><span>Cần xử lý</span><b id="sumIssues">—</b></div><div class="metric"><span>Đã kiểm tra / đối chiếu</span><b id="webChecked">—</b></div>
-      </div><div class="webBar"><p>Tiến độ có chỉ số <b id="webPct">—</b></p><div class="webTrack"><div id="webProgress"></div></div></div><p class="webHint" id="webHint">Thống kê theo dữ liệu kỳ ghi. Có chỉ số không đồng nghĩa đã xác nhận.</p>
+      </div><div class="webBar"><p>Tiến độ có chỉ số <b id="webPct">—</b></p><div class="webTrack"><div id="webProgress"></div></div></div><div class="webTowerBox"><h3>TIẾN ĐỘ GHI SỐ THEO TÒA / KHU VỰC</h3><div class="catTable webTowerTable"><table><thead><tr><th>Tòa / khu vực</th><th>Số đồng hồ</th><th>Có chỉ số</th><th>Chưa có</th><th>Chờ xử lý</th><th>Cần xử lý</th><th>Đã đối chiếu</th><th>Tiến độ</th><th>Chi tiết</th></tr></thead><tbody id="webTowerRows"><tr><td colspan="9">Chưa có dữ liệu.</td></tr></tbody></table></div></div><p class="webHint" id="webHint">Thống kê theo dữ liệu kỳ ghi. Có chỉ số không đồng nghĩa đã xác nhận.</p>
     </section>
     <section class="box report" hidden>
       <h3>BÁO CÁO CHỈ SỐ NƯỚC</h3><p class="webHint">Xuất dữ liệu kỳ đã chọn theo mẫu 8 cột, không kèm ảnh. Cần kiểm tra các bản ghi tồn tại trước khi sử dụng số liệu tính phí.</p>
@@ -96,10 +96,10 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
   </div>
 
   <section id="webCatalog" class="box webCatalog" hidden>
-<div class="catToolbar"><span id="catSource" role="status">Chưa tải danh mục.</span><button type="button" id="catReload">Làm mới danh mục</button></div>
+<div class="catToolbar"><span id="catSource" role="status">Chưa tải danh mục.</span><div class="catActions"><button type="button" id="catAudit">Kiểm tra danh mục</button><button type="button" id="catExport">Xuất danh sách CSV</button><button type="button" id="catReload">Làm mới danh mục</button></div></div>
 <div id="catProject" hidden></div>
-<div id="catListing" hidden><div class="catFilters"><label>Tòa / khu vực<select id="catTower"></select></label><label>Tầng<select id="catFloor"></select></label><label>Căn hộ<select id="catApt"></select></label><label>Tìm kiếm<input id="catSearch" placeholder="Mã đồng hồ, căn hộ..."></label><button type="button" id="catClear">Xóa lọc</button></div><p id="catCount" role="status"></p><div class="catTable"><table><thead id="catHead"></thead><tbody id="catRows"></tbody></table></div></div>
-<p id="catNote" class="webHint"></p></section>
+<div id="catListing" hidden><div class="catFilters"><label>Tòa / khu vực<select id="catTower"></select></label><label>Tầng<select id="catFloor"></select></label><label>Căn hộ<select id="catApt"></select></label><label>Tìm kiếm<input id="catSearch" placeholder="Mã đồng hồ, căn hộ..."></label><button type="button" id="catClear">Xóa lọc</button></div><p id="catCount" role="status"></p><div id="catAuditResult" hidden></div><div class="catTable"><table><thead id="catHead"></thead><tbody id="catRows"></tbody></table></div></div>
+<p id="catNote" class="webHint"></p><section id="catDetail" class="catDetail" hidden><div class="catDetailHead"><h3 id="catDetailTitle">CHI TIẾT</h3><button type="button" id="catDetailClose">Đóng</button></div><div id="catDetailBody"></div></section></section>
 <section class="detail" hidden>
     <div class="detailTitle">KIỂM TRA - ĐỐI CHIẾU CHỈ SỐ NƯỚC</div>
     <div class="filters">
@@ -181,7 +181,7 @@ async function loadData(p){
     if(d.projectName)$('projectName').textContent=d.projectName;
     opts($('mainMonth'),months,period,false);opts($('rMonth'),months,period,false);
     renderFilters();renderSummary();renderRows();
-    window.dispatchEvent(new CustomEvent('WATER_WEB_PERIOD_DATA',{detail:{projectId:project,projectName:d.projectName||'',period,rows:rows.map(r=>({tower:txt(r.tower),floor:txt(r.floor),apartment:txt(r.apartment),meter:txt(r.meter)}))}}));
+    window.dispatchEvent(new CustomEvent('WATER_WEB_PERIOD_DATA',{detail:{projectId:project,projectName:d.projectName||'',period,rows:rows.map(r=>({tower:txt(r.tower),floor:txt(r.floor),apartment:txt(r.apartment),meter:txt(r.meter),previous:r.previous,current:r.current,consumption:r.consumption,needsReview:r.needsReview===true,checked:r.checked===true,waiting:['CHỜ AI','ĐANG AI'].includes(txt(r.aiProcessStatus).toUpperCase())}))}}));
     status('mainStatus',period?'Đã tải '+rows.length+' bản ghi • '+period:'Chưa có kỳ ghi số trong dữ liệu.','ok');
     $('reportStatus').textContent=period&&rows.length?'Sẵn sàng xuất '+rows.length+' bản ghi • '+period:'Chưa có dữ liệu kỳ ghi để xuất Excel.';
     $('csvBtn').disabled=!rows.length;
@@ -473,6 +473,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMeterPhoto()});
 })();
 </script>
 <script src="./water-manager-staff-admin-v1.js?v=1"></script>
-<script src="./water-web-admin-v2.js?v=1"></script>
+<script src="./water-web-admin-v2.js?v=20261209-3"></script>
 </body>
 </html>
