@@ -56,6 +56,10 @@ function waterBqlNeedsReviewV20_(r){if(r.previous===''||r.current===''||r.consum
 
 function waterBqlActionV20_(p,g,requestId){
   const action=String(p&&p.action?p.action:'').trim().toLowerCase();
+  if(action==='cataloglist'){
+    if(typeof waterBqlCatalogListV20_!=='function')throw new Error('Backend thiếu module danh mục Web V2.');
+    return waterBqlCatalogListV20_(p,g,requestId);
+  }
   if(['stafflist','staffsave','staffresetpassword'].indexOf(action)>=0){
     if(typeof waterBqlStaffActionV20_!=='function')throw new Error('Backend thiếu module Quản lý nhân sự V20.');
     return waterBqlStaffActionV20_(p,g,requestId,action);
