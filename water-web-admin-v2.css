@@ -169,3 +169,10 @@ body.webCompact.webAdminV2 .dmMode .dmFoot{margin:4px 0!important}
 body.webCompact.webAdminV2 .dmMode:has(#dmSetupBody[hidden]) .dmPreviewTable{max-height:max(220px,calc(100dvh - 290px))!important}
 body.webCompact.webAdminV2 .dmMode #catNote{margin-top:4px!important;font-size:11px!important}
 @media(max-width:760px){body.webCompact.webAdminV2 .dmMode .dmSetup{grid-template-columns:1fr}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.webCompact.webAdminV2 .dmMode .dmPreviewTable{max-height:48vh!important}body.webCompact.webAdminV2 .dmMode:has(#dmSetupBody[hidden]) .dmPreviewTable{max-height:55vh!important}}
+
+/* V2.13 one-row catalog action toolbar */
+body.webCompact.webAdminV2 .dmMode .dmOneToolbar{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between;gap:6px;overflow-x:auto;padding:3px 0 5px!important}
+body.webCompact.webAdminV2 .dmMode .dmOneToolbar>.catActions{display:flex;flex-wrap:nowrap!important;gap:5px;flex:0 0 auto}
+body.webCompact.webAdminV2 .dmMode .dmOneToolbar button{white-space:nowrap;flex:0 0 auto}
+body.webCompact.webAdminV2 .dmMode #dmSetupBody{border:1px solid #d9e5ed;border-radius:6px;padding:6px 8px;margin:5px 0;background:#f8fbfd}
+body.webCompact.webAdminV2 .dmMode .dmPreviewHead{border-top:0;margin:5px 0 3px!important;padding-top:0}

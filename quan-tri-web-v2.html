@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f5f8f">
-<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2.12 TEST</title>
+<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2.13 TEST</title>
 <style>
 :root{--bg:#f4f7f9;--ink:#172033;--muted:#607080;--line:#d3dde4;--blue:#0f5f8f;--blue2:#eaf5fb;--green:#157347;--yellow:#fff7d6;--red:#ffe8e6;--head:#f3dfc5}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -55,7 +55,7 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 .imgBtn{font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;text-decoration:none;padding:7px 5px;border:1px solid #c8dce8;border-radius:5px;background:#f4f9fc}
 .imgBtn:hover{background:#e3f0f8}.photoPanel{max-width:96vw;max-height:90vh;overflow:auto;text-align:center;background:#fff;padding:16px;border-radius:10px;min-width:min(300px,90vw)}.photoPanel img{max-width:100%;max-height:72vh;object-fit:contain}.photoPanel img[hidden]{display:none}.photoPanel p{font-size:14px;margin:12px 0;color:#425466}.photoPanel a{display:inline-block;padding:8px 12px;color:#0f5f8f;font-size:14px}.photoPanel a[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./water-web-admin-v1.css?v=1"><link rel="stylesheet" href="./water-web-admin-v2.css?v=20261209-12">
+<link rel="stylesheet" href="./water-web-admin-v1.css?v=1"><link rel="stylesheet" href="./water-web-admin-v2.css?v=20261209-13">
 </head>
 <body class="webAdmin webAdminV2 webCompact">
 <div class="top"><div class="topin"><div class="brand"><img class="webLogo" src="./icon-module-v2/pwa-icon-192.png" alt=""><div><b>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</b><small id="projectName">Đang xác định dự án…</small></div></div></div></div>
@@ -69,7 +69,7 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 <details><summary>QUẢN LÝ ĐỒNG HỒ</summary><button type="button" disabled title="Chưa triển khai">Lịch sử chỉ số · V5</button><button type="button" disabled title="Chưa triển khai">Báo hỏng / thay thế · V5</button></details>
 <details><summary>BÁO CÁO – THỐNG KÊ</summary><button type="button" data-page="report">Báo cáo – xuất Excel</button><button type="button" disabled title="Chưa triển khai">Tiêu thụ / thất thoát · V6</button></details>
 <details><summary>QUẢN TRỊ HỆ THỐNG</summary><button type="button" id="webStaff" disabled>Quản lý nhân sự</button><button type="button" disabled title="Chưa triển khai">Nhật ký hệ thống · V4</button><button type="button" disabled title="Chưa triển khai">Cấu hình</button></details>
-<div class="webFoot">WEB V2.12 TEST<br>Chỉ dành cho Quản lý/BQL.</div></nav>
+<div class="webFoot">WEB V2.13 TEST<br>Chỉ dành cho Quản lý/BQL.</div></nav>
 <div class="wrap"><div class="webTitle"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div>
   <div class="summary">
     <section class="box overview">
@@ -102,13 +102,13 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 <section id="projectPhotoBox" class="projectPhotoBox" hidden><div class="projectPhotoPreview"><img id="projectPhotoPreview" alt="Ảnh dự án" hidden><span id="projectPhotoEmpty">Chưa có ảnh dự án</span></div><div class="projectPhotoControls"><h3>ẢNH DỰ ÁN</h3><p>Chọn ảnh từ máy tính hoặc điện thoại. Ảnh được lưu chung với hồ sơ dự án.</p><input id="projectPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="catActions"><button id="projectPhotoChoose" type="button">TẢI ẢNH DỰ ÁN</button><button id="projectPhotoCancel" type="button" disabled>HỦY ẢNH CHỌN</button><a id="projectPhotoLink" target="_blank" rel="noopener noreferrer" hidden>Xem ảnh đã lưu</a></div><p id="projectPhotoStatus" role="status" aria-live="polite"></p></div></section>
 <div id="catListing" hidden>
 <section id="dmPanel" class="dmPanel" hidden>
-<div class="dmHead"><h3>THIẾT LẬP DANH MỤC</h3><div class="catActions"><button type="button" id="dmToggleSetup" aria-expanded="true" aria-controls="dmSetupBody">Thu gọn thiết lập</button><button type="button" id="dmClose">Đóng</button></div></div><div id="dmSetupBody">
+<div class="dmHead dmOneToolbar" role="toolbar" aria-label="Tạo dữ liệu đồng hồ"><div class="catActions"><button type="button" id="dmToggleSetup" class="dmPrimary" aria-expanded="false" aria-controls="dmSetupBody">TẠO DANH MỤC</button><button type="button" id="dmRowAdd">+ Thêm từng căn</button><button type="button" id="dmTemplate">File Excel mẫu</button><button type="button" id="dmImport">Tải Excel lên</button><button type="button" id="dmExport">Tải Excel xuống</button><button type="button" id="dmSave" disabled title="Chưa đồng bộ mã mới với App và QR">Lưu CSDL (chưa mở)</button></div><button type="button" id="dmClose">Đóng</button><input id="dmFile" type="file" accept=".xlsx" hidden></div><div id="dmSetupBody" hidden>
 <div class="dmSetup"><label>Mã tòa / khu vực<input id="dmTower" maxlength="12" value="" placeholder="CT1"></label><label>Đổi ký hiệu tầng<input id="dmAliases" placeholder="13=12A,14=12B"></label></div>
 <p class="webHint dmHelp">Tầng, căn hộ: 01–99. Đổi tầng: 13=12A. Nếu số căn không liên tục, nhập danh sách mã căn riêng.</p>
 <div class="catTable dmGroupsTable"><table><thead><tr><th>Từ tầng</th><th>Đến tầng</th><th>Số căn / tầng</th><th>Danh sách số căn riêng</th><th>Thao tác</th></tr></thead><tbody id="dmGroups"></tbody></table></div>
-<div class="catActions dmActions"><button type="button" id="dmGroupAdd">+ Nhóm tầng</button><button type="button" id="dmGenerate" class="dmPrimary">TẠO DANH SÁCH</button><button type="button" id="dmTemplate">File Excel mẫu</button><button type="button" id="dmImport">Tải Excel lên</button><input id="dmFile" type="file" accept=".xlsx" hidden></div>
+<div class="catActions dmActions"><button type="button" id="dmGroupAdd">+ Nhóm tầng</button><button type="button" id="dmGenerate" class="dmPrimary">TẠO DANH SÁCH</button></div>
 </div><p id="dmStatus" role="status" aria-live="polite"></p>
-<div class="dmPreviewHead"><b>DANH SÁCH XEM TRƯỚC</b><span id="dmVisibleCount" role="status"></span><div class="catActions"><button type="button" id="dmRowAdd">+ Thêm từng căn</button><button type="button" id="dmExport">Tải Excel danh sách</button><button type="button" id="dmSave" disabled title="Chưa đồng bộ mã mới với App và QR">Lưu CSDL (chưa mở)</button></div></div>
+<div class="dmPreviewHead"><b>DANH SÁCH XEM TRƯỚC</b><span id="dmVisibleCount" role="status"></span></div>
 <div class="catFilters dmPreviewFilters"><label>Tòa / khu vực<select id="dmFilterTower"></select></label><label>Tầng<select id="dmFilterFloor"></select></label><label>Căn hộ<select id="dmFilterApt"></select></label><label>Tìm kiếm<input id="dmSearch" placeholder="Mã đồng hồ, căn hộ..."></label><button type="button" id="dmClearFilters">Xóa lọc</button></div>
 <div id="dmFloorStats" class="dmFloorStats" role="status" aria-live="polite"></div>
 <div class="catTable dmPreviewTable"><table><thead><tr><th>TT</th><th>Tòa</th><th>Tầng</th><th>Căn hộ</th><th>Mã đồng hồ</th><th>Kiểm tra</th><th>Thao tác</th></tr></thead><tbody id="dmRows"></tbody></table></div>
@@ -490,7 +490,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMeterPhoto()});
 })();
 </script>
 <script src="./water-manager-staff-admin-v1.js?v=1"></script>
-<script src="./water-web-admin-dm01-v1.js?v=7"></script>
+<script src="./water-web-admin-dm01-v1.js?v=8"></script>
 <script src="./water-web-admin-v2.js?v=20261209-12"></script>
 </body>
 </html>
