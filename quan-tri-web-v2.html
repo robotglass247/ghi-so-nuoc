@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f5f8f">
-<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2.9 TEST</title>
+<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2.10 TEST</title>
 <style>
 :root{--bg:#f4f7f9;--ink:#172033;--muted:#607080;--line:#d3dde4;--blue:#0f5f8f;--blue2:#eaf5fb;--green:#157347;--yellow:#fff7d6;--red:#ffe8e6;--head:#f3dfc5}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -69,7 +69,7 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 <details><summary>QUẢN LÝ ĐỒNG HỒ</summary><button type="button" disabled title="Chưa triển khai">Lịch sử chỉ số · V5</button><button type="button" disabled title="Chưa triển khai">Báo hỏng / thay thế · V5</button></details>
 <details><summary>BÁO CÁO – THỐNG KÊ</summary><button type="button" data-page="report">Báo cáo – xuất Excel</button><button type="button" disabled title="Chưa triển khai">Tiêu thụ / thất thoát · V6</button></details>
 <details><summary>QUẢN TRỊ HỆ THỐNG</summary><button type="button" id="webStaff" disabled>Quản lý nhân sự</button><button type="button" disabled title="Chưa triển khai">Nhật ký hệ thống · V4</button><button type="button" disabled title="Chưa triển khai">Cấu hình</button></details>
-<div class="webFoot">WEB V2.9 TEST<br>Chỉ dành cho Quản lý/BQL.</div></nav>
+<div class="webFoot">WEB V2.10 TEST<br>Chỉ dành cho Quản lý/BQL.</div></nav>
 <div class="wrap"><div class="webTitle"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div>
   <div class="summary">
     <section class="box overview">
@@ -104,7 +104,7 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 <section id="dmPanel" class="dmPanel" hidden>
 <div class="dmHead"><h3>TẠO DANH MỤC CĂN HỘ</h3><button type="button" id="dmClose">Đóng</button></div>
 <div class="dmSetup"><label>Mã tòa / khu vực<input id="dmTower" maxlength="12" value="" placeholder="CT1"></label><label>Đổi ký hiệu tầng<input id="dmAliases" placeholder="13=12A,14=12B"></label></div>
-<p class="webHint">Nhập số tầng bắt đầu và kết thúc (ví dụ: 1 đến 30). Nếu tầng 13 gọi là 12A, nhập 13=12A ở ô Đổi ký hiệu tầng. Căn hộ chỉ gồm số 01–99. Có thể nhập danh sách căn riêng thay cho số lượng.</p>
+<p class="webHint">Nhập số tầng bắt đầu và kết thúc theo định dạng 01–99 (ví dụ: 01 đến 30). Nếu tầng 13 gọi là 12A, nhập 13=12A ở ô Đổi ký hiệu tầng. Căn hộ chỉ gồm số 01–99. Có thể nhập danh sách căn riêng thay cho số lượng.</p>
 <div class="catTable dmGroupsTable"><table><thead><tr><th>Từ tầng</th><th>Đến tầng</th><th>Số căn / tầng</th><th>Danh sách căn (nếu riêng)</th><th>Thao tác</th></tr></thead><tbody id="dmGroups"></tbody></table></div>
 <div class="catActions dmActions"><button type="button" id="dmGroupAdd">+ Nhóm tầng</button><button type="button" id="dmGenerate" class="dmPrimary">TẠO DANH SÁCH</button><button type="button" id="dmRowAdd">+ Thêm từng căn</button><button type="button" id="dmTemplate">File Excel mẫu</button><button type="button" id="dmImport">Tải Excel lên</button><input id="dmFile" type="file" accept=".xlsx" hidden></div>
 <p id="dmStatus" role="status" aria-live="polite"></p>
@@ -490,7 +490,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMeterPhoto()});
 })();
 </script>
 <script src="./water-manager-staff-admin-v1.js?v=1"></script>
-<script src="./water-web-admin-dm01-v1.js?v=4"></script>
+<script src="./water-web-admin-dm01-v1.js?v=5"></script>
 <script src="./water-web-admin-v2.js?v=20261209-7"></script>
 </body>
 </html>
