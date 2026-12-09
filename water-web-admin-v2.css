@@ -176,3 +176,7 @@ body.webCompact.webAdminV2 .dmMode .dmOneToolbar>.catActions{display:flex;flex-w
 body.webCompact.webAdminV2 .dmMode .dmOneToolbar button{white-space:nowrap;flex:0 0 auto}
 body.webCompact.webAdminV2 .dmMode #dmSetupBody{border:1px solid #d9e5ed;border-radius:6px;padding:6px 8px;margin:5px 0;background:#f8fbfd}
 body.webCompact.webAdminV2 .dmMode .dmPreviewHead{border-top:0;margin:5px 0 3px!important;padding-top:0}
+
+/* V2.14: remove explanatory notes from DM01; keep validation and status. */
+body.webCompact.webAdminV2 #webCatalog.dmMode #catNote{display:none!important}
+body.webCompact.webAdminV2 #webCatalog.dmMode>.catToolbar{display:none!important}
