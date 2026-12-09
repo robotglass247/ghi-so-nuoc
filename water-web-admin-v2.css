@@ -13,3 +13,79 @@ body.webAdmin.webAdminV2 .webLayout .webPeriod{min-width:0!important}
 
 /* V2.2 detailed data panels */ .catActions{display:flex;gap:6px;flex-wrap:wrap}.catDetail{border:1px solid #c4dbe9;border-radius:8px;margin-top:14px;padding:12px;background:#f9fcff}.catDetailHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.catDetailHead h3{margin:0!important;text-align:left!important}#catAuditResult{margin:8px 0;padding:10px;background:#f5f8fb;border:1px solid #dce7ef;border-radius:7px;overflow-wrap:anywhere}#catAuditResult p{margin:0 0 6px}.webTowerBox{margin:16px 0 5px}.webTowerTable{max-height:300px!important}.webTowerTable table{min-width:710px!important}.webTowerTable button{border:1px solid #c6d9e8;border-radius:6px;background:white;color:#12618e;padding:5px 9px;cursor:pointer}.webTowerTable th,.webTowerTable td{text-align:center!important}.webTowerTable th:first-child,.webTowerTable td:first-child{text-align:left!important;width:auto!important}
 /* V2.3 project image */.projectPhotoBox{display:grid;grid-template-columns:minmax(160px,250px) minmax(0,1fr);gap:14px;margin-top:14px;padding:13px;border:1px solid #dce7ef;border-radius:8px;background:#f8fbfd;align-items:center}.projectPhotoPreview{aspect-ratio:16/10;background:#e8f1f8;border:1px solid #d4e3ee;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#617a8c;font-size:12px;overflow:hidden;text-align:center}.projectPhotoPreview img{width:100%;height:100%;object-fit:contain}.projectPhotoControls h3{text-align:left!important;margin:0 0 6px!important}.projectPhotoControls p{font-size:12px;color:#526e81;margin:6px 0 10px}.projectPhotoControls #projectPhotoChoose{background:#12618e;color:#fff}.projectPhotoControls #projectPhotoLink{font-size:12px;align-self:center;color:#12618e}.projectPhotoControls #projectPhotoStatus{min-height:17px;margin:8px 0 0;overflow-wrap:anywhere}@media(max-width:600px){.projectPhotoBox{grid-template-columns:1fr}.projectPhotoPreview{max-width:320px}}
+/* V2.4 COMPACT: scoped to Web Admin V2. Preserve auth, data and module logic. */
+body.webAdmin.webAdminV2.webCompact{
+  --wc-blue:#075b95;--wc-ink:#193b54;--wc-line:#d5e2eb;--wc-surface:#fff;--wc-soft:#eef5fa;
+  font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:13px!important;line-height:1.4!important;background:#f2f6fa!important;
+}
+body.webCompact.webAdminV2 .topin{
+  min-height:52px!important;padding:6px 14px!important;gap:10px!important;background:var(--wc-blue)!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body.webCompact.webAdminV2 .brand{gap:8px!important}
+body.webCompact.webAdminV2 .webLogo{width:36px!important;height:36px!important;border-radius:7px!important;object-fit:cover}
+body.webCompact.webAdminV2 .brand b{font-size:17px!important;line-height:1.2!important;font-weight:750!important;color:#fff!important}
+body.webCompact.webAdminV2 .brand small{font-size:11px!important;line-height:1.25!important;margin-top:2px!important;color:#d9edf9!important}
+body.webCompact.webAdminV2 #waterBqlLogout{font:650 11px/1.25 "Segoe UI",Tahoma,Arial,sans-serif!important;padding:6px 9px!important;border-radius:6px!important;color:var(--wc-blue)!important;background:#fff!important}
+body.webAdmin.webAdminV2.webCompact>.webLayout{grid-template-columns:205px minmax(0,1fr)!important}
+body.webAdmin.webAdminV2.webCompact .webLayout>.webNav{padding:9px 8px!important;gap:2px!important;background:#fff!important;border-right:1px solid var(--wc-line)!important}
+body.webCompact.webAdminV2 .webNav h3{font-size:10.5px!important;line-height:1.3!important;margin:6px 7px 8px!important}
+body.webCompact.webAdminV2 .webNav details{padding:0 0 3px!important;border-bottom:1px solid #e7edf2!important}
+body.webCompact.webAdminV2 .webNav summary{min-height:35px!important;padding:7px 7px!important;font-size:11px!important;line-height:1.3!important;font-weight:750!important}
+body.webCompact.webAdminV2 .webNav summary:after{font-size:14px!important}
+body.webCompact.webAdminV2 .webNav details button{min-height:29px!important;padding:6px 9px 6px 12px!important;font-size:12px!important;line-height:1.3!important;border-radius:5px!important}
+body.webCompact.webAdminV2 .webNav details button[aria-current="page"]{background:#dceefb!important;color:var(--wc-blue)!important}
+body.webCompact.webAdminV2 .webFoot{padding:7px!important;font-size:10px!important}
+body.webAdmin.webAdminV2.webCompact .webLayout>.wrap{padding:10px 13px 14px!important}
+body.webCompact.webAdminV2 .webTitle{margin:0 0 8px!important}
+body.webCompact.webAdminV2 .webTitle h1{font-size:20px!important;line-height:1.25!important;font-weight:750!important}
+body.webCompact.webAdminV2 .webTitle p{font-size:11.5px!important;margin:2px 0 0!important;line-height:1.4!important}
+body.webCompact.webAdminV2 .webPeriod{gap:7px!important;padding:6px 9px!important;margin:0 0 9px!important;border-radius:7px!important;border-color:var(--wc-line)!important;min-height:42px!important}
+body.webCompact.webAdminV2 .webPeriod label{font-size:12px!important}
+body.webCompact.webAdminV2 .webPeriod select,body.webCompact.webAdminV2 .webPeriod button{height:30px!important;min-height:30px!important;font-size:12px!important;padding:3px 9px!important;border-radius:5px!important}
+body.webCompact.webAdminV2 .webPeriod select{min-width:116px!important}
+body.webCompact.webAdminV2 .webPeriod .status{min-height:26px!important;padding:2px 5px!important;font-size:11.5px!important;line-height:1.4!important}
+body.webCompact.webAdminV2 .webLayout .box{border:1px solid var(--wc-line)!important;border-radius:7px!important;box-shadow:none!important;background:#fff!important;padding:10px!important;margin-bottom:8px!important}
+body.webCompact.webAdminV2 .webLayout .box h3,body.webCompact.webAdminV2 .webTowerBox h3{font-size:14px!important;font-weight:750!important;color:var(--wc-ink)!important;line-height:1.35!important;margin:0 0 8px!important;text-align:left!important}
+body.webCompact.webAdminV2 .summary>.overview{background:#fff!important}
+body.webCompact.webAdminV2 .summary>.overview .metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+body.webCompact.webAdminV2 .summary>.overview .metric,body.webCompact.webAdminV2 .summary>.overview .metric.span2{grid-column:auto!important;min-height:54px!important;padding:7px 9px!important;gap:3px!important;border-radius:6px!important;background:#f4f9fd!important;border:1px solid #dbe7f0!important;justify-content:space-between!important}
+body.webCompact.webAdminV2 .summary>.overview .metric span{font-size:12px!important;line-height:1.3!important;font-weight:550!important;color:#4a6478!important}
+body.webCompact.webAdminV2 .summary>.overview .metric b{font-size:22px!important;line-height:1.12!important;color:var(--wc-blue)!important;font-weight:750!important;font-variant-numeric:tabular-nums}
+body.webCompact.webAdminV2 .summary>.overview .metric:has(#sumIssues) b{color:#a46017!important}
+body.webCompact.webAdminV2 .webBar{margin:10px 0 5px!important}
+body.webCompact.webAdminV2 .webBar p{font-size:11.5px!important;margin:0 0 4px!important;font-weight:600!important}
+body.webCompact.webAdminV2 .webTrack{height:7px!important;border-radius:4px!important}
+body.webCompact.webAdminV2 .webTowerBox{margin:11px 0 3px!important}
+body.webCompact.webAdminV2 .webHint{font-size:11.5px!important;line-height:1.4!important;margin:6px 0 0!important}
+body.webCompact.webAdminV2 .webLayout .catTable,body.webCompact.webAdminV2 .webLayout .tableWrap{border-color:var(--wc-line)!important;border-radius:6px!important}
+body.webCompact.webAdminV2 .webLayout .catTable th,body.webCompact.webAdminV2 .webLayout .detail th{background:#e1edf6!important;color:#19445e!important;font-size:12px!important;font-weight:700!important;height:30px!important;padding:5px 7px!important;line-height:1.3!important}
+body.webCompact.webAdminV2 .webLayout .catTable td,body.webCompact.webAdminV2 .webLayout .detail td{font-size:12px!important;line-height:1.35!important;padding:5px 7px!important}
+body.webCompact.webAdminV2 .webTowerTable{max-height:min(300px,40vh)!important}
+body.webCompact.webAdminV2 .webCatalog{padding:10px!important}
+body.webCompact.webAdminV2 .catToolbar{margin-bottom:8px!important;gap:6px!important}
+body.webCompact.webAdminV2 .catToolbar span{font-size:11.5px!important}
+body.webCompact.webAdminV2 .catActions{gap:5px!important}
+body.webCompact.webAdminV2 .webCatalog button,body.webCompact.webAdminV2 .catPrint,body.webCompact.webAdminV2 .webTowerTable button{min-height:28px!important;padding:4px 8px!important;font-size:11.5px!important;border-radius:5px!important}
+body.webCompact.webAdminV2 .catProjectGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px 8px!important}
+body.webCompact.webAdminV2 .catField{border:1px solid #e0e9f0!important;border-radius:5px!important;padding:6px 9px!important;background:#f8fbfd!important;min-width:0!important}
+body.webCompact.webAdminV2 .catField small{margin:0 0 2px!important;font-size:11.5px!important;line-height:1.3!important}
+body.webCompact.webAdminV2 .catField b{font-size:13px!important;line-height:1.35!important;font-weight:650!important}
+body.webCompact.webAdminV2 .projectPhotoBox{grid-template-columns:minmax(120px,190px) minmax(0,1fr)!important;gap:10px!important;margin-top:8px!important;padding:8px!important;border-radius:6px!important;background:#f8fbfd!important}
+body.webCompact.webAdminV2 .projectPhotoPreview{aspect-ratio:16/9!important;border-radius:5px!important}
+body.webCompact.webAdminV2 .projectPhotoControls h3{margin:0 0 3px!important}
+body.webCompact.webAdminV2 .projectPhotoControls p{font-size:11.5px!important;line-height:1.4!important;margin:4px 0 7px!important}
+body.webCompact.webAdminV2 .projectPhotoControls #projectPhotoStatus{margin:5px 0 0!important;min-height:0!important}
+body.webCompact.webAdminV2 .catFilters,body.webCompact.webAdminV2 .webLayout .detail .filters{gap:6px!important}
+body.webCompact.webAdminV2 .catFilters label,body.webCompact.webAdminV2 .webLayout .detail .f label{font-size:11.5px!important;margin-bottom:3px!important}
+body.webCompact.webAdminV2 .catFilters input,body.webCompact.webAdminV2 .catFilters select,body.webCompact.webAdminV2 .webLayout .detail .f input,body.webCompact.webAdminV2 .webLayout .detail .f select{height:30px!important;min-height:30px!important;font-size:12px!important;padding:4px 7px!important;border-radius:5px!important}
+body.webCompact.webAdminV2 .webLayout .detail{border-radius:7px!important;padding:0 10px 10px!important;box-shadow:none!important}
+body.webCompact.webAdminV2 .webLayout .detailTitle{width:calc(100% + 20px)!important;margin:0 -10px 8px!important;min-height:33px!important;padding:6px 10px!important;font-size:14px!important}
+body.webCompact.webAdminV2 .webLayout .tableStatus{font-size:11.5px!important;padding:5px 0!important}
+body.webCompact.webAdminV2 .webLayout .detail .actionSel,body.webCompact.webAdminV2 .webLayout .detail .readingInput,body.webCompact.webAdminV2 .webLayout .detail .noteInput{min-height:26px!important;padding:3px 5px!important;border-radius:5px!important}
+body.webCompact.webAdminV2 .webLayout .report .btn{min-height:32px!important;font-size:12px!important;padding:5px 10px!important;border-radius:5px!important}
+body.webCompact.webAdminV2 .catDetail{padding:8px!important;margin-top:8px!important}
+body.webCompact.webAdminV2 [hidden]{display:none!important}
+@media(min-width:1400px){body.webCompact.webAdminV2 .summary>.overview .metrics{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(max-width:1050px){body.webAdmin.webAdminV2.webCompact>.webLayout{grid-template-columns:190px minmax(0,1fr)!important}}
+@media(max-width:760px){body.webAdmin.webAdminV2.webCompact>.webLayout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}body.webAdmin.webAdminV2.webCompact .webLayout>.wrap{padding:8px!important}body.webAdmin.webAdminV2.webCompact .webLayout>.webNav{padding:5px!important;gap:4px!important}body.webCompact.webAdminV2 .webNav details{min-width:145px!important;border-bottom:0!important}body.webCompact.webAdminV2 .topin{min-height:46px!important;padding:5px 8px!important}body.webCompact.webAdminV2 .brand b{font-size:13px!important}body.webCompact.webAdminV2 .webLogo{width:30px!important;height:30px!important}body.webCompact.webAdminV2 .webTitle h1{font-size:17px!important}body.webCompact.webAdminV2 .summary>.overview .metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.webCompact.webAdminV2 .webPeriod .status{flex-basis:100%!important}body.webCompact.webAdminV2 .projectPhotoBox{grid-template-columns:minmax(0,1fr)!important}body.webCompact.webAdminV2 .projectPhotoPreview{max-width:220px!important}body.webCompact.webAdminV2 .webPeriod select,body.webCompact.webAdminV2 .webPeriod button,body.webCompact.webAdminV2 .webCatalog button{min-height:36px!important}}
+@media(max-width:380px){body.webCompact.webAdminV2 .catProjectGrid{grid-template-columns:minmax(0,1fr)!important}}
