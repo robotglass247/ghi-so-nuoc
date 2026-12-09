@@ -180,3 +180,11 @@ body.webCompact.webAdminV2 .dmMode .dmPreviewHead{border-top:0;margin:5px 0 3px!
 /* V2.14: remove explanatory notes from DM01; keep validation and status. */
 body.webCompact.webAdminV2 #webCatalog.dmMode #catNote{display:none!important}
 body.webCompact.webAdminV2 #webCatalog.dmMode>.catToolbar{display:none!important}
+
+/* V2.15: shared tower and floor aliases aligned in the same group-entry row. */
+body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups{margin:0!important;max-height:180px!important}
+body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups table{min-width:780px!important;table-layout:fixed!important}
+body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups table th,body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups table td{width:auto!important;text-align:left!important;padding:3px 5px!important}
+body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups .dmSharedCell{vertical-align:top!important;background:#f5f9fc!important}
+body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups th:nth-child(3),body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups th:nth-child(4),body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups th:nth-child(5),body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups th:last-child{text-align:center!important}
+body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups input[data-dm-group-field="from"],body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups input[data-dm-group-field="to"],body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups input[data-dm-group-field="count"]{text-align:center}
