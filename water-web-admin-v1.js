@@ -1,0 +1,9 @@
+(function(){'use strict';const $=id=>document.getElementById(id),overview=document.querySelector('.summary>.overview'),report=document.querySelector('.summary>.report'),detail=document.querySelector('.detail'),summary=document.querySelector('.summary');
+const pages={overview:['Tổng quan','Theo dõi dữ liệu kỳ ghi số của dự án.'],review:['Kiểm tra – đối chiếu','Tra cứu ảnh, chỉ số và xử lý từng bản ghi.'],issues:['Cần xử lý','Các bản ghi cần đối chiếu hoặc có bất thường.'],report:['Báo cáo – xuất Excel','Tải bảng chỉ số nước theo kỳ.']};
+function view(page){if(!pages[page])return;const table=page==='review'||page==='issues';overview.hidden=page!=='overview';report.hidden=page!=='report';detail.hidden=!table;summary.hidden=table;$('webTitle').textContent=pages[page][0];$('webSubtitle').textContent=pages[page][1];document.querySelectorAll('.webNav [data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(table){$('rState').value=page==='issues'?'ISSUE':'ALL';$('rState').dispatchEvent(new Event('change'));}}
+const bar=$('webPeriod');bar.insertBefore($('mainMonth'),$('webReload'));bar.appendChild($('mainStatus'));
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.page)));
+$('webStaff').addEventListener('click',()=>{const b=$('waterStaffAdminOpen');if(b)b.click();});
+function readyStaff(){const ready=!!$('waterStaffAdminOpen');if($('webStaff').disabled===ready)$('webStaff').disabled=!ready;}
+new MutationObserver(readyStaff).observe(document.body,{childList:true,subtree:true});readyStaff();view('overview');
+})();
