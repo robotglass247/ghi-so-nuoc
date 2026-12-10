@@ -307,3 +307,11 @@ body.webCompact.webAdminV2 dialog#catDetail .catDetailHead h3{font-size:15px!imp
 body.webCompact.webAdminV2 dialog#catDetail #catDetailClose{background:#12618e;color:#fff;border-color:#12618e;min-width:72px}
 body.webCompact.webAdminV2 dialog#catDetail #catDetailBody{padding:12px;min-height:0;overflow:auto}
 body.webCompact.webAdminV2 dialog#catDetail #catDetailBody>p{margin:8px 0 0}
+
+/* V2.28: eight meter fields in two rows, retain source and period as metadata. */
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact[open]{width:min(960px,calc(100% - 28px))}
+body.webCompact.webAdminV2 dialog#catDetail .meterDetailGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+body.webCompact.webAdminV2 dialog#catDetail .meterDetailGrid .catField{padding:7px 9px!important;min-width:0}
+body.webCompact.webAdminV2 dialog#catDetail .meterDetailMeta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;color:#647b8b}
+body.webCompact.webAdminV2 dialog#catDetail .meterDetailMeta small{font-size:11px}
+@media(max-width:640px){body.webCompact.webAdminV2 dialog#catDetail .meterDetailGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
