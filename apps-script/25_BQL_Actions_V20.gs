@@ -56,6 +56,10 @@ function waterBqlNeedsReviewV20_(r){if(r.previous===''||r.current===''||r.consum
 
 function waterBqlActionV20_(p,g,requestId){
   const action=String(p&&p.action?p.action:'').trim().toLowerCase();
+  if(action==='catalogdraftsave'){
+    if(typeof waterWebCatalogStageSaveV20_!=='function')throw new Error('Backend thiếu module danh mục chờ duyệt.');
+    return waterWebCatalogStageSaveV20_(p,g,requestId);
+  }
   if(action==='projectinfosave'){
     if(typeof waterWebProjectInfoSaveV20_!=='function')throw new Error('Backend thiếu module thông tin dự án V2.5.');
     return waterWebProjectInfoSaveV20_(p,g,requestId);

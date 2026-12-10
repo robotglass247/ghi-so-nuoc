@@ -188,3 +188,17 @@ body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups table th,body.webCompact.web
 body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups .dmSharedCell{vertical-align:top!important;background:#f5f9fc!important}
 body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups th:nth-child(3),body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups th:nth-child(4),body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups th:nth-child(5),body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups th:last-child{text-align:center!important}
 body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups input[data-dm-group-field="from"],body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups input[data-dm-group-field="to"],body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups input[data-dm-group-field="count"]{text-align:center}
+
+/* V2.17 fixed DM01 workspace: only the preview body scrolls on desktop. */
+@media(min-width:761px) and (min-height:520px){
+body.webAdmin.webAdminV2.webCompact.dmFixed .webLayout>.wrap{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding-bottom:8px!important}
+body.webCompact.webAdminV2.dmFixed .wrap>.webTitle{flex:0 0 auto!important}
+body.webCompact.webAdminV2.dmFixed #webCatalog.dmMode{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;margin:0!important;overflow:hidden!important}
+body.webCompact.webAdminV2.dmFixed #catListing,body.webCompact.webAdminV2.dmFixed #dmPanel{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+body.webCompact.webAdminV2.dmFixed #dmPanel>:not(.dmPreviewTable){flex:0 0 auto}
+body.webCompact.webAdminV2.dmFixed .dmMode .dmPreviewTable,body.webCompact.webAdminV2.dmFixed .dmMode:has(#dmSetupBody[hidden]) .dmPreviewTable{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow:auto!important}
+body.webCompact.webAdminV2.dmFixed .dmPreviewTable thead th{position:sticky!important;top:0!important;z-index:2!important;background:#e1edf6!important}
+body.webCompact.webAdminV2.dmFixed #dmSetupBody{max-height:34vh;overflow:auto}
+body.webCompact.webAdminV2.dmFixed .dmMode .dmOneToolbar{overflow-x:auto;overflow-y:hidden}
+}
+body.webCompact.webAdminV2 .dmMode .dmFoot{margin-bottom:0!important}
