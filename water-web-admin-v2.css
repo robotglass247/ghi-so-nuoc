@@ -610,3 +610,50 @@ body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-ch
 #reviewCheckClose,#reviewCheckSave{background:#12618e!important;color:white!important}
 #reviewCheckDialog button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:700px){#reviewCheckDialog .reviewCheckSplit{grid-template-columns:1fr}#reviewCheckImage{max-height:40dvh}.reviewCompact .reviewStats>div{padding:0 8px!important}}
+
+/* V2.48 — review UI only, preserve catalog PASS & LOCK */
+body.webCompact.webAdminV2 .reviewCompact .reviewStats{justify-content:flex-start;gap:5px;background:none;border:0;padding:0;margin:0 0 6px;min-height:30px}
+body.webCompact.webAdminV2 .reviewCompact .reviewStats>div,body.webCompact.webAdminV2 .reviewCompact .reviewStats>div+div{flex:0 0 auto;gap:6px;padding:4px 9px;min-height:28px;background:#f0f6fa;border:1px solid #d7e6ef;border-radius:5px;box-sizing:border-box}
+body.webCompact.webAdminV2 .reviewCompact .reviewStats b{font-size:14px}
+body.webCompact.webAdminV2 .reviewCompact .filters .f{flex:0 0 116px;min-width:116px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f:has(#rMonth){flex-basis:126px;min-width:126px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f:has(#rApt){flex-basis:140px;min-width:140px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f:has(#rState){flex:0 0 215px;min-width:215px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f:has(#rMeter){flex:1 0 150px;min-width:150px!important}
+body.webCompact.webAdminV2 .webLayout .reviewCompact .filters .filterInside>select{padding-right:20px!important;font-size:12px!important}
+body.webCompact.webAdminV2 .reviewCompact #tableStatus:not(.err){display:none!important}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap table{min-width:1110px!important;table-layout:fixed!important}
+body.webCompact.webAdminV2 .reviewCompact .reviewResultOk{color:#257347!important;font-weight:600}
+body.webCompact.webAdminV2 .reviewCompact .reviewResultError{color:#b42338!important;font-weight:600}
+body.webCompact.webAdminV2 .reviewCompact .reviewResultPending{color:#94601c!important;font-weight:600}
+body.webCompact.webAdminV2 .reviewCompact .reviewOpen{min-height:26px;padding:4px 7px}
+#reviewCheckDialog .reviewEditValues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#reviewCheckDialog .reviewEditValues label{display:block;font-size:11px;margin-bottom:4px}
+#reviewNewUsage{display:block;border:1px solid #d7e6ef;border-radius:5px;background:#edf5fb;padding:7px;color:#12618e;font-weight:700;min-height:31px}
+#reviewEditHint{display:block;color:#b42338;font-size:11px;margin-top:4px}
+#reviewEditHint:empty{display:none}
+#reviewSaveDialog:not([open]){display:none!important}
+#reviewSaveDialog[open]{display:block;position:fixed;inset:0;margin:auto;padding:0;border:1px solid #c4dbe9;border-radius:9px;background:white;color:#193b54;box-shadow:0 12px 40px #15364f55;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#reviewSaveDialog::backdrop{background:#15364f88}
+.reviewSaveHead{background:#12618e;color:white;text-align:center;padding:12px;font-weight:700;font-size:13px}
+.reviewSaveBody{padding:15px;text-align:center;font-size:13px;line-height:1.5}
+#reviewSaveIcon{margin:0 auto 10px;border:2px solid #12618e;border-radius:50%;height:38px;width:38px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px;color:#12618e}
+#reviewSaveDialog[data-mode="success"] #reviewSaveIcon{color:#198754;border-color:#198754}
+#reviewSaveDialog[data-mode="error"] #reviewSaveIcon{color:#b42338;border-color:#b42338}
+#reviewSaveMessage{font-weight:600;overflow-wrap:anywhere}
+#reviewSaveDetails{white-space:pre-line;overflow-wrap:anywhere;margin:7px 0 12px;color:#365d76}
+.reviewSaveActions{display:flex;justify-content:center;gap:8px}
+.reviewSaveActions button{border:1px solid #c7dbe9;border-radius:5px;background:white;color:#12618e;padding:7px 16px;font-weight:600;cursor:pointer}
+#reviewSaveYes{background:#12618e;color:#fff}
+.reviewSaveActions button[hidden]{display:none!important}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(1),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(1):not([colspan]){width:40px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(2),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(2):not([colspan]){width:100px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(3),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(3):not([colspan]){width:55px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(4),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(4):not([colspan]){width:65px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(5),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(5):not([colspan]){width:125px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(6),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(6):not([colspan]){width:80px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(7),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(7):not([colspan]){width:80px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(8),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(8):not([colspan]){width:85px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(9),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(9):not([colspan]){width:auto!important;text-align:left!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(10),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(10):not([colspan]){width:150px!important;text-align:left!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(11),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(11):not([colspan]){width:90px!important;text-align:center!important;}
