@@ -340,3 +340,11 @@ body.webCompact.webAdminV2 .dmMode .dmPreviewFilters select,body.webCompact.webA
 body.webCompact.webAdminV2.dmFixed #webPageHeader{display:block!important}
 body.webCompact.webAdminV2 #dmPanel #dmStatus:not(.dmError),body.webCompact.webAdminV2 #dmPanel #dmStatus:empty{display:none!important}
 body.webCompact.webAdminV2 #dmPanel #dmStatus.dmError:not(:empty){display:block!important;margin:3px 0!important;color:#b42318;font-weight:600;font-size:11.5px}
+
+/* V2.41: DM01 filter styling consistent with meter list. */
+body.webCompact.webAdminV2 .dmMode .dmPreviewFilters{display:flex!important;align-items:flex-end!important;flex-wrap:nowrap;gap:5px!important;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:3px}
+body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label{display:flex;flex-direction:column;flex:1 0 75px;min-width:75px;margin:0!important;gap:2px!important;white-space:nowrap}
+body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label:has(#dmSearch){flex:1.45 0 120px;min-width:120px}
+body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>button{flex:0 0 auto;white-space:nowrap;height:30px;min-height:30px!important;padding:3px 7px!important;font-size:11.5px!important}
+body.webCompact.webAdminV2.meterListFixed #catAudit,body.webCompact.webAdminV2.meterListFixed #catExport{display:none!important}
+@media(max-width:760px){body.webCompact.webAdminV2 .dmMode .dmPreviewFilters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label,body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label:has(#dmSearch){min-width:0}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>button{height:36px;min-height:36px!important}}
