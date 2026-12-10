@@ -265,3 +265,16 @@ body.webCompact.webAdminV2 .webTowerProgress{display:flex;align-items:center;gap
 body.webCompact.webAdminV2 .webTowerProgress .webChartTrack{flex:1;min-width:60px}
 body.webCompact.webAdminV2 .webTowerProgress span{font-size:11px;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums;color:#244e6b}
 @media(max-width:760px){body.webCompact.webAdminV2 .webChartRow{grid-template-columns:minmax(102px,135px) minmax(0,1fr) 34px 38px;gap:5px;font-size:11px}body.webCompact.webAdminV2 .webChartOverall .webChartTrack{width:85px}}
+
+/* V2.24 project save feedback, scoped to the project form only. */
+body.webCompact.webAdminV2 .projectSaveDialog{width:min(420px,calc(100% - 32px));max-width:420px;padding:0;border:1px solid #c5dbe8;border-radius:10px;color:#204a66;background:#fff;box-shadow:0 12px 36px #173c5c38}
+body.webCompact.webAdminV2 .projectSaveDialog::backdrop{background:#15364f66}
+body.webCompact.webAdminV2 .projectSaveInner{padding:18px;text-align:center;display:grid;gap:12px}
+body.webCompact.webAdminV2 .projectSaveInner h3{margin:0;color:#12618e;font-size:15px}
+body.webCompact.webAdminV2 .projectSaveInner p{margin:0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+body.webCompact.webAdminV2 .projectSaveProgress{height:7px;background:#e4eef5;border-radius:6px;overflow:hidden}
+body.webCompact.webAdminV2 .projectSaveProgress i{display:block;width:35%;height:100%;background:#1581b6;border-radius:6px;animation:projectSavingV224 1.2s ease-in-out infinite alternate}
+@keyframes projectSavingV224{from{transform:translateX(-40%)}to{transform:translateX(225%)}}
+body.webCompact.webAdminV2 .projectSaveDialog button{justify-self:center;min-width:90px;border:1px solid #12618e;border-radius:5px;background:#12618e;color:#fff;padding:8px 18px;font-weight:700;cursor:pointer}
+body.webCompact.webAdminV2 .projectSaveDialog[data-state="error"] p{color:#a54c16}
+body.webCompact.webAdminV2 .projectSaveDialog[data-state="success"] p{color:#197446}
