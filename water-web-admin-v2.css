@@ -501,3 +501,44 @@ body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow 
 @media(max-width:360px){
  body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterLocationRow,body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow{grid-template-columns:1fr}
 }
+
+/* V2.45 – fit the whole saved meter photo; keep its native aspect ratio. */
+body.webCompact.webAdminV2 #meterPhotoDialog{
+ width:fit-content;min-width:min(400px,calc(100vw - 24px));
+ max-width:min(740px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+ box-sizing:border-box;position:fixed;inset:0;margin:auto;
+}
+body.webCompact.webAdminV2 #meterPhotoDialog[open]{display:flex;flex-direction:column}
+body.webCompact.webAdminV2 #meterPhotoDialog .catDetailHead{
+ flex:0 0 auto;gap:8px;margin:0!important;padding:8px 10px;flex-wrap:wrap;
+}
+body.webCompact.webAdminV2 #meterPhotoDialog .catDetailHead h3{
+ font-size:13px!important;line-height:1.35;flex:1 1 auto;min-width:0;
+}
+body.webCompact.webAdminV2 #meterPhotoDialog .catDetailHead .catActions{
+ flex:0 0 auto;gap:5px;align-items:center;flex-wrap:nowrap;
+}
+body.webCompact.webAdminV2 #meterPhotoDialog #meterPhotoDownload,
+body.webCompact.webAdminV2 #meterPhotoDialog #meterPhotoClose{
+ box-sizing:border-box;min-height:28px;padding:5px 8px;font-size:11px;
+ line-height:1.3;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;
+}
+body.webCompact.webAdminV2 #meterPhotoDialog .meterPhotoBody{
+ flex:0 1 auto;min-width:0;min-height:0;overflow:auto;padding:8px 10px 10px;text-align:center;
+}
+body.webCompact.webAdminV2 #meterPhotoNote{
+ margin:0 0 8px!important;font-size:12px;line-height:1.35;overflow-wrap:anywhere;
+}
+body.webCompact.webAdminV2 #meterPhotoImage:not([hidden]){
+ display:block;margin:0 auto;width:auto!important;height:auto!important;
+ max-width:min(710px,calc(100vw - 50px))!important;
+ max-height:min(580px,60dvh,calc(100dvh - 145px))!important;
+ object-fit:contain!important;object-position:center;
+}
+body.webCompact.webAdminV2 #meterPhotoDialog #meterPhotoDownload[hidden],
+body.webCompact.webAdminV2 #meterPhotoDialog #meterPhotoImage[hidden]{display:none!important}
+@media(max-width:480px){
+ body.webCompact.webAdminV2 #meterPhotoDialog .catDetailHead{gap:5px;padding:7px 8px}
+ body.webCompact.webAdminV2 #meterPhotoDialog .catDetailHead h3{font-size:12px!important}
+ body.webCompact.webAdminV2 #meterPhotoImage:not([hidden]){max-height:min(60dvh,calc(100dvh - 175px))!important}
+}
