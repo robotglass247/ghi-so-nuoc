@@ -408,3 +408,68 @@ body.webCompact.webAdminV2 #meterPhotoDownload[hidden],body.webCompact.webAdminV
 body.webCompact.webAdminV2 .detail .filters .f:has(#rState){min-width:190px}
 body.webCompact.webAdminV2 .detail .filters .f:has(#rTower),body.webCompact.webAdminV2 .detail .filters .f:has(#rFloor),body.webCompact.webAdminV2 .detail .filters .f:has(#rApt){min-width:110px}
 body.webCompact.webAdminV2 .detail .filters .f:has(#rMonth){min-width:105px}
+
+/* V2.43: balanced widths for existing web-admin data tables. */
+body.webCompact.webAdminV2 .savedSplit table{width:100%!important;min-width:470px!important;table-layout:fixed!important}
+body.webCompact.webAdminV2 .savedSplit th,body.webCompact.webAdminV2 .savedSplit td{box-sizing:border-box;overflow-wrap:anywhere;white-space:normal!important}
+body.webCompact.webAdminV2 .savedSplit th:nth-child(1),body.webCompact.webAdminV2 .savedSplit td:nth-child(1):not([colspan]){width:8%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .savedSplit th:nth-child(2),body.webCompact.webAdminV2 .savedSplit td:nth-child(2):not([colspan]){width:17%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .savedSplit th:nth-child(3),body.webCompact.webAdminV2 .savedSplit td:nth-child(3):not([colspan]){width:13%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .savedSplit th:nth-child(4),body.webCompact.webAdminV2 .savedSplit td:nth-child(4):not([colspan]){width:14%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .savedSplit th:nth-child(5),body.webCompact.webAdminV2 .savedSplit td:nth-child(5):not([colspan]){width:34%!important;}
+body.webCompact.webAdminV2 .savedSplit th:nth-child(6),body.webCompact.webAdminV2 .savedSplit td:nth-child(6):not([colspan]){width:14%!important;text-align:center!important;}
+body.webCompact.webAdminV2.qrListFixed .savedSplit table{min-width:410px!important}
+body.webCompact.webAdminV2.qrListFixed .savedSplit th:nth-child(1),body.webCompact.webAdminV2.qrListFixed .savedSplit td:nth-child(1):not([colspan]){width:9%!important}
+body.webCompact.webAdminV2.qrListFixed .savedSplit th:nth-child(2),body.webCompact.webAdminV2.qrListFixed .savedSplit td:nth-child(2):not([colspan]){width:18%!important}
+body.webCompact.webAdminV2.qrListFixed .savedSplit th:nth-child(3),body.webCompact.webAdminV2.qrListFixed .savedSplit td:nth-child(3):not([colspan]){width:15%!important}
+body.webCompact.webAdminV2.qrListFixed .savedSplit th:nth-child(4),body.webCompact.webAdminV2.qrListFixed .savedSplit td:nth-child(4):not([colspan]){width:16%!important}
+body.webCompact.webAdminV2.qrListFixed .savedSplit th:nth-child(5),body.webCompact.webAdminV2.qrListFixed .savedSplit td:nth-child(5):not([colspan]){width:42%!important}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable table{width:100%!important;min-width:610px!important;table-layout:fixed!important}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable th,body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable td{box-sizing:border-box;overflow-wrap:anywhere;white-space:normal!important}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable th:nth-child(1),body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable td:nth-child(1):not([colspan]){width:42px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable th:nth-child(2),body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable td:nth-child(2):not([colspan]){width:13%!important;}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable th:nth-child(3),body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable td:nth-child(3):not([colspan]){width:11%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable th:nth-child(4),body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable td:nth-child(4):not([colspan]){width:12%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable th:nth-child(5),body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable td:nth-child(5):not([colspan]){width:25%!important;}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable th:nth-child(6),body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable td:nth-child(6):not([colspan]){width:auto!important;}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable th:nth-child(7),body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable td:nth-child(7):not([colspan]){width:64px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable:has(#dmActionHead[hidden]) th:nth-child(6),body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable:has(#dmActionHead[hidden]) td:nth-child(6):not([colspan]){width:auto!important;text-align:left!important}
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable th[id="dmActionHead"][hidden]{display:none!important}
+body.webCompact.webAdminV2 .webTowerTable table{width:100%!important;min-width:900px!important;table-layout:fixed!important}
+body.webCompact.webAdminV2 .webTowerTable th,body.webCompact.webAdminV2 .webTowerTable td{box-sizing:border-box;overflow-wrap:anywhere;white-space:normal!important}
+body.webCompact.webAdminV2 .webTowerTable th:nth-child(1),body.webCompact.webAdminV2 .webTowerTable td:nth-child(1):not([colspan]){width:12%!important;}
+body.webCompact.webAdminV2 .webTowerTable th:nth-child(2),body.webCompact.webAdminV2 .webTowerTable td:nth-child(2):not([colspan]){width:9%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webTowerTable th:nth-child(3),body.webCompact.webAdminV2 .webTowerTable td:nth-child(3):not([colspan]){width:9%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webTowerTable th:nth-child(4),body.webCompact.webAdminV2 .webTowerTable td:nth-child(4):not([colspan]){width:9%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webTowerTable th:nth-child(5),body.webCompact.webAdminV2 .webTowerTable td:nth-child(5):not([colspan]){width:10%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webTowerTable th:nth-child(6),body.webCompact.webAdminV2 .webTowerTable td:nth-child(6):not([colspan]){width:10%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webTowerTable th:nth-child(7),body.webCompact.webAdminV2 .webTowerTable td:nth-child(7):not([colspan]){width:11%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webTowerTable th:nth-child(8),body.webCompact.webAdminV2 .webTowerTable td:nth-child(8):not([colspan]){width:22%!important;}
+body.webCompact.webAdminV2 .webTowerTable th:nth-child(9),body.webCompact.webAdminV2 .webTowerTable td:nth-child(9):not([colspan]){width:8%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webTowerTable .webTowerProgressHead{min-width:0!important;width:22%!important}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap table{width:100%!important;min-width:1380px!important;table-layout:fixed!important}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th,body.webCompact.webAdminV2 .webLayout .detail .tableWrap td{box-sizing:border-box;overflow-wrap:anywhere;white-space:normal!important}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(1),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(1):not([colspan]){width:42px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(2),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(2):not([colspan]){width:75px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(3),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(3):not([colspan]){width:56px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(4),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(4):not([colspan]){width:56px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(5),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(5):not([colspan]){width:128px!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(6),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(6):not([colspan]){width:85px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(7),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(7):not([colspan]){width:88px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(8),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(8):not([colspan]){width:85px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(9),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(9):not([colspan]){width:76px!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(10),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(10):not([colspan]){width:auto!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(11),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(11):not([colspan]){width:138px!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(12),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(12):not([colspan]){width:155px!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap th:nth-child(13),body.webCompact.webAdminV2 .webLayout .detail .tableWrap td:nth-child(13):not([colspan]){width:125px!important;}
+body.webCompact.webAdminV2 .webLayout .detail .tableWrap td input,body.webCompact.webAdminV2 .webLayout .detail .tableWrap td select,body.webCompact.webAdminV2 .webLayout .detail .tableWrap td textarea{max-width:100%;min-width:0;box-sizing:border-box}
+body.webCompact.webAdminV2 .waterStaffTable{min-width:1050px!important;width:100%!important;table-layout:fixed!important}
+body.webCompact.webAdminV2 .waterStaffTable th:nth-child(1){width:8%!important;box-sizing:border-box}
+body.webCompact.webAdminV2 .waterStaffTable th:nth-child(2){width:17%!important;box-sizing:border-box}
+body.webCompact.webAdminV2 .waterStaffTable th:nth-child(3){width:12%!important;box-sizing:border-box}
+body.webCompact.webAdminV2 .waterStaffTable th:nth-child(4){width:11%!important;box-sizing:border-box}
+body.webCompact.webAdminV2 .waterStaffTable th:nth-child(5){width:20%!important;box-sizing:border-box}
+body.webCompact.webAdminV2 .waterStaffTable th:nth-child(6){width:10%!important;box-sizing:border-box}
+body.webCompact.webAdminV2 .waterStaffTable th:nth-child(7){width:10%!important;box-sizing:border-box}
+body.webCompact.webAdminV2 .waterStaffTable th:nth-child(8){width:12%!important;box-sizing:border-box}
+body.webCompact.webAdminV2 .waterStaffTable td{overflow-wrap:anywhere;box-sizing:border-box}
