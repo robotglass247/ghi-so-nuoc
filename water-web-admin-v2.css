@@ -241,3 +241,27 @@ body.webCompact.webAdminV2 .summary>.overview .metrics{display:grid!important;gr
 body.webCompact.webAdminV2 .summary>.overview .metric,body.webCompact.webAdminV2 .summary>.overview .metric.span2{grid-column:auto!important;min-width:0!important;min-height:52px!important;padding:6px 8px!important}
 body.webCompact.webAdminV2 .summary>.overview .metric span{font-size:11.5px!important;white-space:normal!important;line-height:1.25!important;overflow-wrap:anywhere}
 body.webCompact.webAdminV2 .summary>.overview .metric b{font-size:21px!important}
+
+/* V2.22 horizontal status and tower charts. No new chart library or data source. */
+body.webCompact.webAdminV2 .webChartTotal{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f1f7fb;border:1px solid #dbe7f0;border-radius:6px;padding:7px 10px;margin-bottom:8px;color:#34566c;font-size:12px;font-weight:600}
+body.webCompact.webAdminV2 .webChartTotal b{font-size:20px;color:#075b95;margin-left:8px;font-variant-numeric:tabular-nums}
+body.webCompact.webAdminV2 .webChartOverall{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body.webCompact.webAdminV2 .webChartOverall b{font-size:14px;margin:0}
+body.webCompact.webAdminV2 .webChartOverall .webChartTrack{width:130px}
+body.webCompact.webAdminV2 .webStateChart{display:grid;gap:5px;padding:3px 2px 6px}
+body.webCompact.webAdminV2 .webChartRow{display:grid;grid-template-columns:minmax(126px,190px) minmax(0,1fr) 48px 52px;align-items:center;gap:9px;min-height:26px;font-size:12px}
+body.webCompact.webAdminV2 .webChartLabel{color:#36566a;font-weight:600;line-height:1.3}
+body.webCompact.webAdminV2 .webChartTrack{height:12px;min-width:0;border-radius:4px;background:#e7eef4;overflow:hidden}
+body.webCompact.webAdminV2 .webChartFill{width:0;height:100%;border-radius:4px;background:#1581b6}
+body.webCompact.webAdminV2 .webChartRow[data-kind="missing"] .webChartFill{background:#8193a2}
+body.webCompact.webAdminV2 .webChartRow[data-kind="waiting"] .webChartFill{background:#d6a239}
+body.webCompact.webAdminV2 .webChartRow[data-kind="issues"] .webChartFill{background:#d77b23}
+body.webCompact.webAdminV2 .webChartRow[data-kind="checked"] .webChartFill{background:#278957}
+body.webCompact.webAdminV2 .webChartNumber,body.webCompact.webAdminV2 .webChartPct{text-align:right;font-variant-numeric:tabular-nums;color:#244e6b;white-space:nowrap}
+body.webCompact.webAdminV2 .webChartNumber{font-size:14px}
+body.webCompact.webAdminV2 .webTowerTable table{min-width:820px!important}
+body.webCompact.webAdminV2 .webTowerTable .webTowerProgressHead{min-width:180px!important;width:25%!important}
+body.webCompact.webAdminV2 .webTowerProgress{display:flex;align-items:center;gap:7px;min-width:170px}
+body.webCompact.webAdminV2 .webTowerProgress .webChartTrack{flex:1;min-width:60px}
+body.webCompact.webAdminV2 .webTowerProgress span{font-size:11px;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums;color:#244e6b}
+@media(max-width:760px){body.webCompact.webAdminV2 .webChartRow{grid-template-columns:minmax(102px,135px) minmax(0,1fr) 34px 38px;gap:5px;font-size:11px}body.webCompact.webAdminV2 .webChartOverall .webChartTrack{width:85px}}

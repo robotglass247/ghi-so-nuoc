@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f5f8f">
-<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2.21 TEST</title>
+<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2.22 TEST</title>
 <style>
 :root{--bg:#f4f7f9;--ink:#172033;--muted:#607080;--line:#d3dde4;--blue:#0f5f8f;--blue2:#eaf5fb;--green:#157347;--yellow:#fff7d6;--red:#ffe8e6;--head:#f3dfc5}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -55,7 +55,7 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 .imgBtn{font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;text-decoration:none;padding:7px 5px;border:1px solid #c8dce8;border-radius:5px;background:#f4f9fc}
 .imgBtn:hover{background:#e3f0f8}.photoPanel{max-width:96vw;max-height:90vh;overflow:auto;text-align:center;background:#fff;padding:16px;border-radius:10px;min-width:min(300px,90vw)}.photoPanel img{max-width:100%;max-height:72vh;object-fit:contain}.photoPanel img[hidden]{display:none}.photoPanel p{font-size:14px;margin:12px 0;color:#425466}.photoPanel a{display:inline-block;padding:8px 12px;color:#0f5f8f;font-size:14px}.photoPanel a[hidden]{display:none}
 </style>
-<link rel="stylesheet" href="./water-web-admin-v1.css?v=1"><link rel="stylesheet" href="./water-web-admin-v2.css?v=20261210-21">
+<link rel="stylesheet" href="./water-web-admin-v1.css?v=1"><link rel="stylesheet" href="./water-web-admin-v2.css?v=20261210-22">
 </head>
 <body class="webAdmin webAdminV2 webCompact">
 <div class="top"><div class="topin"><div class="brand"><img class="webLogo" src="./icon-module-v2/pwa-icon-192.png" alt=""><div><b>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</b><small id="projectName">Đang xác định dự án…</small></div></div></div></div>
@@ -69,17 +69,12 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 <details><summary>QUẢN LÝ ĐỒNG HỒ</summary><button type="button" disabled title="Chưa triển khai">Lịch sử chỉ số · V5</button><button type="button" disabled title="Chưa triển khai">Báo hỏng / thay thế · V5</button></details>
 <details><summary>BÁO CÁO – THỐNG KÊ</summary><button type="button" data-page="report">Báo cáo – xuất Excel</button><button type="button" disabled title="Chưa triển khai">Tiêu thụ / thất thoát · V6</button></details>
 <details><summary>QUẢN TRỊ HỆ THỐNG</summary><button type="button" id="webStaff" disabled>Quản lý nhân sự</button><button type="button" disabled title="Chưa triển khai">Nhật ký hệ thống · V4</button><button type="button" disabled title="Chưa triển khai">Cấu hình</button></details>
-<div class="webFoot">WEB V2.21 TEST<br>Chỉ dành cho Quản lý/BQL.</div></nav>
+<div class="webFoot">WEB V2.22 TEST<br>Chỉ dành cho Quản lý/BQL.</div></nav>
 <div class="wrap"><div class="webTitle webTitleWithPeriod" id="webPageHeader"><div class="webTitleCopy"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div></div>
   <div class="summary">
     <section class="box overview" aria-label="Thống kê tổng quan">
-      <div class="metrics">
-        <div class="metric"><span>Tổng đồng hồ</span><b id="sumTotal">—</b></div>
-        <div class="metric"><span>Có chỉ số</span><b id="sumDone">—</b></div>
-        <div class="metric"><span>Chưa có chỉ số</span><b id="sumNotShot">—</b></div>
-        <div class="metric"><span>Chờ xử lý</span><b id="sumWaiting">—</b></div>
-        <div class="metric span2"><span>Cần xử lý</span><b id="sumIssues">—</b></div><div class="metric"><span>Đã kiểm tra / đối chiếu</span><b id="webChecked">—</b></div>
-      </div><div class="webBar"><p>Tiến độ có chỉ số <b id="webPct">—</b></p><div class="webTrack"><div id="webProgress"></div></div></div><div class="webTowerBox"><h3>TIẾN ĐỘ GHI SỐ THEO TÒA / KHU VỰC</h3><div class="catTable webTowerTable"><table><thead><tr><th>Tòa / khu vực</th><th>Số đồng hồ</th><th>Có chỉ số</th><th>Chưa có</th><th>Chờ xử lý</th><th>Cần xử lý</th><th>Đã đối chiếu</th><th>Tiến độ</th><th>Chi tiết</th></tr></thead><tbody id="webTowerRows"><tr><td colspan="9">Chưa có dữ liệu.</td></tr></tbody></table></div></div><p class="webHint" id="webHint">Thống kê theo dữ liệu kỳ ghi. Có chỉ số không đồng nghĩa đã xác nhận.</p>
+      <div class="webChartTotal"><div>Tổng đồng hồ theo kỳ <b id="sumTotal">—</b></div><div class="webChartOverall">Tiến độ có chỉ số <b id="webPct">—</b><div class="webChartTrack"><div id="webProgress" class="webChartFill"></div></div></div></div>
+<div class="webStateChart" aria-label="Thống kê trạng thái ghi số"><div class="webChartRow" data-kind="done"><span class="webChartLabel">Có chỉ số</span><div class="webChartTrack" aria-hidden="true"><div class="webChartFill" id="sumDoneBar"></div></div><b id="sumDone" class="webChartNumber">—</b><span id="sumDonePct" class="webChartPct">—</span></div><div class="webChartRow" data-kind="missing"><span class="webChartLabel">Chưa có chỉ số</span><div class="webChartTrack" aria-hidden="true"><div class="webChartFill" id="sumNotShotBar"></div></div><b id="sumNotShot" class="webChartNumber">—</b><span id="sumNotShotPct" class="webChartPct">—</span></div><div class="webChartRow" data-kind="waiting"><span class="webChartLabel">Chờ xử lý</span><div class="webChartTrack" aria-hidden="true"><div class="webChartFill" id="sumWaitingBar"></div></div><b id="sumWaiting" class="webChartNumber">—</b><span id="sumWaitingPct" class="webChartPct">—</span></div><div class="webChartRow" data-kind="issues"><span class="webChartLabel">Cần xử lý</span><div class="webChartTrack" aria-hidden="true"><div class="webChartFill" id="sumIssuesBar"></div></div><b id="sumIssues" class="webChartNumber">—</b><span id="sumIssuesPct" class="webChartPct">—</span></div><div class="webChartRow" data-kind="checked"><span class="webChartLabel">Đã kiểm tra / đối chiếu</span><div class="webChartTrack" aria-hidden="true"><div class="webChartFill" id="webCheckedBar"></div></div><b id="webChecked" class="webChartNumber">—</b><span id="webCheckedPct" class="webChartPct">—</span></div></div><div class="webTowerBox"><h3>TIẾN ĐỘ GHI SỐ THEO TÒA / KHU VỰC</h3><div class="catTable webTowerTable"><table><thead><tr><th>Tòa / khu vực</th><th>Số đồng hồ</th><th>Có chỉ số</th><th>Chưa có</th><th>Chờ xử lý</th><th>Cần xử lý</th><th>Đã đối chiếu</th><th class="webTowerProgressHead">Tiến độ ghi số</th><th>Chi tiết</th></tr></thead><tbody id="webTowerRows"><tr><td colspan="9">Chưa có dữ liệu.</td></tr></tbody></table></div></div><p class="webHint" id="webHint">Thống kê theo dữ liệu kỳ ghi. Có chỉ số không đồng nghĩa đã xác nhận.</p>
     </section>
     <section class="box report" hidden>
       <h3>BÁO CÁO CHỈ SỐ NƯỚC</h3><p class="webHint">Xuất dữ liệu kỳ đã chọn theo mẫu 8 cột, không kèm ảnh. Cần kiểm tra các bản ghi tồn tại trước khi sử dụng số liệu tính phí.</p>
@@ -227,9 +222,10 @@ function renderSummary(){
   const total=rows.length,done=rows.filter(r=>r.current!==''&&r.current!=null).length,issues=rows.filter(r=>r.needsReview).length;
   const waiting=rows.filter(r=>{const s=String(r.aiProcessStatus||'').trim().toUpperCase();return s==='CHỜ AI'||s==='ĐANG AI';}).length;
   $('sumTotal').textContent=total;$('sumDone').textContent=done;$('sumNotShot').textContent=Math.max(0,total-done);$('sumIssues').textContent=issues;$('sumWaiting').textContent=waiting;
-  $('webChecked').textContent=rows.filter(r=>r.checked===true).length;
+  const checked=rows.filter(r=>r.checked===true).length;$('webChecked').textContent=checked;
   const pct=total?Math.round(done*100/total):0;$('webPct').textContent=total?pct+'%':'—';$('webProgress').style.width=pct+'%';
-  $('webHint').textContent=total>=5000?'API giới hạn 5.000 bản ghi. Cần kiểm tra dữ liệu nguồn.':'Thống kê '+total+' bản ghi kỳ '+(period||'đang chọn')+'. Có chỉ số không đồng nghĩa đã xác nhận.';
+  for(const [id,n] of [['sumDone',done],['sumNotShot',Math.max(0,total-done)],['sumWaiting',waiting],['sumIssues',issues],['webChecked',checked]]){const ratio=total?Math.max(0,Math.min(100,n*100/total)):0;$(id+'Bar').style.width=ratio+'%';$(id+'Pct').textContent=total?Math.round(ratio)+'%':'—';}
+  $('webHint').textContent=total>=5000?'API giới hạn 5.000 bản ghi. Cần kiểm tra dữ liệu nguồn.':'Thống kê '+total+' bản ghi kỳ '+(period||'đang chọn')+'. Các trạng thái có thể đồng thời xuất hiện; tổng số theo bản ghi kỳ, chưa phải danh mục gốc.';
 }
 function actionOptions(){
   return '<option value="">Kích chọn</option><option value="recapture">Yêu cầu chụp lại</option><option value="edit">Chỉnh sửa chỉ số</option><option value="confirm">Chỉ số đúng</option>';
@@ -489,6 +485,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMeterPhoto()});
 <script src="./water-manager-staff-admin-v1.js?v=1"></script>
 <dialog id="dmSaveDialog" class="dmSaveDialog" aria-labelledby="dmSaveDialogTitle" aria-describedby="dmSaveDialogText"><div id="dmSaveDialogTitle" class="dmDialogHead">THÔNG BÁO</div><div class="dmDialogBody"><div id="dmSaveDialogIcon" class="dmDialogIcon" aria-hidden="true">!</div><div id="dmSaveDialogText" role="status" aria-live="polite"></div><div id="dmSaveProgress" class="dmSaveProgress" role="progressbar" aria-label="Đang xử lý" hidden><span></span></div><div id="dmSaveDialogDetail"></div></div><div class="dmDialogActions"><button type="button" id="dmSaveDialogYes">Xác nhận</button><button type="button" id="dmSaveDialogNo">Hủy</button></div></dialog>
 <script src="./water-web-admin-dm01-v1.js?v=12"></script>
-<script src="./water-web-admin-v2.js?v=20261210-20"></script>
+<script src="./water-web-admin-v2.js?v=20261210-22"></script>
 </body>
 </html>
