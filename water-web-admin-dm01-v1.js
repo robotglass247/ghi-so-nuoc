@@ -42,20 +42,40 @@ async function exportFile(template){if(io)return;io=true;drawRows();try{const X=
 async function importFile(file){if(!file||io)return;if(file.size>5*1024*1024){message('File tối đa 5 MB.',true);return}io=true;drawRows();try{const X=await xlsx(),wb=X.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];const range=X.utils.decode_range(ws['!ref']||'A1:A1');if(range.e.r>LIMIT||range.e.c>20)throw Error('File vượt giới hạn 4.000 dòng hoặc 21 cột.');const rows=X.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});const header=(rows.shift()||[]).map(v=>String(v).trim().toLowerCase());const idx=['tòa','tầng','căn hộ'].map(k=>header.indexOf(k));if(idx.some(i=>i<0))throw Error('File cần có 3 cột Tòa, Tầng, Căn hộ theo mẫu.');const next=rows.filter(r=>r.some(v=>String(v).trim())).map(r=>({tower:txt(r[idx[0]]),floor:txt(r[idx[1]]),apartment:txt(r[idx[2]])}));if(next.length>LIMIT)throw Error('Vượt 4.000 dòng.');if(replaceDraft(next))message('Đã đọc '+next.length+' dòng. Kiểm tra và chỉnh sửa trước khi xuất.')}catch(e){message(e.message,true)}finally{io=false;drawRows()}}
 for(const id of ['dmFilterTower','dmFilterFloor','dmFilterApt'])$(id).addEventListener('change',()=>{if(id==='dmFilterTower'){$('dmFilterFloor').value='';$('dmFilterApt').value=''}if(id==='dmFilterFloor')$('dmFilterApt').value='';drawRows()});
 $('dmSearch').addEventListener('input',()=>{drawRows()});$('dmClearFilters').onclick=()=>{clearFilters();drawRows()};
+let dialogPhase='',dialogResolve=null,dialogTimer=null;
+const saveDialog=$('dmSaveDialog');
+function closeSaveDialog(){if(dialogTimer){clearTimeout(dialogTimer);dialogTimer=null}if(saveDialog.open)saveDialog.close();dialogPhase=''}
+function showSaveDialog(phase,main,detail=''){
+ if(dialogTimer){clearTimeout(dialogTimer);dialogTimer=null}
+ dialogPhase=phase;saveDialog.dataset.phase=phase;
+ $('dmSaveDialogTitle').textContent=phase==='working'?'ĐANG LƯU DỮ LIỆU':phase==='success'?'LƯU THÀNH CÔNG':phase==='error'?'KHÔNG LƯU ĐƯỢC':'XÁC NHẬN LƯU DỮ LIỆU';
+ $('dmSaveDialogIcon').textContent=phase==='success'?'✓':phase==='error'?'!':phase==='working'?'':'?';
+ $('dmSaveDialogText').textContent=main;$('dmSaveDialogDetail').textContent=detail;
+ $('dmSaveProgress').hidden=phase!=='working';
+ $('dmSaveDialogYes').hidden=phase!=='confirm';$('dmSaveDialogNo').hidden=phase==='working'||phase==='success';$('dmSaveDialogNo').textContent=phase==='error'?'Đóng':'Hủy';
+ saveDialog.setAttribute('aria-busy',String(phase==='working'));
+ if(!saveDialog.open)saveDialog.showModal();
+ if(phase==='confirm')$('dmSaveDialogNo').focus();else if(phase==='error')$('dmSaveDialogNo').focus();else if(phase==='success')dialogTimer=setTimeout(closeSaveDialog,1600);
+}
+function askStageSave(count){return new Promise(resolve=>{dialogResolve=resolve;showSaveDialog('confirm','Lưu '+count+' dòng vào CSDL danh mục chờ duyệt?','Chưa kích hoạt đồng hồ hoặc cấp QR.')})}
+function answerStageSave(yes){const resolve=dialogResolve;dialogResolve=null;if(!yes)closeSaveDialog();if(resolve)resolve(yes)}
+$('dmSaveDialogYes').onclick=()=>{if(dialogPhase==='confirm')answerStageSave(true)};
+$('dmSaveDialogNo').onclick=()=>{if(dialogPhase==='confirm')answerStageSave(false);else if(dialogPhase==='error')closeSaveDialog()};
+saveDialog.addEventListener('cancel',e=>{e.preventDefault();if(dialogPhase==='confirm')answerStageSave(false);else if(dialogPhase==='error'||dialogPhase==='success')closeSaveDialog()});
 async function saveToStage(){
  if(io||!draftOwner||draftStorageKey()!==draftOwner||!draft.length)return;
  if(validate().some(x=>x.kind==='error'))return message('Sửa các dòng lỗi trước khi lưu.',true);
  const rows=draft.map(r=>({tower:tower(r.tower),floor:floor(r.floor),apartment:apt(r.apartment)}));
- if(!confirm('Lưu '+rows.length+' dòng vào CSDL danh mục chờ duyệt? Chưa kích hoạt đồng hồ hoặc cấp QR.'))return;
- const sig=signature();io=true;message('Đang lưu CSDL nháp…');drawRows();
+ if(!await askStageSave(rows.length))return;
+ const sig=signature();io=true;showSaveDialog('working','Đang lưu '+rows.length+' dòng…','Đang chờ phản hồi từ CSDL.');message('Đang lưu CSDL nháp…');drawRows();
  try{
    if(typeof window.WATER_WEB_DM_STAGE_SAVE!=='function')throw Error('Chưa có API lưu CSDL.');
    const d=await window.WATER_WEB_DM_STAGE_SAVE(rows);
    if(!d||d.sheet!=='DM01_DANH_MUC_CHO_DUYET'||!Number.isInteger(d.added)||!Number.isInteger(d.existing)||d.added+d.existing!==rows.length)throw Error('Phản hồi lưu chưa đầy đủ. Kiểm tra CSDL trước khi thử lại.');
    let localOk=false;
    if(signature()===sig){try{localStorage.setItem(draftOwner,JSON.stringify({v:1,rows,savedAt:new Date().toISOString()}));draft=rows;savedSignature=signature();localOk=true}catch(e){}}
-   message('Đã lưu CSDL chờ duyệt: '+d.added+' dòng mới, '+d.existing+' đã có.'+(localOk?'':' Bản nháp trên máy chưa được cập nhật.'));
- }catch(e){const m=String(e.message||e);message(/Thao tác BQL không hợp lệ|thiếu module/i.test(m)?'Apps Script chưa cập nhật API lưu CSDL nháp. Danh sách vẫn giữ nguyên.':m,true)}
+   const result='Đã lưu CSDL chờ duyệt: '+d.added+' dòng mới, '+d.existing+' đã có.'+(localOk?'':' Bản nháp trên máy chưa được cập nhật.');message(result);showSaveDialog('success',result,'Thông báo sẽ tự đóng.');
+ }catch(e){const m=String(e.message||e),err=/Thao tác BQL không hợp lệ|thiếu module/i.test(m)?'Apps Script chưa cập nhật API lưu CSDL nháp. Danh sách vẫn giữ nguyên.':m;message(err,true);showSaveDialog('error',err,'Kiểm tra và thử lại khi phù hợp.')}
  finally{io=false;drawRows()}
 }
 $('dmSave').onclick=saveToStage;$('dmSaveDraft').onclick=saveDraft;$('dmToggleSetup').onclick=()=>setSetup($('dmSetupBody').hidden);$('dmOpen').onclick=show;$('dmClose').onclick=close;$('dmGroupAdd').onclick=()=>{groups.push({from:'01',to:'01',count:'',list:''});drawGroups()};$('dmGenerate').onclick=()=>{try{if(!groups.length)throw Error('Thêm ít nhất một nhóm tầng.');const liveGroups=Array.from($('dmGroups').querySelectorAll('tr[data-dm-group-row]'),tr=>Object.fromEntries(Array.from(tr.querySelectorAll('input[data-dm-group-field]'),el=>{const k=el.dataset.dmGroupField;if(k==='from'||k==='to')el.value=formatFloorInput(el.value);return [k,el.value]})));const rows=generate($('dmTower').value,liveGroups,$('dmAliases').value);groups=liveGroups;drawGroups();if(replaceDraft(rows)){const stats=floorStats(rows);message('Đã tạo '+stats.floors+' tầng, '+stats.units+' căn hộ / đồng hồ.');setSetup(false);const sc=$('dmRows').closest('.dmPreviewTable');if(sc)sc.scrollTop=0} }catch(e){message(e.message,true)}};$('dmRowAdd').onclick=()=>{if(draft.length>=LIMIT)return message('Đã đủ 4.000 dòng.',true);draft.push({tower:txt($('dmTower').value),floor:'',apartment:''});clearFilters();drawRows();const sc=$('dmRows').closest('.dmPreviewTable');if(sc)sc.scrollTop=sc.scrollHeight};$('dmTemplate').onclick=()=>exportFile(true);$('dmExport').onclick=()=>exportFile(false);$('dmImport').onclick=()=>$('dmFile').click();$('dmFile').onchange=()=>{const f=$('dmFile').files[0];$('dmFile').value='';if(f)importFile(f)};
