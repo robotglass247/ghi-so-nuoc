@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const BUILD='20261210-mobile-guide-v1';
+const BUILD='20261210-mobile-guide-v2';
 const BUTTON_ID='waterMobileGuideOpenV1', DIALOG_ID='waterMobileGuideDialogV1';
 const sections=[
  {title:'I. Giới thiệu ứng dụng',intro:'Ứng dụng GHI CHỈ SỐ NƯỚC số hóa công tác ghi nhận, kiểm tra, đối chiếu và quản lý chỉ số tiêu thụ nước tại các tòa nhà, chung cư và khu đô thị.',items:[
@@ -62,7 +62,7 @@ function renderContent(parent,s){
  if(s.intro)parent.append(node('p',s.intro));
  if(s.text)parent.append(node('p',s.text));
  if(s.steps||s.items){const list=node(s.steps?'ol':'ul');for(const t of (s.steps||s.items))list.append(node('li',t));parent.append(list);}
- if(s.flow){const flow=node('div',null,'wmgV1Flow');for(const t of s.flow)flow.append(node('div',t));parent.append(flow);}
+ if(s.flow){const flow=node('div',s.flow.join(' > '),'wmgV1Flow');parent.append(flow);}
  if(s.fields){const f=node('div',null,'wmgV1Fields');for(const t of s.fields)f.append(node('div',t));parent.append(f);}
  if(s.metrics){const m=node('div',null,'wmgV1Metrics');for(const p of s.metrics){const item=node('div');item.append(node('strong',p[0]),node('small',p[1]));m.append(item);}parent.append(m);}
  if(s.formula)parent.append(node('p',s.formula,'wmgV1Formula'));
@@ -91,7 +91,7 @@ const css=[
  '#'+DIALOG_ID+' .wmgV1Chip{flex:1 1 105px;min-width:0;padding:8px 5px;border-radius:6px;border:1px solid #c5d4df;text-align:center;font-weight:700;font-size:12px;line-height:1.35;background:#fff;color:#173d59;}',
  '#'+DIALOG_ID+' .wmgV1Chip.primary{background:#23679d;color:white;border-color:#23679d;} #'+DIALOG_ID+' .wmgV1Chip.soft{background:#e8f3f9;} #'+DIALOG_ID+' .wmgV1Chip.green{background:#35b24c;color:#10391b;border-color:#24973a;} #'+DIALOG_ID+' .wmgV1Chip.amber{background:#fff0ca;color:#795118;border-color:#e5c987;} #'+DIALOG_ID+' .wmgV1Chip.success{background:#eef9ef;color:#216944;} #'+DIALOG_ID+' .wmgV1Chip.danger{background:#fff0ed;color:#9b332d;border-color:#e1bdb8;}',
  '#'+DIALOG_ID+' .wmgV1Note,#'+DIALOG_ID+' .wmgV1Formula{background:#edf5fb;border-left:3px solid #23679d;padding:8px 9px;border-radius:4px;} #'+DIALOG_ID+' .wmgV1Formula{font-weight:700;}',
- '#'+DIALOG_ID+' .wmgV1Flow{display:grid;gap:5px;margin:8px 0;} #'+DIALOG_ID+' .wmgV1Flow>div{background:#eef4f8;padding:7px;border-radius:6px;text-align:center;font-weight:600;}',
+ '#'+DIALOG_ID+' .wmgV1Flow{margin:8px 0;padding:9px 10px;border-radius:6px;background:#eef4f8;color:#173d59;font-weight:600;font-size:13px;line-height:1.7;overflow-wrap:break-word;}',
  '#'+DIALOG_ID+' .wmgV1Fields{display:grid;gap:5px;margin:8px 0;} #'+DIALOG_ID+' .wmgV1Fields>div{border:1px solid #cad8e4;border-radius:6px;background:#fff;padding:8px;color:#506170;}',
  '#'+DIALOG_ID+' .wmgV1Metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0;} #'+DIALOG_ID+' .wmgV1Metrics>div{background:#e9f2f8;border:1px solid #d7e2ea;border-radius:6px;padding:8px;} #'+DIALOG_ID+' .wmgV1Metrics small{display:block;}',
  '#'+DIALOG_ID+' dl{margin:0;} #'+DIALOG_ID+' dt{font-weight:700;margin:8px 0 2px;color:#174a7e;} #'+DIALOG_ID+' dd{margin:0 0 8px;} #'+DIALOG_ID+' .wmgV1Call{display:block;text-align:center;background:#23679d;color:#fff;border-radius:7px;padding:10px;font-weight:700;text-decoration:none;}',
