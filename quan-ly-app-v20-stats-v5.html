@@ -2,13 +2,16 @@
 (async function(){'use strict';
 try{
  const u=new URL(location.href);if(u.searchParams.get('from')!=='app'||u.searchParams.get('embed')!=='1'||window.parent===window)throw Error('Trang này chỉ dùng trong App.');
- const [base,addon]=await Promise.all([fetch('./quan-ly-v20-r6.html?appbase=20261210-4',{cache:'no-cache'}),fetch('./water-manager-stats-runtime-v5.js?v=20261210-6',{cache:'no-cache'})]);
+ const [base,addon]=await Promise.all([fetch('./quan-ly-v20-r6.html?appbase=20261210-4',{cache:'no-cache'}),fetch('./water-manager-stats-runtime-v5.js?v=20261210-7',{cache:'no-cache'})]);
  if(!base.ok||!addon.ok)throw Error('Không tải được mã quản lý.');
  let html=await base.text();const js=await addon.text();
  if(!js.includes('WATER_APP_STATS_RUNTIME_V5'))throw Error('Sai phiên bản module quản lý.');
  function once(a,b){if(html.split(a).length!==2)throw Error('Mã web đã đổi: '+a.slice(0,65));html=html.replace(a,()=>b);}
  function section(a,b,repl){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<0||html.indexOf(a,i+1)>=0)throw Error('Không tìm thấy hàm '+a);html=html.slice(0,i)+repl+'\n'+html.slice(j);}
  once('async function loadData(p){',js.replace(/<\/script/gi,'<\\/script')+'\nasync function loadData(p){');
+ once("  if(busy)return;\n  busy=true;","  if(busy)return;\n  busy=true;appWaterStart();");
+ once("  }finally{busy=false}","  }finally{busy=false;appWaterEnd()}");
+ once("    status('mainStatus',e.message||String(e),'err');status('tableStatus',e.message||String(e),'err');","    appWaterRefreshError=txt(e.message||e);status('mainStatus',e.message||String(e),'err');status('tableStatus',e.message||String(e),'err');");
  once("$('reportStatus').textContent='Sẵn sàng xuất '+rows.length+' bản ghi • '+period;","$('reportStatus').textContent='Sẵn sàng xuất '+rows.length+' bản ghi • '+period; appDataChanged();");
  section('function filtered(){','function renderFilters(){','function filtered(){return appFiltered();}');
  section('function renderFilters(){','function renderSummary(){','function renderFilters(){appRenderFilters();}');
