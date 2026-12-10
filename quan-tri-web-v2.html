@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f5f8f">
-<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2.22 TEST</title>
+<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V2.23 TEST</title>
 <style>
 :root{--bg:#f4f7f9;--ink:#172033;--muted:#607080;--line:#d3dde4;--blue:#0f5f8f;--blue2:#eaf5fb;--green:#157347;--yellow:#fff7d6;--red:#ffe8e6;--head:#f3dfc5}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -64,12 +64,12 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 <nav class="webNav" aria-label="Chức năng quản trị">
 <h3>QUẢN TRỊ DỰ ÁN</h3>
 <div class="webNavDirect"><button type="button" class="webOverviewDirect" data-page="overview" aria-current="page">TỔNG QUAN</button></div>
-<details><summary>QUẢN LÝ DANH MỤC</summary><button type="button" data-page="project">Thông tin dự án</button><button type="button" data-page="apartments">Tạo dữ liệu đồng hồ</button><button type="button" data-page="meters">Danh mục đồng hồ</button><button type="button" data-page="qr">Quản lý tem QR</button></details>
+<details><summary>QUẢN LÝ DANH MỤC</summary><button type="button" data-page="project">Thiết lập dự án</button><button type="button" data-page="apartments">Khởi tạo đồng hồ</button><button type="button" data-page="meters">Danh sách đồng hồ</button><button type="button" data-page="qr">Xem / in tem QR</button></details>
 <details><summary>QUẢN LÝ GHI SỐ</summary><button type="button" data-page="review">Kiểm tra – đối chiếu</button><button type="button" data-page="issues">Cần xử lý</button><button type="button" disabled title="Chưa triển khai">Thiết lập kỳ ghi số · V3</button><button type="button" disabled title="Chưa triển khai">Phân công ghi số · V3</button><button type="button" disabled title="Chưa triển khai">Chốt và khóa kỳ · V4</button></details>
 <details><summary>QUẢN LÝ ĐỒNG HỒ</summary><button type="button" disabled title="Chưa triển khai">Lịch sử chỉ số · V5</button><button type="button" disabled title="Chưa triển khai">Báo hỏng / thay thế · V5</button></details>
 <details><summary>BÁO CÁO – THỐNG KÊ</summary><button type="button" data-page="report">Báo cáo – xuất Excel</button><button type="button" disabled title="Chưa triển khai">Tiêu thụ / thất thoát · V6</button></details>
 <details><summary>QUẢN TRỊ HỆ THỐNG</summary><button type="button" id="webStaff" disabled>Quản lý nhân sự</button><button type="button" disabled title="Chưa triển khai">Nhật ký hệ thống · V4</button><button type="button" disabled title="Chưa triển khai">Cấu hình</button></details>
-<div class="webFoot">WEB V2.22 TEST<br>Chỉ dành cho Quản lý/BQL.</div></nav>
+<div class="webFoot">WEB V2.23 TEST<br>Chỉ dành cho Quản lý/BQL.</div></nav>
 <div class="wrap"><div class="webTitle webTitleWithPeriod" id="webPageHeader"><div class="webTitleCopy"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div></div>
   <div class="summary">
     <section class="box overview" aria-label="Thống kê tổng quan">
@@ -485,6 +485,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMeterPhoto()});
 <script src="./water-manager-staff-admin-v1.js?v=1"></script>
 <dialog id="dmSaveDialog" class="dmSaveDialog" aria-labelledby="dmSaveDialogTitle" aria-describedby="dmSaveDialogText"><div id="dmSaveDialogTitle" class="dmDialogHead">THÔNG BÁO</div><div class="dmDialogBody"><div id="dmSaveDialogIcon" class="dmDialogIcon" aria-hidden="true">!</div><div id="dmSaveDialogText" role="status" aria-live="polite"></div><div id="dmSaveProgress" class="dmSaveProgress" role="progressbar" aria-label="Đang xử lý" hidden><span></span></div><div id="dmSaveDialogDetail"></div></div><div class="dmDialogActions"><button type="button" id="dmSaveDialogYes">Xác nhận</button><button type="button" id="dmSaveDialogNo">Hủy</button></div></dialog>
 <script src="./water-web-admin-dm01-v1.js?v=12"></script>
-<script src="./water-web-admin-v2.js?v=20261210-22"></script>
+<script src="./water-web-admin-v2.js?v=20261210-23"></script>
 </body>
 </html>
