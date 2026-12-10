@@ -348,3 +348,56 @@ body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label:has(#dmSearch){flex:1
 body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>button{flex:0 0 auto;white-space:nowrap;height:30px;min-height:30px!important;padding:3px 7px!important;font-size:11.5px!important}
 body.webCompact.webAdminV2.meterListFixed #catAudit,body.webCompact.webAdminV2.meterListFixed #catExport{display:none!important}
 @media(max-width:760px){body.webCompact.webAdminV2 .dmMode .dmPreviewFilters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label,body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label:has(#dmSearch){min-width:0}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>button{height:36px;min-height:36px!important}}
+
+/* V2.42 – unified catalog layout, no changes to storage/QR issuance. */
+body.webCompact.webAdminV2.meterListFixed #webSubtitle,body.webCompact.webAdminV2.meterListFixed #webAutoStatus,body.webCompact.webAdminV2.dmFixed #webSubtitle,body.webCompact.webAdminV2.meterListFixed #catToolbar,body.webCompact.webAdminV2.meterListFixed #catAuditResult,body.webCompact.webAdminV2.meterListFixed #catNote:not(.catalogWarning),body.webCompact.webAdminV2.dmFixed #dmFloorStats,body.webCompact.webAdminV2.dmFixed .dmFoot{display:none!important}
+body.webCompact.webAdminV2 .catalogWarning{color:#b42318!important;font-weight:600}
+body.webCompact.webAdminV2 .catalogSplit{display:flex;align-items:stretch;gap:10px;min-height:0;min-width:0}
+body.webCompact.webAdminV2 .catalogSplit>.catTable{flex:3 1 0;min-width:0;overflow:auto!important}
+body.webCompact.webAdminV2 .catalogStats{flex:2 1 0;min-width:0;overflow:auto;border:1px solid #dbe5ed;border-radius:7px;padding:10px;background:#fff;color:#214e6b;font-size:12px;box-sizing:border-box}
+body.webCompact.webAdminV2 .dmSplit>.catTable{flex:7 1 0}
+body.webCompact.webAdminV2 .dmSplit>.catalogStats{flex:3 1 0}
+body.webCompact.webAdminV2 .catalogStats h4{font-size:12px;margin:2px 0 6px;color:#12618e;font-weight:700}
+body.webCompact.webAdminV2 .catalogStats h4:not(:first-child){border-top:1px solid #e2eaf0;padding-top:8px;margin-top:8px}
+body.webCompact.webAdminV2 .catalogStatLine,.webCompact.webAdminV2 .catalogStatBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0;line-height:1.4}
+body.webCompact.webAdminV2 .catalogStatLine b,.webCompact.webAdminV2 .catalogStatBar b{white-space:nowrap;font-variant-numeric:tabular-nums}
+body.webCompact.webAdminV2 .catalogStatTrack{flex:1;background:#e5edf2;border-radius:4px;height:9px;overflow:hidden}
+body.webCompact.webAdminV2 .catalogStatTrack i{display:block;height:100%;background:#127ca7;border-radius:4px}
+body.webCompact.webAdminV2 .catalogStats #catCount{margin-top:8px!important;font-size:11px!important;color:#52778b}
+body.webCompact.webAdminV2 .savedSplit table{min-width:390px!important;width:100%;table-layout:auto!important}
+body.webCompact.webAdminV2 .savedSplit th,.webCompact.webAdminV2 .savedSplit td{white-space:nowrap;padding:5px 7px!important}
+body.webCompact.webAdminV2 .savedSplit th:first-child,.webCompact.webAdminV2 .savedSplit td:first-child{width:35px!important;text-align:center!important}
+body.webCompact.webAdminV2 .savedSplit th:nth-child(3),.webCompact.webAdminV2 .savedSplit td:nth-child(3),.webCompact.webAdminV2 .savedSplit th:nth-child(4),.webCompact.webAdminV2 .savedSplit td:nth-child(4){width:55px!important}
+body.webCompact.webAdminV2 .savedSplit thead th{position:sticky;top:0;z-index:2}
+body.webCompact.webAdminV2.dmFixed #dmPanel>.dmSplit,body.webCompact.webAdminV2.meterListFixed #dmSavedCatalog>.savedSplit{flex:1 1 0!important;min-height:0;overflow:hidden}
+body.webCompact.webAdminV2.dmFixed .dmSplit>.dmPreviewTable,body.webCompact.webAdminV2.meterListFixed .savedSplit>.catTable{max-height:none!important;min-height:0!important;overflow:auto!important}
+body.webCompact.webAdminV2 .dmSplit .dmPreviewTable table{min-width:525px!important;table-layout:auto!important}
+body.webCompact.webAdminV2 .dmMode .dmOneToolbar{flex-wrap:nowrap!important;justify-content:flex-start!important;gap:4px!important;overflow-x:auto!important}
+body.webCompact.webAdminV2 .dmMode .dmOneToolbar>.catActions{flex:0 0 auto!important;flex-wrap:nowrap!important;gap:4px!important}
+body.webCompact.webAdminV2 .dmMode .dmOneToolbar button{padding:4px 6px!important;min-height:30px!important;font-size:11px!important;white-space:nowrap;flex:0 0 auto}
+body.webCompact.webAdminV2 .dmMode .dmOneToolbar #dmClose{margin-left:auto}
+body.webCompact.webAdminV2 .filterInside{position:relative!important;min-width:0}
+body.webCompact.webAdminV2 .filterInside>span{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;color:#35546b;font-weight:500;pointer-events:none;white-space:nowrap;z-index:1}
+body.webCompact.webAdminV2 .filterInside>select{padding-left:var(--prefix)!important;font-weight:400}
+body.webCompact.webAdminV2 .filterInside>select option{font-weight:400}
+body.webCompact.webAdminV2.meterListFixed #catListFilters,body.webCompact.webAdminV2 .dmMode .dmPreviewFilters{align-items:center!important;gap:5px!important}
+body.webCompact.webAdminV2.meterListFixed #catListFilters>label:first-child,body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label:first-child{flex:1.35 0 165px;min-width:165px}
+body.webCompact.webAdminV2.meterListFixed #catListFilters>label:nth-child(2),body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label:nth-child(2){min-width:92px}
+body.webCompact.webAdminV2.meterListFixed #catListFilters>label:nth-child(3),body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label:nth-child(3){min-width:105px}
+body.webCompact.webAdminV2.meterListFixed #catPrintBatch{order:10}
+body.webCompact.webAdminV2 .meterInlineRow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px 18px}
+body.webCompact.webAdminV2 .meterInlineField{display:flex;align-items:center;gap:6px;font-size:12px;color:#365d76;min-width:0}
+body.webCompact.webAdminV2 .meterInlineField b{color:#193b54;font-weight:700;overflow-wrap:anywhere}
+body.webCompact.webAdminV2 .meterReadingRow{border-top:1px solid #dce7ef;margin-top:10px;padding-top:10px}
+body.webCompact.webAdminV2 .meterInlineField button{font-size:11px;padding:4px 7px;min-height:26px}
+body.webCompact.webAdminV2 #meterPhotoDialog{width:min(900px,calc(100% - 28px));max-height:calc(100dvh - 30px);margin:auto;padding:0;border:1px solid #c4dbe9;border-radius:9px;background:white;color:#193b54;overflow:hidden}
+body.webCompact.webAdminV2 #meterPhotoDialog[open]{display:flex;flex-direction:column}
+body.webCompact.webAdminV2 #meterPhotoDialog::backdrop{background:#15364f88}
+body.webCompact.webAdminV2 #meterPhotoDialog .catDetailHead{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#edf5fb;padding:9px 12px;border-bottom:1px solid #dce7ef}
+body.webCompact.webAdminV2 #meterPhotoTitle{font-size:14px;margin:0}
+body.webCompact.webAdminV2 #meterPhotoClose{background:#12618e;color:white;border:0;border-radius:5px;padding:7px 12px;cursor:pointer}
+body.webCompact.webAdminV2 #meterPhotoDialog .meterPhotoBody{padding:10px;overflow:auto;text-align:center}
+body.webCompact.webAdminV2 #meterPhotoImage{max-width:100%;height:auto;max-height:calc(100dvh - 150px);object-fit:contain}
+body.webCompact.webAdminV2 #meterPhotoDownload[hidden],body.webCompact.webAdminV2 #meterPhotoImage[hidden]{display:none!important}
+@media(max-width:900px){body.webCompact.webAdminV2 .catalogSplit{gap:6px}body.webCompact.webAdminV2 .catalogStats{padding:6px}body.webCompact.webAdminV2 .dmSplit>.catalogStats{flex:0 0 29%}}
+@media(max-width:760px){body.webCompact.webAdminV2 .catalogSplit{display:flex;flex-direction:column;overflow:visible!important}body.webCompact.webAdminV2 .catalogSplit>.catTable{flex:auto;max-height:50vh!important}body.webCompact.webAdminV2 .catalogSplit>.catalogStats{flex:auto}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label{min-width:0!important}}
