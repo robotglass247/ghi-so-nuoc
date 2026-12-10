@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const BUILD='20261210-mobile-guide-v2';
+const BUILD='20261210-mobile-guide-v3';
 const BUTTON_ID='waterMobileGuideOpenV1', DIALOG_ID='waterMobileGuideDialogV1';
 const sections=[
  {title:'I. Giới thiệu ứng dụng',intro:'Ứng dụng GHI CHỈ SỐ NƯỚC số hóa công tác ghi nhận, kiểm tra, đối chiếu và quản lý chỉ số tiêu thụ nước tại các tòa nhà, chung cư và khu đô thị.',items:[
@@ -70,7 +70,7 @@ function renderContent(parent,s){
  samples(parent,s.sample);
  if(s.faq){const dl=node('dl');for(const p of s.faq)dl.append(node('dt',p[0]),node('dd',p[1]));parent.append(dl);}
  if(s.note)parent.append(node('p',s.note,'wmgV1Note'));
- if(s.contact){const link=node('a','Gọi hỗ trợ: '+s.contact,'wmgV1Call');link.href='tel:'+s.contact;parent.append(link);}
+ if(s.contact){const links=node('div',null,'wmgV1Contact');const link=node('a','Gọi hỗ trợ: '+s.contact,'wmgV1Call');link.href='tel:'+s.contact;const zalo=node('a','Zalo: '+s.contact,'wmgV1Call');zalo.href='https://zalo.me/'+encodeURIComponent(s.contact);zalo.target='_blank';zalo.rel='noopener noreferrer';links.append(link,zalo);parent.append(links);}
 }
 const css=[
  '#'+BUTTON_ID+'{display:block;width:100%;box-sizing:border-box;min-height:44px;margin:10px 0 8px;padding:10px 7px;border:1px solid #23679d;border-radius:9px;background:#23679d;color:white;font:700 13px/1.3 "Segoe UI",Tahoma,Arial,sans-serif;text-align:center;white-space:normal;cursor:pointer;}',
@@ -94,7 +94,7 @@ const css=[
  '#'+DIALOG_ID+' .wmgV1Flow{margin:8px 0;padding:9px 10px;border-radius:6px;background:#eef4f8;color:#173d59;font-weight:600;font-size:13px;line-height:1.7;overflow-wrap:break-word;}',
  '#'+DIALOG_ID+' .wmgV1Fields{display:grid;gap:5px;margin:8px 0;} #'+DIALOG_ID+' .wmgV1Fields>div{border:1px solid #cad8e4;border-radius:6px;background:#fff;padding:8px;color:#506170;}',
  '#'+DIALOG_ID+' .wmgV1Metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0;} #'+DIALOG_ID+' .wmgV1Metrics>div{background:#e9f2f8;border:1px solid #d7e2ea;border-radius:6px;padding:8px;} #'+DIALOG_ID+' .wmgV1Metrics small{display:block;}',
- '#'+DIALOG_ID+' dl{margin:0;} #'+DIALOG_ID+' dt{font-weight:700;margin:8px 0 2px;color:#174a7e;} #'+DIALOG_ID+' dd{margin:0 0 8px;} #'+DIALOG_ID+' .wmgV1Call{display:block;text-align:center;background:#23679d;color:#fff;border-radius:7px;padding:10px;font-weight:700;text-decoration:none;}',
+ '#'+DIALOG_ID+' dl{margin:0;} #'+DIALOG_ID+' dt{font-weight:700;margin:8px 0 2px;color:#174a7e;} #'+DIALOG_ID+' dd{margin:0 0 8px;} #'+DIALOG_ID+' .wmgV1Contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;} #'+DIALOG_ID+' .wmgV1Call{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;background:#23679d;color:#fff;border-radius:7px;padding:8px 4px;font-size:12px;font-weight:700;line-height:1.35;text-decoration:none;overflow-wrap:anywhere;}',
  '#'+DIALOG_ID+' .wmgV1Foot{flex:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid #dae4eb;background:#fff;text-align:center;color:#526574;font-size:11px;}'
 ].join('\n');
 let panel=null, panelObserver=null, appObserver=null, discovery=null, returnFocus=null;
