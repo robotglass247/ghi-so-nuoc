@@ -182,7 +182,7 @@ function postApi(api,extra,type,timeout){
 
 function applyWebPeriodData(d,automatic=false){const positions=automatic?Array.from(document.querySelectorAll('.wrap,.tableWrap,.tableScroll,.reviewTableWrap,.catTable'),el=>[el,el.scrollTop,el.scrollLeft]):[];
     syncVersion=d.version||'';syncSignature=JSON.stringify([d.projectName||'',d.period,d.months||[],d.rows||[]]);
-    months=d.months||[];period=canon(d.period)||(months[0]||'');rows=d.rows||[];currentUser=d.user||currentUser;
+    months=d.months||[];period=canon(d.period)||(months[0]||'');rows=waterNormalizeHistoryRows(d.rows);currentUser=d.user||currentUser;
     if(d.projectName)$('projectName').textContent=d.projectName;
     opts($('mainMonth'),months,period,false);opts($('rMonth'),months,period,false);
     renderFilters();renderSummary();renderRows();
@@ -203,11 +203,24 @@ window.addEventListener('focus',()=>window.WATER_WEB_AUTO_KICK());document.addEv
 scheduleWebSync();
 
 let reviewIssueMode=false,reviewSelection=null,reviewPhotoSequence=0;
+// Insufficient historical comparison alone is informational, never a reading fault.
+function waterHistoryOnly(r){
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
+ const assessment=norm(r.assessment);
+ if(!/^(?:chua du|thieu) lich su (?:0?2|hai) thang[.!]?$/.test(assessment))return false;
+ const num=v=>{if(typeof v!=='number'&&typeof v!=='string'||String(v).trim()==='')return null;const n=Number(v);return Number.isFinite(n)?n:null;};
+ const p=num(r.previous),c=num(r.current),u=num(r.consumption);
+ if(p===null||c===null||u===null||p<0||c<p||u<0||Math.abs(c-p-u)>0.00011||!String(r.image||r.fileId||'').trim())return false;
+ const status=[r.aiStatus,r.aiProcessStatus,r.reviewResult,r.aiNote,r.reviewNote].map(norm).join(' | ');
+ if(/chup lai|loi|sai|bat thuong|tieu thu tang|tieu thu giam|khong ro|mo anh|anh mo|khong doc|chua doc|cho ai|dang ai|dang xu ly|thieu anh|thieu chi so|mat qr|nham|trung ma|bql sua chi so/.test(status))return false;
+ return true;
+}
+function waterNormalizeHistoryRows(list){return (Array.isArray(list)?list:[]).map(r=>waterHistoryOnly(r)?{...r,needsReview:false,historyOnly:true}:r);}
 function reviewProblem(r){return !!(r.needsReview||abnormal(r))}
 function reviewHasValue(v){return v!==''&&v!=null&&Number.isFinite(Number(v))}
 function reviewWaiting(r){return /CHỜ AI|ĐANG AI/i.test(txt(r.aiProcessStatus))}
 function reviewResultLabel(r){const note=txt(r.reviewNote),status=txt(r.aiStatus),result=txt(r.reviewResult);if(checked(r))return 'Chỉ số đúng';if(/YÊU CẦU CHỤP LẠI/i.test(status)||/^YÊU CẦU CHỤP LẠI\s*:/i.test(note))return 'Yêu cầu chụp lại';if(/^BQL SỬA CHỈ SỐ\s*:/i.test(note))return 'Đã chỉnh sửa – Chờ xác nhận';return result&&/ĐÃ KIỂM TRA|ĐÃ ĐỐI CHIẾU/i.test(result)?'Chỉ số đúng':'Chưa kiểm tra'}
-function reviewState(r){if(reviewProblem(r))return reason(r)||'Cần xử lý';if(reviewWaiting(r))return 'Chờ AI';return 'Bình thường'}
+function reviewState(r){if(reviewProblem(r))return reason(r)||'Cần xử lý';if(reviewWaiting(r))return 'Chờ AI';if(r.historyOnly)return 'Chưa đủ lịch sử 2 tháng (tham khảo)';return 'Bình thường'}
 function filtered(){const tw=$('rTower').value,fl=$('rFloor').value,ap=$('rApt').value,m=txt($('rMeter').value).toUpperCase(),st=$('rState').value;return rows.filter(r=>{
  if(tw&&tw!==ALL&&txt(r.tower)!==tw)return false;
  if(fl&&fl!==ALL&&txt(r.floor)!==fl)return false;

@@ -1,5 +1,19 @@
 /* Injected ONLY into the existing BQL IIFE in the App-specific page. */
-const WATER_APP_STATS_RUNTIME_V5='20261210-8';
+const WATER_APP_STATS_RUNTIME_V5='20261210-9';
+// Insufficient historical comparison alone is informational, never a reading fault.
+function waterHistoryOnly(r){
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
+ const assessment=norm(r.assessment);
+ if(!/^(?:chua du|thieu) lich su (?:0?2|hai) thang[.!]?$/.test(assessment))return false;
+ const num=v=>{if(typeof v!=='number'&&typeof v!=='string'||String(v).trim()==='')return null;const n=Number(v);return Number.isFinite(n)?n:null;};
+ const p=num(r.previous),c=num(r.current),u=num(r.consumption);
+ if(p===null||c===null||u===null||p<0||c<p||u<0||Math.abs(c-p-u)>0.00011||!String(r.image||r.fileId||'').trim())return false;
+ const status=[r.aiStatus,r.aiProcessStatus,r.reviewResult,r.aiNote,r.reviewNote].map(norm).join(' | ');
+ if(/chup lai|loi|sai|bat thuong|tieu thu tang|tieu thu giam|khong ro|mo anh|anh mo|khong doc|chua doc|cho ai|dang ai|dang xu ly|thieu anh|thieu chi so|mat qr|nham|trung ma|bql sua chi so/.test(status))return false;
+ return true;
+}
+function waterNormalizeHistoryRows(list){return (Array.isArray(list)?list:[]).map(r=>waterHistoryOnly(r)?{...r,needsReview:false,historyOnly:true}:r);}
+
 function appShortRecapReason(r){
  if(txt(r.source).toUpperCase()==='AI')return 'Ảnh không rõ chỉ số. Vui lòng chụp lại toàn bộ mặt đồng hồ và mã QR.';
  return txt(r.reason)||'Quản lý yêu cầu chụp lại ảnh đồng hồ.';
@@ -35,7 +49,7 @@ function appWaterTotal(records,p,recap,catalog){
   const process=txt(r.aiProcessStatus).toUpperCase(),ai=txt(r.aiStatus).toUpperCase();
   if(/CHỜ AI|ĐANG AI|ĐANG XỬ LÝ|CHƯA ĐỌC/.test(process+' '+ai)||/CHỤP LẠI|LỖI|SAI|THIẾU/.test(ai+' '+txt(r.reviewResult).toUpperCase()))continue;
   const approved=!!(txt(r.approvedHash)&&txt(r.approvedHash)===txt(r.currentHash)&&txt(r.confirmer)&&txt(r.confirmedAt));
-  const issue=r.needsReview!==false||abnormal(r)||/CHỜ ĐỐI CHIẾU|CẦN ĐỐI CHIẾU/i.test(ai+' '+txt(r.reviewResult));
+  const issue=r.needsReview!==false||abnormal(r)||(!r.historyOnly&&/CHỜ ĐỐI CHIẾU|CẦN ĐỐI CHIẾU/i.test(ai+' '+txt(r.reviewResult)));
   if(issue&&!approved)continue;
   total+=used;count++;
  }
@@ -63,8 +77,8 @@ async function appWaterRefresh(){
   const d=await postApi('bqldata',{period:canon(p)},'WATER_BQL_DATA_RESULT',20000);
   if(d.projectId!==project||canon(d.period)!==canon(p)||!Array.isArray(d.rows))throw Error('Phản hồi sai dự án hoặc kỳ.');
   if(epoch!==appWaterEpoch||busy||appWaterActionBusy||period!==p||canon($('mainMonth').value)!==canon(p)||!appWaterActive()||appWaterDirty())return;
-  const changed=JSON.stringify(rows)!==JSON.stringify(d.rows);
-  rows=d.rows;appWaterFreshAt=Date.now();appWaterRefreshError='';
+  const nextRows=waterNormalizeHistoryRows(d.rows),changed=JSON.stringify(rows)!==JSON.stringify(nextRows);
+  rows=nextRows;appWaterFreshAt=Date.now();appWaterRefreshError='';
   if(changed){renderFilters();renderSummary();renderRows();}else appWaterRender();
  }catch(e){if(epoch===appWaterEpoch&&period===p){appWaterRefreshError=txt(e.message||e);appWaterRender();}}finally{appWaterRefreshBusy=false;}
 }
