@@ -401,3 +401,10 @@ body.webCompact.webAdminV2 #meterPhotoImage{max-width:100%;height:auto;max-heigh
 body.webCompact.webAdminV2 #meterPhotoDownload[hidden],body.webCompact.webAdminV2 #meterPhotoImage[hidden]{display:none!important}
 @media(max-width:900px){body.webCompact.webAdminV2 .catalogSplit{gap:6px}body.webCompact.webAdminV2 .catalogStats{padding:6px}body.webCompact.webAdminV2 .dmSplit>.catalogStats{flex:0 0 29%}}
 @media(max-width:760px){body.webCompact.webAdminV2 .catalogSplit{display:flex;flex-direction:column;overflow:visible!important}body.webCompact.webAdminV2 .catalogSplit>.catTable{flex:auto;max-height:50vh!important}body.webCompact.webAdminV2 .catalogSplit>.catalogStats{flex:auto}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}body.webCompact.webAdminV2 .dmMode .dmPreviewFilters>label{min-width:0!important}}
+
+/* V2.42 final layout: override earlier DM01 full-width flex rules. */
+@media(min-width:761px){body.webCompact.webAdminV2.dmFixed .dmMode .dmSplit>.dmPreviewTable,body.webCompact.webAdminV2.dmFixed .dmMode:has(#dmSetupBody[hidden]) .dmSplit>.dmPreviewTable{flex:7 1 0!important}body.webCompact.webAdminV2.dmFixed .dmSplit>.catalogStats{flex:3 1 0!important}body.webCompact.webAdminV2.meterListFixed .savedSplit>.catTable{flex:3 1 0!important}body.webCompact.webAdminV2.meterListFixed .savedSplit>.catalogStats{flex:2 1 0!important}}
+@media(max-width:760px){body.webCompact.webAdminV2.dmFixed .dmMode .dmSplit>.dmPreviewTable,body.webCompact.webAdminV2.dmFixed .dmMode:has(#dmSetupBody[hidden]) .dmSplit>.dmPreviewTable{flex:0 0 auto!important;max-height:50vh!important}body.webCompact.webAdminV2 .catalogSplit>.catalogStats{flex:0 0 auto!important}}
+body.webCompact.webAdminV2 .detail .filters .f:has(#rState){min-width:190px}
+body.webCompact.webAdminV2 .detail .filters .f:has(#rTower),body.webCompact.webAdminV2 .detail .filters .f:has(#rFloor),body.webCompact.webAdminV2 .detail .filters .f:has(#rApt){min-width:110px}
+body.webCompact.webAdminV2 .detail .filters .f:has(#rMonth){min-width:105px}
