@@ -542,3 +542,71 @@ body.webCompact.webAdminV2 #meterPhotoDialog #meterPhotoImage[hidden]{display:no
  body.webCompact.webAdminV2 #meterPhotoDialog .catDetailHead h3{font-size:12px!important}
  body.webCompact.webAdminV2 #meterPhotoImage:not([hidden]){max-height:min(60dvh,calc(100dvh - 175px))!important}
 }
+
+/* V2.47 — scoped to review/issue pages; catalog layouts remain locked. */
+body.webCompact.webAdminV2.reviewPage #webSubtitle,body.webCompact.webAdminV2.reviewPage #webAutoStatus,body.webCompact.webAdminV2.reviewPage #webPeriod{display:none!important}
+body.webAdmin.webAdminV2.webCompact.reviewPage .webLayout>.wrap{display:flex!important;flex-direction:column;min-height:0;overflow:hidden!important}
+body.webCompact.webAdminV2.reviewPage .webLayout .reviewCompact{display:flex!important;flex:1 1 0;flex-direction:column;min-height:0;overflow:hidden;padding:10px!important}
+body.webCompact.webAdminV2 .reviewCompact[hidden]{display:none!important}
+body.webCompact.webAdminV2 .reviewCompact .reviewStats{display:flex;flex:0 0 auto;align-items:center;gap:0;overflow-x:auto;margin-bottom:8px;background:#f0f6fa;border:1px solid #d7e6ef;border-radius:6px;padding:6px 0;white-space:nowrap}
+body.webCompact.webAdminV2 .reviewCompact .reviewStats>div{display:flex;flex:1 0 auto;justify-content:center;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:#35546b}
+body.webCompact.webAdminV2 .reviewCompact .reviewStats>div+div{border-left:1px solid #d6e3ec}
+body.webCompact.webAdminV2 .reviewStats b{font-size:17px;color:#12618e}
+body.webCompact.webAdminV2 #rvIssues{color:#b42338}
+body.webCompact.webAdminV2 #rvConfirmed{color:#257347}
+body.webCompact.webAdminV2 .webLayout .reviewCompact .filters{display:flex!important;flex:0 0 auto;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;overflow-x:auto;overflow-y:hidden;min-width:0;margin:0 0 4px!important;padding:0 0 3px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f{flex:1 0 96px;min-width:96px!important;margin:0!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f:has(#rMonth){min-width:112px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f:has(#rTower){min-width:103px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f:has(#rApt){min-width:116px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f:has(#rState){flex:1.5 0 218px;min-width:218px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .f:has(#rMeter){flex:1.3 0 140px;min-width:140px!important}
+body.webCompact.webAdminV2 .webLayout .reviewCompact .filters .filterInside>select{width:100%!important;padding:4px 23px 4px var(--prefix)!important;box-sizing:border-box;font-size:12px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters .filterInside>span{left:6px;font-size:11px!important}
+body.webCompact.webAdminV2 .reviewCompact .filters>button,.reviewCompact .reviewOpen{white-space:nowrap;border:1px solid #c7dbe9;border-radius:5px;background:white;color:#12618e;font:600 12px Arial,sans-serif;padding:5px 8px;min-height:30px;cursor:pointer}
+body.webCompact.webAdminV2 .reviewCompact #rReload{background:#12618e;color:#fff}
+body.webCompact.webAdminV2 .reviewCompact #tableStatus{flex:0 0 auto;font-size:11px;margin:4px 0}
+body.webCompact.webAdminV2 .reviewCompact .tableWrap{flex:1 1 0;min-height:0;max-height:none!important;overflow:auto!important}
+body.webCompact.webAdminV2 .webLayout .reviewCompact .tableWrap table{width:100%!important;min-width:850px!important;table-layout:fixed!important}
+body.webCompact.webAdminV2 .reviewCompact .tableWrap thead th{position:sticky;top:0;z-index:2}
+body.webCompact.webAdminV2 .reviewCompact .tableWrap tbody tr.reviewProblem>td{background:#fde6ec!important;color:#722537}
+body.webCompact.webAdminV2 .reviewCompact .tableWrap tbody tr.reviewProblem>td:nth-child(9){font-weight:600}
+body.webCompact.webAdminV2 .reviewCompact .tableWrap tbody tr.reviewConfirmed>td:nth-child(9){color:#257347;font-weight:600}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(1),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(1):not([colspan]){width:5%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(2),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(2):not([colspan]){width:11%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(3),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(3):not([colspan]){width:6%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(4),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(4):not([colspan]){width:7%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(5),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(5):not([colspan]){width:16%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(6),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(6):not([colspan]){width:9%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(7),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(7):not([colspan]){width:9%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(8),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(8):not([colspan]){width:10%!important;text-align:center!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(9),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(9):not([colspan]){width:17%!important;text-align:left!important;}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(10),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(10):not([colspan]){width:10%!important;text-align:center!important;}
+
+#reviewCheckDialog:not([open]){display:none!important}
+#reviewCheckDialog[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;width:min(850px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #c4dbe9;border-radius:8px;background:#fff;color:#193b54;box-sizing:border-box;overflow:hidden;box-shadow:0 12px 40px #15364f55}
+#reviewCheckDialog::backdrop{background:#15364f88}
+#reviewCheckDialog .reviewCheckHead,#reviewCheckDialog .reviewCheckImageHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#reviewCheckDialog .reviewCheckHead{background:#edf5fb;padding:9px 12px;border-bottom:1px solid #dce7ef;flex:0 0 auto}
+#reviewCheckTitle{font-size:14px;margin:0}
+#reviewCheckDialog .reviewCheckBody{padding:12px;overflow:auto;min-height:0}
+#reviewIdentity{font-weight:600;font-size:12px;line-height:1.5;margin-bottom:10px}
+#reviewCheckDialog .reviewCheckSplit{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:start}
+#reviewCheckDialog .reviewCheckImageBox{border:1px solid #d7e6ef;border-radius:6px;padding:8px;text-align:center;min-width:0}
+#reviewCheckDialog .reviewCheckImageHead{font-size:12px;margin-bottom:6px}
+#reviewImageStatus{font-size:12px;margin:5px 0}
+#reviewCheckImage{max-width:100%;max-height:52dvh;height:auto;width:auto;object-fit:contain;display:block;margin:auto}
+#reviewCheckImage[hidden],#reviewImageDownload[hidden],#reviewNewWrap[hidden]{display:none!important}
+#reviewCheckDialog .reviewCheckForm{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px}
+#reviewCheckDialog .reviewValues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px;background:#eef5fa;border-radius:5px}
+#reviewCheckDialog .reviewValues div{display:flex;flex-direction:column;gap:5px;text-align:center}
+#reviewCheckDialog .reviewValues b{font-size:17px;color:#12618e}
+#reviewCheckDialog .reviewCheckForm p{margin:3px 0;overflow-wrap:anywhere}
+#reviewCheckDialog .reviewCheckForm p:empty{display:none}
+#reviewCheckDialog label{font-size:12px;font-weight:600}
+#reviewCheckDialog select,#reviewCheckDialog textarea,#reviewCheckDialog input{width:100%;box-sizing:border-box;padding:7px;border:1px solid #c7dbe9;border-radius:5px;font:13px Arial,sans-serif}
+#reviewCheckDialog .reviewError{color:#b42338;font-weight:600}
+#reviewCheckDialog button,#reviewImageDownload{box-sizing:border-box;border:1px solid #c7dbe9;border-radius:5px;background:#fff;color:#12618e;padding:7px 10px;font:600 12px Arial,sans-serif;text-decoration:none;cursor:pointer}
+#reviewCheckClose,#reviewCheckSave{background:#12618e!important;color:white!important}
+#reviewCheckDialog button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:700px){#reviewCheckDialog .reviewCheckSplit{grid-template-columns:1fr}#reviewCheckImage{max-height:40dvh}.reviewCompact .reviewStats>div{padding:0 8px!important}}
