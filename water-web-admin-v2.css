@@ -745,3 +745,18 @@ body.webCompact.webAdminV2 #catProject .catProjectGrid>[data-project-field="note
 body.webCompact.webAdminV2 #catProject .projectInputField{align-items:center!important}
 body.webCompact.webAdminV2 #catProject .projectInputField>input,body.webCompact.webAdminV2 #catProject .projectInputField>select,body.webCompact.webAdminV2 #catProject .projectInputField>textarea{flex:1 1 0;min-width:0;width:0!important}
 @media(max-width:760px){body.webCompact.webAdminV2 #catProject .catProjectGrid{grid-template-columns:minmax(0,1fr)!important}body.webCompact.webAdminV2 #catProject .catProjectGrid>.catField{grid-column:1/-1}}
+
+
+/* Web V2.50 R3 — unified table headers; body-cell alignment and layout unchanged. */
+body.webAdminV2 table thead th,
+body.webAdminV2 table th,
+.catTable th,
+.webTowerTable th:first-child,
+body.webCompact.webAdminV2 .dmMode .dmUnifiedGroups table th,
+body.webCompact.webAdminV2 .dmMode .dmSplit .dmPreviewTable:has(#dmActionHead[hidden]) th:nth-child(6),
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(9),
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(10){
+  text-align:center!important;
+  vertical-align:middle!important;
+  text-transform:none!important;
+}
