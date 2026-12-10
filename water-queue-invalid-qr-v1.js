@@ -1,11 +1,11 @@
 (function(){
   'use strict';
-  const BUILD='water-queue-select-v4-20261210';
+  const BUILD='water-queue-select-v5-20261210';
   const project=String(window.WATER_PROJECT_ID||new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
   const storeKey='water_queue_reject_v4:'+project;
   const lockName='water_queue_review_v4:'+project;
   const failures=new Map();
-  let panel=null, selection=new Set(), visibleRows=[], previewUrls=[], opening=false, deleting=false, refreshing=false, rawOpen=false;
+  let panel=null, selection=new Set(), visibleRows=[], previewUrls=[], opening=false, deleting=false, refreshing=false;
   let hookInstalled=false, lastRaw='', statusObserver=null, lastBusy=null;
   const $=id=>document.getElementById(id);
   const str=v=>String(v==null?'':v).trim();
@@ -94,14 +94,14 @@
   function element(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
   function button(text,cls,fn){const e=element('button',cls,text);e.type='button';e.onclick=fn;return e;}
   function putStyle(){if($('waterQueueV4Style'))return;const s=element('style');s.id='waterQueueV4Style';s.textContent=`
-#waterQueueActionsV4{margin:6px 0 0;display:flex;gap:6px;align-items:stretch}#waterQueueActionsV4 button{font:700 12px Arial,sans-serif;min-height:36px;border-radius:8px;padding:7px 8px;line-height:1.2;cursor:pointer}#discardInvalidQrBtn{flex:1;border:1px solid #bd453a;background:#fff;color:#a12d25}#waterQueueDetailV4{flex:0 0 auto;border:1px solid #c9d2db;background:#fff;color:#526375}#waterQueueMessageV4{white-space:normal;overflow-wrap:anywhere;font-size:13px;font-weight:600;line-height:1.4;text-align:left;padding:7px 9px;border:1px solid #dbe3eb;border-radius:8px;background:#f5f8fb;color:#273b50;margin-top:5px}#waterQueueMessageV4[data-kind=error]{border-color:#e5b4ad;color:#a12d25;background:#fff5f3}#waterQueueMessageV4[data-kind=ok]{color:#17673b;background:#f0fbf4;border-color:#b5dcc1}#waterQueueMessageV4[data-kind=wait]{color:#82510d;background:#fff9ec;border-color:#ead7ae}
+#waterQueueActionsV4{margin:6px 0 0;display:flex;gap:6px;align-items:stretch}#waterQueueActionsV4 button{font:700 12px Arial,sans-serif;min-height:36px;border-radius:8px;padding:7px 8px;line-height:1.2;cursor:pointer}#discardInvalidQrBtn{flex:1;border:1px solid #bd453a;background:#fff;color:#a12d25}#syncStatus{display:none!important}#waterQueuePanelV4 .wqdetails{margin:8px 0 12px;padding:9px;border:1px solid #dbe3eb;border-radius:8px;background:#f5f8fb;color:#526375;font-size:12px;line-height:1.4}#waterQueuePanelV4 .wqdetails summary{cursor:pointer;font-weight:700}#waterQueuePanelV4 .wqdetails pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:8px 0 0}#waterQueueMessageV4{white-space:normal;overflow-wrap:anywhere;font-size:13px;font-weight:600;line-height:1.4;text-align:left;padding:7px 9px;border:1px solid #dbe3eb;border-radius:8px;background:#f5f8fb;color:#273b50;margin-top:5px}#waterQueueMessageV4[data-kind=error]{border-color:#e5b4ad;color:#a12d25;background:#fff5f3}#waterQueueMessageV4[data-kind=ok]{color:#17673b;background:#f0fbf4;border-color:#b5dcc1}#waterQueueMessageV4[data-kind=wait]{color:#82510d;background:#fff9ec;border-color:#ead7ae}
 #waterQueuePanelV4{position:fixed;inset:0;z-index:2147483600;background:#14233799;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font:14px Arial,sans-serif;color:#16283c;text-align:left}#waterQueuePanelV4 *{box-sizing:border-box}#waterQueuePanelV4 .wqcard{display:flex;flex-direction:column;width:100%;max-width:520px;max-height:85vh;max-height:85dvh;overflow:hidden;background:#fff;border-radius:13px;box-shadow:0 12px 35px #15233b44}#waterQueuePanelV4 .wqheader{display:flex;justify-content:space-between;align-items:center;background:#23679d;color:#fff;padding:12px;gap:8px;font-weight:800}#waterQueuePanelV4 .wqinfo{padding:10px 12px;border-bottom:1px solid #e5ebf0;color:#46576a;font-size:13px;line-height:1.35}#waterQueuePanelV4 .wqlist{overflow:auto;min-height:80px;flex:1;padding:0 12px;overscroll-behavior:contain}#waterQueuePanelV4 .wqrow{display:flex;align-items:flex-start;gap:9px;padding:11px 0;border-bottom:1px solid #e7edf3;cursor:pointer}#waterQueuePanelV4 input{width:20px;height:20px;flex:none;accent-color:#23679d;margin:9px 0}#waterQueuePanelV4 img{width:64px;height:62px;object-fit:cover;border-radius:6px;background:#edf2f7;flex:none}#waterQueuePanelV4 .wqbody{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}#waterQueuePanelV4 .wqmeter{font-weight:800;color:#182e45}#waterQueuePanelV4 .wqreason{color:#a12d25;font-weight:700;font-size:13px}#waterQueuePanelV4 .wqsmall{font-size:12px;color:#546578;margin-top:3px}#waterQueuePanelV4 .wqfoot{padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #e7edf3;display:grid;grid-template-columns:1fr 1fr;gap:7px}#waterQueuePanelV4 button{font:700 13px Arial,sans-serif;min-height:40px;border-radius:8px;border:1px solid #cad5df;background:#fff;color:#273b50;padding:7px;line-height:1.2;cursor:pointer}#waterQueuePanelV4 button:disabled{opacity:.45;cursor:default}#waterQueuePanelV4 .wqdelete{background:#ab352b;color:#fff;border-color:#ab352b}#waterQueuePanelV4 .wqclose{min-height:30px;padding:5px 12px;background:transparent;color:#fff;border-color:#ffffff88}#waterQueuePanelV4 .wqempty{padding:18px 0;color:#526375;line-height:1.45}
 `;document.head.appendChild(s);}
   function setMessage(text,kind){const e=$('waterQueueMessageV4');if(!e)return;if(e.textContent!==text)e.textContent=text;e.dataset.kind=kind||'wait';}
   function friendlyStatus(raw){
     const error=statusError(raw);
-    if(error){const f=classify(error.error,error.meter);return {text:'Đồng hồ '+error.meter+': '+f.title+'. '+f.help+' Ảnh vẫn lưu trong Chờ.',kind:'error'};}
-    if(/Lỗi SPEED3|NO_SESSION|AUTH_SESSION_TIMEOUT/i.test(raw)){const f=classify(raw);return {text:f.title+'. '+f.help,kind:'error'};}
+    if(error){const f=classify(error.error,error.meter);return {text:'Đồng hồ '+error.meter+': '+f.title+'. Xem tại XÓA ẢNH CHỜ.',kind:'error'};}
+    if(/Lỗi SPEED3|NO_SESSION|AUTH_SESSION_TIMEOUT/i.test(raw)){const f=classify(raw);return {text:f.title+'. '+f.help+' Xem chi tiết tại XÓA ẢNH CHỜ.',kind:'error'};}
     if(/Đã xóa/i.test(raw))return {text:raw,kind:'ok'};
     if(/ĐÃ GỬI HẾT|ĐÃ ĐỒNG BỘ/i.test(raw))return {text:'Đã đồng bộ ảnh thành công.',kind:'ok'};
     if(/OFFLINE|mất mạng/i.test(raw))return {text:'Chưa có mạng. Ảnh được lưu an toàn trong Chờ và sẽ tự đồng bộ khi có mạng.',kind:'wait'};
@@ -109,15 +109,15 @@
     if(/tạm dừng|chưa xác nhận/i.test(raw))return {text:'Ảnh chưa được xác nhận đồng bộ. Kiểm tra mạng hoặc bấm Đồng bộ ngay.',kind:'wait'};
     return {text:raw||'Chưa có thông tin đồng bộ.',kind:'wait'};
   }
-  function readStatus(){const s=$('syncStatus');if(!s)return;const raw=str(s.textContent);if(raw===lastRaw)return;lastRaw=raw;const error=statusError(raw);if(error&&!failures.has(error.id)){readFailureStore();rememberFailure(error.id,{meter:error.meter},error.error);saveFailureStore();}const f=friendlyStatus(raw);setMessage(f.text,f.kind);}
+  function readStatus(){const s=$('syncStatus');if(!s)return;const raw=str(s.textContent);if(raw===lastRaw)return;lastRaw=raw;const error=statusError(raw);if(error&&!failures.has(error.id)){readFailureStore();rememberFailure(error.id,{meter:error.meter},error.error);saveFailureStore();}const f=friendlyStatus(raw);setMessage(f.text,f.kind);updateRawDetail();}
+  function updateRawDetail(){const e=$('wqRawDetailV5');if(e)e.textContent=lastRaw||'Chưa có thông tin đồng bộ.';}
   function mount(){
     if(!hookInstalled&&!installHooks())return false;
     const status=$('syncStatus');if(!status)return false;
     if($('waterQueueActionsV4'))return true;
     putStyle();const msg=element('div');msg.id='waterQueueMessageV4';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');status.before(msg);
     const actions=element('div');actions.id='waterQueueActionsV4';const b=button('XÓA ẢNH CHỜ','',openPanel);b.id='discardInvalidQrBtn';
-    const detail=button('Chi tiết lỗi','',()=>{rawOpen=!rawOpen;status.style.setProperty('display',rawOpen?'block':'none','important');detail.textContent=rawOpen?'Ẩn chi tiết':'Chi tiết lỗi';});detail.id='waterQueueDetailV4';
-    actions.append(b,detail);msg.after(actions);status.style.setProperty('display','none','important');
+    actions.append(b);msg.after(actions);status.style.setProperty('display','none','important');
     statusObserver=new MutationObserver(readStatus);statusObserver.observe(status,{childList:true,characterData:true,subtree:true});readStatus();return true;
   }
   function releasePreviews(){for(const url of previewUrls)try{URL.revokeObjectURL(url);}catch(e){}previewUrls=[];}
@@ -146,7 +146,7 @@
       const allowed=new Set(visibleRows.map(r=>str(r.clientId)));selection=new Set([...selection].filter(id=>allowed.has(id)));
       const others=rows.filter(r=>!isRemovable(r));const retry=others.filter(r=>issue(r)).length;
       $('wqInfoV4').textContent='Dự án '+project+' · Chờ: '+rows.length+' · Ảnh lỗi có thể xóa: '+visibleRows.length+' · Giữ lại: '+others.length+(retry?' (có '+retry+' ảnh cần kiểm tra/đồng bộ lại)':'')+(isSyncing()||isCapturing()?'. Đang có tác vụ, chưa thể xóa.':'. Chỉ xóa ảnh lỗi đã chọn trên thiết bị này.');
-      const list=$('wqListV4');releasePreviews();list.replaceChildren();
+      const list=$('wqListV4');const wasDetailOpen=!!list.querySelector('details[open]');releasePreviews();list.replaceChildren();
       if(!visibleRows.length)list.append(element('div','wqempty',rows.length?'Chưa có ảnh được xác định lỗi cần chụp lại. Ảnh chưa xác minh hoặc có thể đồng bộ lại được giữ nguyên.':'Không còn ảnh trong Chờ.'));
       for(const r of visibleRows){
         const f=issue(r),id=str(r.clientId),row=element('label','wqrow');const check=element('input');check.type='checkbox';check.checked=selection.has(id);check.onchange=()=>{if(check.checked)selection.add(id);else selection.delete(id);updateButtons();};
@@ -155,6 +155,7 @@
         const d=new Date(r.capturedAt);if(Number.isFinite(d.getTime()))body.append(element('div','wqsmall',d.toLocaleString('vi-VN')));row.append(check,img,body);list.append(row);
       }
       if(others.length){const extra=element('div','wqempty','Ảnh được giữ lại ('+others.length+'): ảnh chưa xác minh hoặc lỗi có thể khắc phục, không thuộc lệnh Xóa hết ảnh lỗi.');list.append(extra);for(const r of others.filter(r=>issue(r))){const f=issue(r),row=element('div','wqrow'),body=element('div','wqbody');body.append(element('div','wqmeter',str(r.meter)||'Không có mã đồng hồ'),element('div','wqreason',f.title),element('div','wqsmall',f.help));row.append(body);list.append(row);}}
+      const details=element('details','wqdetails');details.open=wasDetailOpen;details.append(element('summary','','Chi tiết lỗi / trạng thái đồng bộ'));const raw=element('pre');raw.id='wqRawDetailV5';details.append(raw);list.append(details);updateRawDetail();
       updateButtons();
     }catch(e){if(panel){$('wqInfoV4').textContent='Không đọc được danh sách: '+str(e.message);visibleRows=[];selection.clear();updateButtons();}}finally{refreshing=false;}
   }
