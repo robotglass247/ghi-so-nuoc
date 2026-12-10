@@ -1,6 +1,6 @@
 /* App-only notification. Server projection is read-only; capture uses existing replacement workflow. */
 (function(){'use strict';
-const BUILD='recapture-stage1-capture-nav-v4-20261210',pid=String(new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
+const BUILD='recapture-stage1-capture-nav-v5-20261210',pid=String(new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
 const BACKEND='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
 const $=id=>document.getElementById(id),txt=v=>String(v==null?'':v).trim(),key=v=>txt(v).toUpperCase().replace(/[–—−]/g,'-').replace(/\s+/g,'').replace(/-?N\d+$/i,'').replace(/[- ._]/g,'');
 const cache=new Map(),inflight=new Map();let authKey='',current=null,panel=null,target=null,capturing=false,refreshing=false,lastError='',hooked=false;
@@ -31,8 +31,8 @@ function style(){if($('waterRecapStyle'))return;const s=el('style');s.id='waterR
 #waterRecapPanel .rcFoot[hidden]{display:none!important}
 
 `;document.head.append(s);}
-function mount(){const tabs=$('waterMainTabs');if(!tabs)return false;style();if(!$('waterRecapBar')){const bar=el('div');bar.id='waterRecapBar';const b=btn('YÊU CẦU CHỤP LẠI · —',open);b.id='waterRecapNotice';bar.append(b);tabs.after(bar);const t=el('div');t.id='waterRecapTarget';t.hidden=true;const label=el('span');label.id='waterRecapTargetText';t.append(label,btn('HỦY',()=>{target=null;render();}));bar.after(t);}return true;}
-function render(){if(!mount())return;const s=session(),bar=$('waterRecapBar'),b=$('waterRecapNotice'),t=$('waterRecapTarget');bar.hidden=!s;const count=current&&current.items.length;b.textContent='YÊU CẦU CHỤP LẠI · '+(current?count:'—')+(lastError?' · Chưa cập nhật':'');b.dataset.alert=String(!!count);t.hidden=!s||!target||!$('waterTabCapture')?.classList.contains('active');if(target)$('waterRecapTargetText').textContent='CHỤP LẠI: '+target.meter+' · '+target.period+(target.state==='WAIT_AI'?' · Đang chờ AI':target.state==='REVIEW'?' · Chờ quản lý đối chiếu':lastError?' · Chưa cập nhật':refreshing?' · Đang kiểm tra':'');if(panel)renderPanel();}
+function mount(){const tabs=$('waterMainTabs');if(!tabs)return false;style();if(!$('waterRecapBar')){const bar=el('div');bar.id='waterRecapBar';bar.hidden=true;const b=btn('YÊU CẦU CHỤP LẠI · —',open);b.id='waterRecapNotice';bar.append(b);tabs.after(bar);const t=el('div');t.id='waterRecapTarget';t.hidden=true;const label=el('span');label.id='waterRecapTargetText';t.append(label,btn('HỦY',()=>{target=null;render();}));bar.after(t);}return true;}
+function render(){if(!mount())return;const s=session(),bar=$('waterRecapBar'),b=$('waterRecapNotice'),t=$('waterRecapTarget');const count=current&&current.period===periodNow()?current.items.length:0;bar.hidden=!s||count===0;if(!lastError&&current&&current.period===periodNow()&&count===0&&panel)close();b.textContent='YÊU CẦU CHỤP LẠI · '+(current?count:'—')+(lastError?' · Chưa cập nhật':'');b.dataset.alert=String(!!count);t.hidden=!s||!target||!$('waterTabCapture')?.classList.contains('active');if(target)$('waterRecapTargetText').textContent='CHỤP LẠI: '+target.meter+' · '+target.period+(target.state==='WAIT_AI'?' · Đang chờ AI':target.state==='REVIEW'?' · Chờ quản lý đối chiếu':lastError?' · Chưa cập nhật':refreshing?' · Đang kiểm tra':'');if(panel)renderPanel();}
 function close(){if(panel){panel.remove();panel=null;}}
 function localWait(r,list){return list.some(x=>key(x.meter)===key(r.meter)&&txt(x.period)===r.period);}
 async function readLocal(){if(typeof window.WATER_APP_READ_PENDING_V4!=='function')throw Error('Chưa kết nối hàng chờ.');return window.WATER_APP_READ_PENDING_V4(pid);}
