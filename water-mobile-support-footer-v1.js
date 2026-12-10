@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const BUILD='20261210-mobile-support-footer-v1';
+const BUILD='20261210-mobile-support-footer-v2';
 const PHONE='0934568699';
 const FOOTER='appFooter';
 const STYLE='waterSupportFooterStyleV1';
@@ -9,15 +9,28 @@ function el(tag,text){const n=document.createElement(tag);if(text!=null)n.textCo
 function ensureStyle(){
  if(document.getElementById(STYLE))return;
  const s=el('style');s.id=STYLE;
- s.textContent='#app>#appFooter.waterSupportFooterV1{flex:0 0 auto;box-sizing:border-box;display:block!important;position:relative;margin:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid #e0e7ed;background:#fff;color:#62717c;text-align:center;font:11px/1.25 "Segoe UI",Tahoma,Arial,sans-serif;}'
- +'#appFooter.waterSupportFooterV1 .wsfLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}'
- +'#appFooter.waterSupportFooterV1 .wsfLinks>a{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;min-height:36px;padding:5px 3px;border:1px solid #23679d;border-radius:6px;background:#23679d;color:#fff;font:700 clamp(10px,3.15vw,12px)/1.25 "Segoe UI",Tahoma,Arial,sans-serif;text-decoration:none;text-align:center;overflow-wrap:anywhere;}'
- +'#appFooter.waterSupportFooterV1 .wsfCredit{margin-top:3px;font-size:10px;line-height:1.2;}'
+ s.textContent='#app>#appFooter.waterSupportFooterV1{flex:0 0 auto;box-sizing:border-box;display:flex!important;align-items:center;justify-content:center;gap:5px;position:relative;margin:0;padding:3px 6px calc(3px + env(safe-area-inset-bottom,0px));border-top:1px solid #e0e7ed;background:#fff;color:#62717c;font:11px/1.2 "Segoe UI",Tahoma,Arial,sans-serif;white-space:nowrap;}'
+ +'#appFooter.waterSupportFooterV1 .wsfLinks{display:flex;flex:0 0 auto;align-items:center;gap:8px;}'
+ +'#appFooter.waterSupportFooterV1 .wsfLinks>a{box-sizing:border-box;display:flex;flex:0 0 32px;width:32px;height:32px;align-items:center;justify-content:center;padding:0;border:1px solid #23679d;border-radius:6px;background:#fff;color:#23679d;font:700 10px/1 "Segoe UI",Tahoma,Arial,sans-serif;text-decoration:none;text-align:center;}'
+ +'#appFooter.waterSupportFooterV1 .wsfLinks>a.wsfZalo{border-color:#0068ff;color:#0068ff;}'
+ +'#appFooter.waterSupportFooterV1 .wsfLinks svg{display:block;width:17px;height:17px;pointer-events:none;}'
+ +'#appFooter.waterSupportFooterV1 .wsfLinks>a:focus-visible{outline:2px solid #174a7e;outline-offset:1px;}'
+ +'#appFooter.waterSupportFooterV1 .wsfCredit{flex:0 1 auto;min-width:0;font-size:clamp(8px,2.85vw,11px);line-height:1.2;white-space:nowrap;letter-spacing:-.15px;}'
+ +'#appFooter.waterSupportFooterV1 .wsfCredit strong{color:#173d59;font-weight:700;}'
+ +'@media(max-width:340px){#app>#appFooter.waterSupportFooterV1{gap:3px;padding-left:3px;padding-right:3px;}#appFooter.waterSupportFooterV1 .wsfCredit{font-size:8px;letter-spacing:-.2px;}}'
  +'@media(display-mode:standalone){#app.waterSupportFooterMountedV1>.bottom{padding-bottom:10px!important;}}';
  document.head.appendChild(s);
 }
 function link(label,href,external){
- const a=el('a',label);a.href=href;if(external){a.target='_blank';a.rel='noopener noreferrer';}return a;
+ const a=el('a');a.href=href;a.setAttribute('aria-label',label);a.title=label;
+ if(external){a.target='_blank';a.rel='noopener noreferrer';a.className='wsfZalo';a.textContent='Zalo';}
+ else{
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+  path.setAttribute('d','M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.68A2 2 0 0 1 22 16.92z');
+  svg.append(path);a.append(svg);
+ }
+ return a;
 }
 function schedule(){if(queued)return;queued=true;Promise.resolve().then(function(){queued=false;mount();});}
 function mount(){
@@ -27,11 +40,12 @@ function mount(){
  let f=document.getElementById(FOOTER);
  if(!f){f=el('div');f.id=FOOTER;}
  if(watchedFooter!==f){if(footerObs)footerObs.disconnect();watchedFooter=f;footerObs=new MutationObserver(schedule);footerObs.observe(f,{childList:true});}
- if(!f.querySelector('.wsfLinks')||!f.querySelector('.wsfCredit')){
+ if(!f.querySelector('.wsfLinks')||!f.querySelector('.wsfCredit strong')){
   const links=el('div');links.className='wsfLinks';
-  links.append(link('Gọi: '+PHONE,'tel:'+PHONE,false),link('Zalo: '+PHONE,'https://zalo.me/'+PHONE,true));
-  const credit=el('div','Designed by Mr.Hoa');credit.className='wsfCredit';
-  f.replaceChildren(links,credit);
+  links.append(link('Gọi hỗ trợ: '+PHONE,'tel:'+PHONE,false),link('Zalo hỗ trợ: '+PHONE,'https://zalo.me/'+PHONE,true));
+  const credit=el('div','Designed by Mr.Hoa – ');credit.className='wsfCredit';
+  credit.append(el('strong','Hỗ trợ: '+PHONE));
+  f.replaceChildren(credit,links);
  }
  f.classList.add('waterSupportFooterV1');
  if(f.parentNode!==app||app.lastElementChild!==f)app.appendChild(f);
