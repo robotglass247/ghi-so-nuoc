@@ -760,3 +760,22 @@ body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-ch
   vertical-align:middle!important;
   text-transform:none!important;
 }
+
+/* V3.01 period setup */
+body.webCompact.webAdminV2 .period301Toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+body.webCompact.webAdminV2 .period301Toolbar>span{background:#edf4f9;border:1px solid #dbe7f0;border-radius:5px;padding:5px 9px;white-space:nowrap;font-size:12px}
+body.webCompact.webAdminV2 .period301Toolbar b{color:#12618e;font-size:14px;margin-left:5px}
+body.webCompact.webAdminV2 .period301Tools{display:flex;gap:6px;margin-left:auto;justify-content:flex-end}
+body.webCompact.webAdminV2 #periodSetupPanel button,body.webCompact.webAdminV2 #p301Dialog button{border:1px solid #c7dbe9;border-radius:5px;background:white;color:#12618e;padding:6px 10px;font:600 12px Arial,sans-serif;cursor:pointer;white-space:nowrap}
+body.webCompact.webAdminV2 #p301New,body.webCompact.webAdminV2 #p301Save{background:#12618e;color:white}
+body.webCompact.webAdminV2 #periodSetupPanel button:disabled,body.webCompact.webAdminV2 #p301Dialog button:disabled{opacity:.5;cursor:not-allowed}
+body.webCompact.webAdminV2 .period301Table table{width:100%!important;min-width:0!important;table-layout:fixed!important}
+body.webCompact.webAdminV2 .period301Table td,body.webCompact.webAdminV2 .period301Table th{overflow-wrap:anywhere;white-space:normal}
+body.webCompact.webAdminV2 .period301Table th:nth-child(1){width:4%!important}
+body.webCompact.webAdminV2 #p301Status,body.webCompact.webAdminV2 #p301FormStatus{font-size:12px;color:#45647b;min-height:16px}
+body.webCompact.webAdminV2 #p301Dialog{width:min(500px,94vw);border:1px solid #c7dbe9;border-radius:8px;padding:14px;color:#193b54}
+body.webCompact.webAdminV2 #p301Dialog::backdrop{background:#13263880}
+body.webCompact.webAdminV2 #p301Form{display:grid;gap:8px}
+body.webCompact.webAdminV2 #p301Form h3{font-size:16px;margin:0 0 5px}
+body.webCompact.webAdminV2 #p301Form label{display:grid;grid-template-columns:155px minmax(0,1fr);align-items:center;gap:6px;font-size:12px}
+body.webCompact.webAdminV2 #p301Form input,body.webCompact.webAdminV2 #p301Form select,body.webCompact.webAdminV2 #p301Form textarea{border:1px solid #c7dbe9;border-radius:5px;padding:6px;min-width:0;font:13px Arial,sans-serif}

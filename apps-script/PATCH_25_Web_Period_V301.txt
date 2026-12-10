@@ -1,0 +1,5 @@
+V3.01: Tạo file 42_Web_Period_V301.gs từ GitHub. Trong file 25 đang chạy, function waterBqlActionV20_(p,g,requestId), ngay sau dòng const action, thêm:
+
+  if (action === 'periodlist301' || action === 'periodsave301') return waterPeriodV301Action_(p,g,requestId);
+
+Không thay thế file 25. Giữ nguyên các route hiện có. Triển khai phiên bản Apps Script mới. Không ghi dữ liệu lịch sử, chưa áp dụng mở/khóa kỳ vào App ghi số.
