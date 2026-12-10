@@ -235,3 +235,9 @@ body.webCompact.webAdminV2 .webTitleWithPeriod .webTitleCopy{min-width:0;flex:1 
 body.webCompact.webAdminV2 .webTitleWithPeriod>.webPeriod{flex:0 1 auto;justify-content:flex-end;gap:6px!important;margin:0 0 0 auto!important;padding:0!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important}
 body.webCompact.webAdminV2 .webTitleWithPeriod>.webPeriod .status{flex:0 1 auto;min-width:0;min-height:0!important;max-width:240px;overflow-wrap:anywhere;padding:0 0 0 4px!important}
 @media(max-width:760px){body.webCompact.webAdminV2 .webTitleWithPeriod>.webPeriod{justify-content:flex-start;margin-left:0!important}body.webCompact.webAdminV2 .webTitleWithPeriod>.webPeriod .status{flex-basis:100%!important;max-width:none}}
+
+/* V2.21: six summary indicators in one continuous row. */
+body.webCompact.webAdminV2 .summary>.overview .metrics{display:grid!important;grid-template-columns:repeat(6,minmax(106px,1fr))!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;align-items:stretch!important;margin:0!important}
+body.webCompact.webAdminV2 .summary>.overview .metric,body.webCompact.webAdminV2 .summary>.overview .metric.span2{grid-column:auto!important;min-width:0!important;min-height:52px!important;padding:6px 8px!important}
+body.webCompact.webAdminV2 .summary>.overview .metric span{font-size:11.5px!important;white-space:normal!important;line-height:1.25!important;overflow-wrap:anywhere}
+body.webCompact.webAdminV2 .summary>.overview .metric b{font-size:21px!important}
