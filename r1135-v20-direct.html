@@ -28,6 +28,8 @@ html,body{margin:0;height:100%;background:#f4f7fb}
     const res=await fetch('./r9-direct-1135.html?v20direct='+RELEASE,{cache:'default'});
     if(!res.ok)throw new Error('HTTP '+res.status);
     let loader=await res.text();
+    // Cập nhật hotline chân trang, giữ nguyên loader và các module V5.
+    loader=loader.split('Hotline: 0915176386').join('Hotline: 0934568699');
 
     loader=loader.replace('const stamp=Date.now();',"const stamp='"+RELEASE+"';");
     loader=loader.replace("{cache:'no-store'}","{cache:'default'}");
