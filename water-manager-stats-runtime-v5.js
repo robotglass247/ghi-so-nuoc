@@ -1,5 +1,9 @@
 /* Injected ONLY into the existing BQL IIFE in the App-specific page. */
-const WATER_APP_STATS_RUNTIME_V5='20261210-5';
+const WATER_APP_STATS_RUNTIME_V5='20261210-6';
+function appShortRecapReason(r){
+ if(txt(r.source).toUpperCase()==='AI')return 'Ảnh không rõ chỉ số. Vui lòng chụp lại toàn bộ mặt đồng hồ và mã QR.';
+ return txt(r.reason)||'Quản lý yêu cầu chụp lại ảnh đồng hồ.';
+}
 let appRecap=[],appRecapPeriod='',appRecapReady=false,appRecapBusy=false,appRecapError='',appRecapAt=0;
 let appCatalog=null,appCatalogBusy=false,appCatalogDenied=false,appCatalogError='',appCatalogAt=0,appPending=[],appPendingReady=false,appPendingBusy=false,appPendingError='',appDataReady=false,appDataPeriod='',appPendingSig='',appPhotoUrl='';
 const appNames={ALL:'Tổng đồng hồ',DONE:'Đã chụp',LEFT:'Chưa chụp',PENDING:'Đang chờ',ISSUE:'Cần xử lý',NORMAL:'Bình thường',RECAP:'Cần chụp lại'};
@@ -15,7 +19,7 @@ function appData(){
  const all=[],left=[];let outside=0;
  if(appCatalog){for(const [k,c] of appCatalog){const rs=byKey.get(k)||[];all.push(...(rs.length?rs:[appCatalogRow(c)]));if(!doneKeys.has(k))left.push(...(rs.length?rs:[appCatalogRow(c)]));}outside=[...doneKeys].filter(k=>!appCatalog.has(k)).length;}
  const pending=appPendingReady?appPending.filter(r=>canon(r.period)===canon(period)).map(r=>{const c=appCatalog&&appCatalog.get(appKey(r.meter)),ref=(byKey.get(appKey(r.meter))||[])[0]||{};return {...r,tower:c?c.tower:txt(ref.tower),floor:c?c.floor:txt(ref.floor),apartment:c?c.apartment:txt(ref.apartment),appKind:'PENDING',appReason:r.reason||'Chờ đồng bộ trên thiết bị'};}):[];
- const recap=appRecapReady&&appRecapPeriod===period?appRecap.map(r=>({...r,appKind:'RECAP',appReason:r.reason+' · '+(r.state==='WAIT_AI'?'Chờ AI':r.state==='REVIEW'?'Chờ quản lý đối chiếu':'Cần chụp lại')})):[];
+ const recap=appRecapReady&&appRecapPeriod===period?appRecap.map(r=>({...r,appKind:'RECAP',appReason:appShortRecapReason(r)+' · '+(r.state==='WAIT_AI'?'Chờ AI':r.state==='REVIEW'?'Chờ quản lý đối chiếu':'Cần chụp lại')})):[];
  return {real,all,left,done,issues,normal,pending,recap,outside,total:appCatalog?appCatalog.size:null,doneCount:doneKeys.size,leftCount:appCatalog?[...appCatalog.keys()].filter(k=>!doneKeys.has(k)).length:null,issueCount:new Set(issues.map(r=>appKey(r.meter))).size};
 }
 function appMode(){return $('rState').value||'DONE';}

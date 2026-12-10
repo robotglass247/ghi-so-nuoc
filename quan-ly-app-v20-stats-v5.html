@@ -2,7 +2,7 @@
 (async function(){'use strict';
 try{
  const u=new URL(location.href);if(u.searchParams.get('from')!=='app'||u.searchParams.get('embed')!=='1'||window.parent===window)throw Error('Trang này chỉ dùng trong App.');
- const [base,addon]=await Promise.all([fetch('./quan-ly-v20-r6.html?appbase=20261210-4',{cache:'no-cache'}),fetch('./water-manager-stats-runtime-v5.js?v=20261210-5',{cache:'no-cache'})]);
+ const [base,addon]=await Promise.all([fetch('./quan-ly-v20-r6.html?appbase=20261210-4',{cache:'no-cache'}),fetch('./water-manager-stats-runtime-v5.js?v=20261210-6',{cache:'no-cache'})]);
  if(!base.ok||!addon.ok)throw Error('Không tải được mã quản lý.');
  let html=await base.text();const js=await addon.text();
  if(!js.includes('WATER_APP_STATS_RUNTIME_V5'))throw Error('Sai phiên bản module quản lý.');

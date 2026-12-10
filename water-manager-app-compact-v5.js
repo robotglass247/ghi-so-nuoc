@@ -5,7 +5,7 @@ const d=Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype,'src');
 if(!d||!d.get||!d.set){console.error('[WATER APP STATS] iframe src unavailable');return;}
 Object.defineProperty(HTMLIFrameElement.prototype,'src',{
  configurable:d.configurable,enumerable:d.enumerable,get:d.get,
- set:function(v){let target=v;try{const u=new URL(String(v),location.href);if(this.id==='waterManagerEmbedFrame'&&u.origin===location.origin&&u.pathname.endsWith('/quan-ly-v20-r6.html')&&u.searchParams.get('from')==='app'&&u.searchParams.get('embed')==='1'){u.pathname=u.pathname.replace(/quan-ly-v20-r6\.html$/,'quan-ly-app-v20-stats-v5.html');u.searchParams.set('appstats','20261210-5');target=u.href;}}catch(e){}return d.set.call(this,target);}
+ set:function(v){let target=v;try{const u=new URL(String(v),location.href);if(this.id==='waterManagerEmbedFrame'&&u.origin===location.origin&&u.pathname.endsWith('/quan-ly-v20-r6.html')&&u.searchParams.get('from')==='app'&&u.searchParams.get('embed')==='1'){u.pathname=u.pathname.replace(/quan-ly-v20-r6\.html$/,'quan-ly-app-v20-stats-v5.html');u.searchParams.set('appstats','20261210-6');target=u.href;}}catch(e){}return d.set.call(this,target);}
 });
 window.WATER_APP_READ_PENDING_V4=async function(project){
  const pid=String(window.WATER_PROJECT_ID||'').trim().toUpperCase();
