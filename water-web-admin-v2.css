@@ -315,3 +315,16 @@ body.webCompact.webAdminV2 dialog#catDetail .meterDetailGrid .catField{padding:7
 body.webCompact.webAdminV2 dialog#catDetail .meterDetailMeta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:8px;color:#647b8b}
 body.webCompact.webAdminV2 dialog#catDetail .meterDetailMeta small{font-size:11px}
 @media(max-width:640px){body.webCompact.webAdminV2 dialog#catDetail .meterDetailGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* V2.38: DM01 status block in the existing page header; no data changes. */
+body.webCompact.webAdminV2 .dmHeaderStatus{display:none}
+body.webCompact.webAdminV2.dmFixed #webPageHeader{display:flex!important;align-items:center;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}
+body.webCompact.webAdminV2.dmFixed #webPageHeader>.webTitleCopy{flex:1 1 220px;min-width:0}
+body.webCompact.webAdminV2.dmFixed #webPageHeader>.dmHeaderStatus{display:flex;flex:0 1 auto;flex-direction:column;align-items:flex-end;text-align:right;gap:2px;min-width:0;max-width:62%;margin-left:auto;font-size:11.5px;line-height:1.35;color:#365d76;overflow-wrap:anywhere}
+body.webCompact.webAdminV2 .dmHeaderStatus #dmStatus{margin:0!important;font-size:11.5px!important;line-height:1.35!important;color:#365d76}
+body.webCompact.webAdminV2 .dmHeaderStatus #dmStatus.dmError{color:#b42318;font-weight:600}
+body.webCompact.webAdminV2 .dmHeaderStatus #dmCacheStatus{font-size:11px;color:#52778b}
+body.webCompact.webAdminV2 .dmHeaderStatus #dmStatus:empty,body.webCompact.webAdminV2 .dmHeaderStatus #dmCacheStatus:empty{display:none}
+body.webCompact.webAdminV2 .dmHeaderCount{display:flex;justify-content:flex-end;gap:4px 7px;flex-wrap:wrap;font-size:11.5px;color:#193b54}
+body.webCompact.webAdminV2 .dmHeaderCount b{font-weight:650}
+@media(max-width:760px){body.webCompact.webAdminV2.dmFixed #webPageHeader>.dmHeaderStatus{flex:1 1 100%;max-width:100%;margin-left:0;align-items:flex-start;text-align:left}body.webCompact.webAdminV2 .dmHeaderCount{justify-content:flex-start}}
