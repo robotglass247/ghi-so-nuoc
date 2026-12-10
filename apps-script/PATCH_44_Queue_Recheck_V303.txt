@@ -1,0 +1,11 @@
+V303 - TỰ ĐÁNH GIÁ LẠI ẢNH CHỤP THAY THẾ
+Phạm vi tự động an toàn: kỳ tháng hiện tại chưa khóa, chưa có bản chính, ảnh mới nhất từng bị từ chối thay thế, AI gốc hợp lệ, toàn bộ chuỗi ảnh trước đó đều yêu cầu chụp lại và chưa đọc được. Không xóa ảnh; không ghi đè bản chính; không tự xác nhận thay BQL.
+CÀI ĐẶT
+1. Sao lưu Apps Script đang chạy. Giữ nguyên 43_Queue_Review_V302.gs và các module đã PASS.
+2. Tạo file 44_Queue_Recheck_V303.gs, dán toàn bộ nội dung file GitHub. Không thay code AI hoặc trigger AI hiện tại.
+3. Save. Chạy KIEM_TRA_HANG_DOI_V303 (chỉ đọc, xem Execution log). ND/P40219 kỳ 12/2026 dự kiến WOULD_PROMOTE, previous=300,current=318,consumption=18,oldRequests=3 nếu dữ liệu chưa đổi.
+4. Nếu dry-run đúng, chạy WATER_RECHECK_QUEUE_V303 để xử lý tối đa 4 đồng hồ đủ điều kiện mỗi dự án trong lượt chạy (tất cả dự án được kiểm tra theo vòng). Xem log PROMOTED; ROLLED_BACK nghĩa là chưa ghi nhận thành công. Không dùng chạy thật nếu chưa rà soát kết quả dry-run.
+5. Chạy CAI_DAT_RECHECK_V303 một lần để tạo trigger 5 phút. Không thay đổi trigger AI. Trigger dùng bản lưu của Apps Script; giữ deployment V302 đang chạy, cập nhật deployment nếu V302 chưa triển khai.
+6. Làm mới Web/App, kiểm tra GHI_SO_HANG_THANG: một bản chính P40219, G=300,H=318,I=18; G,I vẫn là công thức. Queue dòng mới: BẢN CHÍNH - CHỤP THAY THẾ; 3 yêu cầu cũ: ĐÃ CHỤP LẠI, ĐÃ XỬ LÝ, giữ ảnh và ID. Kiểm tra thông báo chụp lại thực tế; nếu API recaptureread live vẫn báo, cần xem mã API đó (không có trong repo hiện tại). Kiểm tra nhật ký AUTO_QUEUE_REVALIDATE.
+7. Không tự khôi phục trường hợp có bản chính, ảnh khác chỉ số, ảnh bị quản lý yêu cầu chụp lại sau lần mới, chuỗi không đầy đủ, nguồn chỉ số chưa hợp lệ hoặc kỳ khóa. Không tự xử lý kỳ quá khứ. Các trường hợp đó quản lý xử lý qua V302 hoặc quy trình đối chiếu riêng.
+8. Dừng tự động bằng TAT_RECHECK_V303. Không tự xóa dữ liệu đã ghi; dùng nhật ký và bản sao lưu để đối chiếu nếu cần khôi phục.
