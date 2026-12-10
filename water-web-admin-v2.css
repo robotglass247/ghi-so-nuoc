@@ -675,3 +675,9 @@ body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-ch
 body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th:nth-child(11),body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td:nth-child(11):not([colspan]){width:7%!important;text-align:center!important}
 body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap .reviewOpen{max-width:100%;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;padding:4px 5px!important;line-height:1.25;box-sizing:border-box}
 @media(max-width:1200px){body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap th,body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap td{padding:4px 3px!important;font-size:11px!important}body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap .reviewOpen{font-size:11px!important;padding:3px!important}}
+
+/* V2.49 R1 — sentence case presentation for system status; leave stored values unchanged. */
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap tbody td:nth-child(9):not([colspan]){text-transform:lowercase!important;font-weight:400!important}
+body.webCompact.webAdminV2 .webLayout .reviewCompact.detail .tableWrap tbody td:nth-child(9):not([colspan])::first-letter{text-transform:uppercase}
+#reviewCheckDialog #reviewReason{text-transform:lowercase}
+#reviewCheckDialog #reviewReason::first-letter{text-transform:uppercase}
