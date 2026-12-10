@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>In tem QR A4 – V2.31</title>
+<title>In tem QR A4 – V2.46</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf2f6;color:#21465f;font:13px Arial,sans-serif}
@@ -39,6 +39,28 @@ body.ready #status{color:#257347}
 .label.bad{outline:.2mm solid #c00;outline-offset:-.2mm}
 #blocked{display:none}
 @media(max-width:1140px){.controls{margin:8px}}
+/* V2.46: screen-only split view; retain the approved physical A4 print rules. */
+@media screen and (min-width:900px){
+ body{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);grid-template-rows:minmax(0,1fr);gap:12px;padding:12px;height:100vh;height:100dvh;overflow:hidden}
+ #pages{grid-column:1;grid-row:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:0 8px 10px;scrollbar-gutter:stable}
+ .paper{margin:0 auto 12px}
+ .controls{grid-column:2;grid-row:1;align-self:start;min-width:0;max-width:none;width:100%;max-height:100%;overflow:auto;margin:0;padding:12px}
+ .toolbar{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ .actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ .actions #print{flex:1 1 auto}
+ .actions #close{flex:0 0 auto}
+ .actions #retry:not([hidden]){flex:1 1 100%;order:3}
+ .meta{align-items:flex-start;flex-direction:column;gap:8px;margin:12px 0 8px;padding:10px 0;line-height:1.5;overflow-wrap:anywhere}
+ #scope{display:block}
+ #spec,#status,.help{margin:8px 0;line-height:1.5}
+ #status{padding:8px;background:#eef5fa;border-radius:5px}
+ body.ready #status{background:#edf6ef}
+}
+@media screen and (max-width:899px){
+ .controls{max-width:none;margin:8px}
+ #pages{overflow:auto;padding:0 8px 8px}
+ .paper{margin:8px auto}
+}
 @page{size:A4 portrait;margin:5mm}
 @media print{
   body{margin:0;background:#fff}
