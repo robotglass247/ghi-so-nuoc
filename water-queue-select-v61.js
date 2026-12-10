@@ -1,11 +1,12 @@
 (function(){
   'use strict';
-  const BUILD='water-queue-select-v62-20261210';
+  const BUILD='water-queue-select-v63-20261210';
   const project=String(window.WATER_PROJECT_ID||new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
   const storeKey='water_queue_reject_v4:'+project;
   const lockName='water_queue_review_v4:'+project;
   const failures=new Map();
   let panel=null, selection=new Set(), visibleRows=[], previewUrls=[], opening=false, deleting=false, refreshing=false;
+  let confirmation=null;
   let hookInstalled=false, checkRunning=false, lastRaw='', statusObserver=null, lastBusy=null;
   const $=id=>document.getElementById(id);
   const str=v=>String(v==null?'':v).trim();
@@ -98,6 +99,13 @@
   function putStyle(){if($('waterQueueV4Style'))return;const s=element('style');s.id='waterQueueV4Style';s.textContent=`
 #waterQueueActionsV4{margin:6px 0 0;display:flex;gap:6px;align-items:stretch}#waterQueueActionsV4 button{font:700 12px Arial,sans-serif;min-height:36px;border-radius:8px;padding:7px 8px;line-height:1.2;cursor:pointer}#discardInvalidQrBtn{flex:1;border:1px solid #bd453a;background:#fff;color:#a12d25}#syncStatus,#waterQueueDetailV4{display:none!important}#waterQueueMessageV4{white-space:normal;overflow-wrap:anywhere;font-size:13px;font-weight:600;line-height:1.4;text-align:left;padding:7px 9px;border:1px solid #dbe3eb;border-radius:8px;background:#f5f8fb;color:#273b50;margin-top:5px}#waterQueueMessageV4[data-kind=error]{border-color:#e5b4ad;color:#a12d25;background:#fff5f3}#waterQueueMessageV4[data-kind=ok]{color:#17673b;background:#f0fbf4;border-color:#b5dcc1}#waterQueueMessageV4[data-kind=wait]{color:#82510d;background:#fff9ec;border-color:#ead7ae}
 #waterQueuePanelV4{position:fixed;inset:0;z-index:2147483600;background:#14233799;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font:14px Arial,sans-serif;color:#16283c;text-align:left}#waterQueuePanelV4 *{box-sizing:border-box}#waterQueuePanelV4 .wqcard{display:flex;flex-direction:column;width:100%;max-width:520px;max-height:85vh;max-height:85dvh;overflow:hidden;background:#fff;border-radius:13px;box-shadow:0 12px 35px #15233b44}#waterQueuePanelV4 .wqheader{display:flex;justify-content:center;align-items:center;background:#23679d;color:#fff;padding:12px;text-align:center;font-weight:800;font-size:14px;line-height:1.35}#waterQueuePanelV4 .wqinfo{padding:10px 12px;border-bottom:1px solid #e5ebf0;color:#46576a;font-size:13px;line-height:1.35}#waterQueuePanelV4 .wqlist{overflow:auto;min-height:80px;flex:1;padding:0 12px;overscroll-behavior:contain}#waterQueuePanelV4 .wqrow{display:flex;align-items:flex-start;gap:9px;padding:11px 0;border-bottom:1px solid #e7edf3;cursor:pointer}#waterQueuePanelV4 input{width:20px;height:20px;flex:none;accent-color:#23679d;margin:9px 0}#waterQueuePanelV4 img{width:64px;height:62px;object-fit:cover;border-radius:6px;background:#edf2f7;flex:none}#waterQueuePanelV4 .wqbody{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}#waterQueuePanelV4 .wqmeter{font-weight:800;color:#182e45}#waterQueuePanelV4 .wqreason{color:#a12d25;font-weight:700;font-size:13px}#waterQueuePanelV4 .wqsmall{font-size:12px;color:#546578;margin-top:3px}#waterQueuePanelV4 .wqfoot{padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #e7edf3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#waterQueuePanelV4 button{min-width:0;width:100%;white-space:normal;margin:0;font:700 13px Arial,sans-serif;min-height:40px;border-radius:8px;border:1px solid #cad5df;background:#fff;color:#273b50;padding:7px;line-height:1.2;cursor:pointer}#waterQueuePanelV4 button:disabled{opacity:.45;cursor:default}#waterQueuePanelV4 .wqdelete{background:#ab352b;color:#fff;border-color:#ab352b}#waterQueuePanelV4 .wqclose{background:#fff;color:#273b50;border-color:#cad5df}#waterQueuePanelV4 .wqempty{padding:18px 0;color:#526375;line-height:1.45}
+
+#waterQueuePanelV4 .wqconfirmoverlay{position:absolute;inset:0;background:#14233799;display:flex;align-items:center;justify-content:center;padding:18px;z-index:2}
+#waterQueuePanelV4 .wqconfirmcard{width:100%;max-width:360px;max-height:85dvh;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 8px 28px #14233755}
+#waterQueuePanelV4 .wqconfirmtitle{background:#23679d;color:#fff;padding:13px 12px;text-align:center;font-weight:800;font-size:14px}
+#waterQueuePanelV4 .wqconfirmbody{padding:16px 14px;line-height:1.45;text-align:center;color:#273b50}
+#waterQueuePanelV4 .wqconfirmbody p{margin:0 0 8px}#waterQueuePanelV4 .wqconfirmbody p:last-child{margin:0;font-size:12px;color:#526375}
+#waterQueuePanelV4 .wqconfirmfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-top:1px solid #e5ebf0}
 `;document.head.appendChild(s);}
   function setMessage(text,kind){const e=$('waterQueueMessageV4');if(!e)return;if(e.textContent!==text)e.textContent=text;e.dataset.kind=kind||'wait';}
   function friendlyStatus(raw){
@@ -122,7 +130,7 @@
     statusObserver=new MutationObserver(readStatus);statusObserver.observe(status,{childList:true,characterData:true,subtree:true});readStatus();return true;
   }
   function releasePreviews(){for(const url of previewUrls)try{URL.revokeObjectURL(url);}catch(e){}previewUrls=[];}
-  function closePanel(){if(deleting)return;if(panel){panel.remove();panel=null;}releasePreviews();selection.clear();visibleRows=[];resume();}
+  function closePanel(){if(confirmation){confirmation.finish(false);return;}if(deleting)return;if(panel){panel.remove();panel=null;}releasePreviews();selection.clear();visibleRows=[];resume();}
   async function openPanel(){
     if(panel||opening)return;opening=true;
     try{
@@ -138,7 +146,7 @@
   // On opening, verify unclassified rows using the same SPEED3 transport, once.
   // Unknown / network / auth failures never become deletable without a specific rejection.
   async function checkPending(force){
-    if(!panel||checkRunning||deleting)return;
+    if(!panel||checkRunning||deleting||confirmation)return;
     if(isSyncing()||isCapturing()){await refreshPanel();return;}
     checkRunning=true;updateButtons();stopTimer();
     try{
@@ -152,7 +160,7 @@
     }catch(e){if(panel){const info=$('wqInfoV4');if(info)info.textContent='Chưa kiểm tra được: '+str(e.message);}}
     finally{checkRunning=false;if(panel){await refreshPanel();updateButtons();}else resume();}
   }
-  function deletionBlocked(){return deleting||checkRunning||isSyncing()||isCapturing();}
+  function deletionBlocked(){return !!confirmation||deleting||checkRunning||isSyncing()||isCapturing();}
   function updateButtons(){const blocked=deletionBlocked();const a=$('wqSelectedV4'),b=$('wqAllV4');if(a){a.textContent='XÓA ĐÃ CHỌN ('+selection.size+')';a.disabled=blocked||!selection.size;}if(b)b.disabled=blocked||!visibleRows.length;const c=$('wqCheckV6');if(c){c.disabled=blocked||!navigator.onLine;c.textContent=checkRunning?'ĐANG KIỂM TRA…':'KIỂM TRA ẢNH CHỜ';}}
   async function refreshPanel(){
     if(!panel||refreshing||deleting)return;refreshing=true;
@@ -195,10 +203,33 @@
     try{if(str(localStorage.getItem('water_active_project_v1')).toUpperCase()===project){for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(!k||!k.startsWith('water_capture_v86:'))continue;try{const v=JSON.parse(localStorage.getItem(k)||'null'),p=fix(v);if(p===null)localStorage.removeItem(k);else if(p!==undefined)localStorage.setItem(k,JSON.stringify(p));}catch(e){}}}}catch(e){}
     try{if(typeof captureReceipts!=='undefined'){for(const [k,v] of captureReceipts){const p=fix(v);if(p===null)captureReceipts.delete(k);else if(p!==undefined)captureReceipts.set(k,p);}}}catch(e){}
   }
+  // App-native confirmation; no browser confirm. Cancel retains the selection.
+  function confirmDelete(count,all){
+    if(!panel||confirmation)return Promise.resolve(false);
+    const owner=panel, card=owner.querySelector('.wqcard'), previous=document.activeElement;
+    return new Promise(resolve=>{
+      const overlay=element('div','wqconfirmoverlay');overlay.id='wqConfirmV63';
+      const dialog=element('div','wqconfirmcard');dialog.setAttribute('role','alertdialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','wqConfirmTitleV63');dialog.setAttribute('aria-describedby','wqConfirmBodyV63');
+      const title=element('div','wqconfirmtitle','XÁC NHẬN XÓA');title.id='wqConfirmTitleV63';
+      const body=element('div','wqconfirmbody');body.id='wqConfirmBodyV63';
+      body.append(element('p','',all?'Bạn có muốn xóa hết '+count+' ảnh lỗi?':'Bạn có muốn xóa '+count+' ảnh đã chọn?'),element('p','','Chỉ xóa ảnh lỗi trên thiết bị này. Ảnh đã đồng bộ và các ảnh chờ khác được giữ nguyên.'));
+      const foot=element('div','wqconfirmfoot');
+      const oldInert=card?card.inert:false;
+      let settled=false;
+      function finish(ok){if(settled)return;settled=true;document.removeEventListener('keydown',onKey,true);overlay.remove();if(card)card.inert=oldInert;confirmation=null;updateButtons();if(!ok&&previous&&previous.isConnected)previous.focus();resolve(ok);}
+      const cancel=button('HỦY','wqclose',()=>finish(false));cancel.id='wqConfirmCancelV63';
+      const yes=button('XÓA','wqdelete',()=>finish(true));yes.id='wqConfirmYesV63';
+      function onKey(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finish(false);}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===cancel?yes:cancel).focus();}}
+      foot.append(cancel,yes);dialog.append(title,body,foot);overlay.append(dialog);
+      confirmation={finish};if(card)card.inert=true;owner.append(overlay);updateButtons();document.addEventListener('keydown',onKey,true);cancel.focus();
+    });
+  }
   async function deleteRows(all){
     if(!panel||deletionBlocked())return;
     const ids=all?visibleRows.map(r=>str(r.clientId)):[...selection];if(!ids.length)return;
-    if(!window.confirm('Xóa '+ids.length+' ảnh lỗi đã '+(all?'lọc':'chọn')+' trên thiết bị này? Ảnh đã đồng bộ và các ảnh chờ khác không bị xóa.'))return;
+    const owner=panel;
+    if(!await confirmDelete(ids.length,all))return;
+    if(panel!==owner||deletionBlocked())return;
     deleting=true;updateButtons();stopTimer();
     try{
       const result=await withLock(async()=>{if(isSyncing()||isCapturing())throw new Error('Đang đồng bộ hoặc đang chụp ảnh.');readFailureStore();const out=await deleteAtomic(ids);repairReceipts(out.removed,out.allRows);for(const r of out.removed)failures.delete(str(r.clientId));saveFailureStore();return out;});
