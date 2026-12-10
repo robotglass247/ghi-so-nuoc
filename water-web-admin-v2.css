@@ -476,3 +476,28 @@ body.webCompact.webAdminV2 .waterStaffTable td{overflow-wrap:anywhere;box-sizing
 
 /* V2.43: remove empty project footer without suppressing errors. */
 body.webCompact.webAdminV2 #catNote:empty{display:none!important}
+
+/* V2.44 – compact, aligned meter detail. Presentation only. */
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact[open]{width:min(640px,calc(100% - 24px));box-sizing:border-box}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .catDetailHead{padding:8px 12px;gap:10px}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .catDetailHead h3{font-size:14px!important;line-height:1.35}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact #catDetailClose{min-width:58px;min-height:28px;padding:4px 10px;font-size:11px}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact #catDetailBody{padding:10px 12px}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterLocationRow{display:grid;grid-template-columns:1.05fr .7fr .8fr 1.65fr;gap:6px 12px;align-items:center}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterInlineField{gap:5px;line-height:1.45;font-size:12px;justify-content:flex-start}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterInlineField>span{white-space:nowrap}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterInlineField>b{font-size:13px;font-variant-numeric:tabular-nums}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;margin-top:9px;padding-top:9px}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow .meterInlineField{flex-wrap:wrap;column-gap:5px;row-gap:3px}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow .meterInlineField button{min-height:25px;padding:3px 7px;font-size:11px;white-space:nowrap}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow .meterInlineField:last-child{padding-left:10px;border-left:1px solid #dce7ef;align-self:stretch}
+body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow .meterInlineField:last-child>b{color:#12618e;font-size:17px;font-weight:750}
+@media(max-width:620px){
+ body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterLocationRow{grid-template-columns:1fr 1fr;gap:7px 10px}
+ body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow{grid-template-columns:1fr 1fr}
+ body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow .meterInlineField:last-child{grid-column:1/-1;border-left:0;border-top:1px solid #dce7ef;padding:6px 0 0}
+ body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .catDetailHead h3{font-size:12px!important}
+}
+@media(max-width:360px){
+ body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterLocationRow,body.webCompact.webAdminV2 dialog#catDetail.meterDetailCompact .meterReadingRow{grid-template-columns:1fr}
+}
