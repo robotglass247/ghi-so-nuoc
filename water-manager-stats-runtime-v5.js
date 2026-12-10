@@ -1,5 +1,5 @@
 /* Injected ONLY into the existing BQL IIFE in the App-specific page. */
-const WATER_APP_STATS_RUNTIME_V5='20261210-9';
+const WATER_APP_STATS_RUNTIME_V5='20261210-10';
 // Insufficient historical comparison alone is informational, never a reading fault.
 function waterHistoryOnly(r){
  const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
@@ -39,7 +39,7 @@ function appData(){
 function appWaterNumber(v){if(typeof v==='number')return Number.isFinite(v)?v:null;if(typeof v!=='string'||!/^[-+]?\d+(?:\.\d+)?$/.test(v.trim()))return null;const n=Number(v);return Number.isFinite(n)?n:null;}
 function appWaterTotal(records,p,recap,catalog){
  const groups=new Map(),blocked=new Set(recap.map(r=>appKey(r.meter)));
- for(const r of records){const k=appKey(r.meter);if(!k||canon(r.period||p)!==canon(p))continue;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
+ for(const r of records){if(r.queueOnly)continue;const k=appKey(r.meter);if(!k||canon(r.period||p)!==canon(p))continue;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);}
  let total=0,count=0,duplicates=0;
  for(const [k,list] of groups){
   if(list.length!==1){duplicates++;continue;}
@@ -74,7 +74,7 @@ async function appWaterRefresh(){
  if(!appWaterActive()||!navigator.onLine||!appDataReady||!p||canon($('mainMonth').value)!==canon(p)||busy||appWaterActionBusy||appWaterRefreshBusy||appWaterDirty()||now-Math.max(appWaterFreshAt,appWaterRefreshAt)<30000)return;
  appWaterRefreshAt=now;appWaterRefreshBusy=true;
  try{
-  const d=await postApi('bqldata',{period:canon(p)},'WATER_BQL_DATA_RESULT',20000);
+  const d=await postApi('bqldata',{period:canon(p),queueReview:'302'},'WATER_BQL_DATA_RESULT',20000);
   if(d.projectId!==project||canon(d.period)!==canon(p)||!Array.isArray(d.rows))throw Error('Phản hồi sai dự án hoặc kỳ.');
   if(epoch!==appWaterEpoch||busy||appWaterActionBusy||period!==p||canon($('mainMonth').value)!==canon(p)||!appWaterActive()||appWaterDirty())return;
   const nextRows=waterNormalizeHistoryRows(d.rows),changed=JSON.stringify(rows)!==JSON.stringify(nextRows);
@@ -138,5 +138,14 @@ function appInit(){
  const rec=document.createElement('div');rec.className='metric';const rt=document.createElement('span');rt.textContent='Cần chụp lại';const rb=document.createElement('b');rb.id='sumRecap';rec.append(rt,rb);metrics.append(rec,p);const water=document.createElement('div');water.className='metric appWaterMetric';const wt=document.createElement('span');wt.textContent='Tổng nước (m³)';const wb=document.createElement('b');wb.id='appWaterTotal';wb.textContent='—';wb.setAttribute('aria-live','polite');water.append(wt,wb);metrics.append(water);
  for(const [mode,old,id] of appStats){const b=$(old),cell=b.closest('.metric');b.classList.add('appHiddenMetric');const value=document.createElement('b');value.id=id;value.textContent='—';cell.append(value);cell.classList.add('appStat');cell.dataset.mode=mode;cell.setAttribute('role','button');cell.tabIndex=0;cell.addEventListener('click',()=>appChoose(mode));cell.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();appChoose(mode);}});}
  const notice=document.createElement('div');notice.id='appStatsNotice';notice.hidden=true;metrics.after(notice);const state=$('rState');state.replaceChildren();for(const [v,t] of Object.entries(appNames)){const o=document.createElement('option');o.value=v;o.textContent=t.toUpperCase();state.append(o);}state.value='DONE';state.addEventListener('change',renderSummary);for(const f of document.querySelectorAll('.detail .filters>.f')){const label=f.querySelector('label'),control=f.querySelector('input,select');if(label&&control){label.htmlFor=control.id;control.setAttribute('aria-label',label.textContent);}}
- const baseAction=doAction;doAction=async function(){appWaterEpoch++;appWaterActionBusy++;try{return await baseAction.apply(this,arguments);}finally{appWaterActionBusy--;appWaterEpoch++;}};renderSummary();setInterval(()=>{try{const tab=window.parent.document.getElementById('waterTabManage');if(tab&&tab.classList.contains('active')&&window.parent.document.visibilityState!=='hidden'&&appDataReady){appLoadPending();appLoadCatalog();appLoadRecap();appWaterRefresh();}}catch(e){}},3000);
+ const baseAction=doAction;doAction=async function(tr,action,newReading){appWaterEpoch++;appWaterActionBusy++;try{
+ const r=rows.find(x=>x.queueOnly&&x.clientId===tr.dataset.client&&appKey(x.meter)===appKey(tr.dataset.meter)&&canon(x.period)===canon(tr.dataset.period));
+ if(!r)return await baseAction.apply(this,arguments);
+ const note=txt(tr.querySelector('[data-role=note]').value);
+ if(action==='edit'&&!note){alert('Nhập lý do chỉnh sửa.');tr.querySelector('[data-role=note]').focus();return;}
+ if(action==='edit'&&(!String(tr.querySelector('[data-role=reading]').value).trim()||!Number.isFinite(newReading)))throw Error('Chỉ số không hợp lệ.');
+ status('tableStatus','Đang xử lý '+r.meter+'...');
+ const d=await postApi('bqlaction',{action:'queuereviewresolve',operation:action,period:r.period,meter:r.meter,clientId:r.clientId,queueToken:r.queueToken,note:note||'',newReading:action==='edit'?newReading:'',newPrevious:r.previous},'WATER_BQL_ACTION_RESULT',45000);
+ if(d.queueReviewVersion!=='302')throw Error('Backend chưa xác nhận xử lý hàng đợi V3.02.');await loadData(period);
+ }catch(e){status('tableStatus',e.message||String(e),'err');}finally{appWaterActionBusy--;appWaterEpoch++;}};renderSummary();setInterval(()=>{try{const tab=window.parent.document.getElementById('waterTabManage');if(tab&&tab.classList.contains('active')&&window.parent.document.visibilityState!=='hidden'&&appDataReady){appLoadPending();appLoadCatalog();appLoadRecap();appWaterRefresh();}}catch(e){}},3000);
 }

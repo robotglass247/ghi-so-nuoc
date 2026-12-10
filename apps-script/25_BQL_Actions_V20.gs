@@ -17,6 +17,8 @@ function waterBqlMaybeHandlePostV20_(p){
   try{guard=waterBqlRequireManagerV20_(p);}catch(err){return waterBqlHtmlV20_({type:'WATER_BQL_ERROR',requestId,ok:false,code:'AUTH_ERROR',error:String(err&&err.message?err.message:err)});}
   if(!guard.ok)return waterBqlHtmlV20_({type:'WATER_BQL_ERROR',requestId,ok:false,authRequired:guard.code==='NO_SESSION'||guard.code==='INVALID_SESSION',code:guard.code||'FORBIDDEN',error:guard.error||'Không có quyền truy cập Trang Quản lý/BQL.'});
   try{
+    if(api==='bqldata'&&String(p.queueReview||'')==='302')return waterBqlHtmlV20_(waterQueueReviewDataV302_(p,guard,requestId));
+    if(api==='bqlaction'&&String(p.action||'')==='queuereviewresolve')return waterBqlHtmlV20_(waterQueueReviewResolveV302_(p,guard,requestId));
     if(api==='bqldata')return waterBqlHtmlV20_(waterBqlDataV20_(p,guard,requestId));
     return waterBqlHtmlV20_(waterBqlActionV20_(p,guard,requestId));
   }catch(err){return waterBqlHtmlV20_({type:api==='bqldata'?'WATER_BQL_DATA_RESULT':'WATER_BQL_ACTION_RESULT',requestId,ok:false,code:'BQL_ERROR',error:String(err&&err.message?err.message:err)});}

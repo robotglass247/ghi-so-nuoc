@@ -1,0 +1,12 @@
+V3.02 — BỔ SUNG HÀNG ĐỢI CẦN XỬ LÝ (PHẠM VI: CHƯA CÓ BẢN CHÍNH)
+1. Sao lưu phiên bản Apps Script đang chạy. Không thay toàn bộ 25_BQL_Actions_V20.gs bằng bản repo vì dự án có các patch đang chạy riêng.
+2. Tạo file 43_Queue_Review_V302.gs và dán toàn bộ file tương ứng trong repo.
+3. Trong waterBqlMaybeHandlePostV20_(p), sau khi xác thực quyền BQL thành công, bên trong try và NGAY TRƯỚC nhánh bqldata hiện có, chèn:
+    if(api==='bqldata'&&String(p.queueReview||'')==='302')return waterBqlHtmlV20_(waterQueueReviewDataV302_(p,guard,requestId));
+    if(api==='bqlaction'&&String(p.action||'')==='queuereviewresolve')return waterBqlHtmlV20_(waterQueueReviewResolveV302_(p,guard,requestId));
+   Giữ nguyên mọi nhánh khác. Nếu bản live dùng biến hoặc hàm khác, đối chiếu trước khi áp dụng.
+4. Kiểm tra các hàm phụ có đủ: waterBqlFindMainRowV20_, waterBqlConfirmV20_, waterBqlAuditV20_, waterBqlHashV20_, waterBqlQueueForRowV20_, layChiSoKyTruoc_, chuanHoaMaDongHo_, waterNextMainRowV8711_, waterLinkRowV877_. Giữ nguyên các bản đã PASS.
+5. Save > Deploy > Manage deployments > Edit deployment hiện tại > New version > Deploy. Giữ nguyên Execute as và quyền truy cập.
+6. Mở Web / Mobile và kiểm tra P40219 trong CẦN XỬ LÝ: G=442, H=318, tiêu thụ trống. Không sửa giá trị thử nếu chưa kiểm tra ảnh. Thử đọc ảnh, cập nhật ghi chú, yêu cầu chụp lại trên dữ liệu test; chỉ thử sửa chỉ số khi có số đúng. Kiểm tra G và I có công thức, tổng nước và Excel không cộng dòng hàng đợi. Sử dụng dữ liệu test, không sửa đầu kỳ từ module này.
+7. Phạm vi: chỉ chiếu một bản ghi hàng đợi mới nhất mỗi đồng hồ/kỳ chưa có bản chính. Ảnh thay thế bị giữ khi đã có bản chính vẫn theo cơ chế hiện có, cần module đối chiếu nhiều ảnh riêng nếu chưa hiển thị. Chỉ số kỳ trước luôn phải khớp nguồn gốc; nếu sai, xử lý nguồn CHI_SO_DAU/lịch sử theo quy trình riêng. Không tự ghi 318 hoặc đổi 442. Không xóa ảnh.
+8. Chưa deploy thật; rollback bằng deployment trước và commit trước khi nâng cấp nếu test không đạt.
