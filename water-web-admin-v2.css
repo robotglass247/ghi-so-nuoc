@@ -734,3 +734,14 @@ body.webCompact.webAdminV2 .webOverviewStats .webChartPct{grid-column:2;grid-row
 body.webCompact.webAdminV2 .webOverviewStats [data-kind="issues"] .webChartNumber{color:#b42338}
 body.webCompact.webAdminV2 .webOverviewStats [data-kind="checked"] .webChartNumber{color:#257347}
 @media(max-width:760px){body.webCompact.webAdminV2 .webOverviewStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* V2.50 R2: project setup only — label and value on the same line. */
+body.webCompact.webAdminV2 #catProject .catProjectGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px 8px!important}
+body.webCompact.webAdminV2 #catProject .catProjectGrid>.catField{display:flex!important;flex-direction:row!important;align-items:baseline;justify-content:flex-start;gap:8px!important;grid-column:span 3;min-height:30px;padding:5px 8px!important}
+body.webCompact.webAdminV2 #catProject .catProjectGrid>.catField>small{flex:0 0 auto;margin:0!important;white-space:nowrap;font-size:11.5px!important}
+body.webCompact.webAdminV2 #catProject .catProjectGrid>.catField>b{min-width:0;flex:1 1 auto;font-size:13px!important;overflow-wrap:anywhere;line-height:1.3!important}
+body.webCompact.webAdminV2 #catProject .catProjectGrid>[data-project-field="startDay"],body.webCompact.webAdminV2 #catProject .catProjectGrid>[data-project-field="endDay"],body.webCompact.webAdminV2 #catProject .catProjectGrid>[data-project-field="avgMonths"]{grid-column:span 2}
+body.webCompact.webAdminV2 #catProject .catProjectGrid>[data-project-field="notes"]{grid-column:1/-1}
+body.webCompact.webAdminV2 #catProject .projectInputField{align-items:center!important}
+body.webCompact.webAdminV2 #catProject .projectInputField>input,body.webCompact.webAdminV2 #catProject .projectInputField>select,body.webCompact.webAdminV2 #catProject .projectInputField>textarea{flex:1 1 0;min-width:0;width:0!important}
+@media(max-width:760px){body.webCompact.webAdminV2 #catProject .catProjectGrid{grid-template-columns:minmax(0,1fr)!important}body.webCompact.webAdminV2 #catProject .catProjectGrid>.catField{grid-column:1/-1}}
