@@ -1736,6 +1736,7 @@ async function syncQueue(options={}){
 
       const errors=[];
       const typedAck=new Map(ready.flatMap(x=>x.payload).filter(x=>x.THAY_DONG_HO).map(x=>[String(x.clientId),x.THAY_DONG_HO]));
+      const submittedIds=typedAck.size?new Set(ready.flatMap(x=>x.payload).map(x=>String(x.clientId))):null;
       let ackThisWave=0;
 
       for(const s of settled){
@@ -1749,6 +1750,7 @@ async function syncQueue(options={}){
 
         for(const r of results){
           if(r&&r.ok===true&&r.clientId){
+            if(submittedIds&&!submittedIds.has(String(r.clientId))){errors.push('Backend trả ACK không thuộc lượt gửi.');continue;}
             const expectedKind=typedAck.get(String(r.clientId));
             if(expectedKind&&r.THAY_DONG_HO!==expectedKind){errors.push(String(r.clientId)+': chưa có xác nhận đúng loại OLD/NEW.');continue;}
             await dbDelete(String(r.clientId));
