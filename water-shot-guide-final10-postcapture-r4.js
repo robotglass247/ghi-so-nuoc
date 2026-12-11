@@ -72,6 +72,8 @@
     let readyWatchTimer=null;
     let hasHandledMeter=false;
     let lastHandledMeter='';
+    // Full meter identity for warning only; do not conflate two meters in one apartment.
+    let lastHandledExactMeter='';
     let lastEvidenceText='';
 
     // FINAL10: chỉ hỏi sau khi nhân viên đã bấm CHỤP và lõi phát hiện ảnh trùng.
@@ -126,18 +128,37 @@
         line-height:1.22;
         color:#555;
       }
-      #shotBtn.waterSameMeterWarning:disabled{
-        opacity:1 !important;
-        color:#7a2e00 !important;
-        background:#ffd36b !important;
-        border:2px solid #e58a00 !important;
-        box-shadow:0 0 0 3px rgba(229,138,0,.18),0 4px 12px rgba(0,0,0,.18) !important;
+      #waterSameMeterNotice{
+        position:absolute;
+        left:50%;
+        top:50%;
+        transform:translate(-50%,-50%);
+        z-index:12;
+        width:max-content;
+        max-width:calc(100% - 28px);
+        box-sizing:border-box;
+        padding:12px 14px;
+        border:1px solid #e58a00;
+        border-radius:12px;
+        background:rgba(255,211,107,.92);
+        color:#6f2c00;
+        text-align:center;
+        pointer-events:none!important;
+        box-shadow:0 3px 12px rgba(0,0,0,.25);
       }
-      #shotBtn.waterSameMeterWarning:disabled .waterShotTitle{
-        color:#8a2d00 !important;
+      #waterSameMeterNotice[hidden]{display:none!important;}
+      #waterSameMeterNotice strong{
+        display:block;
+        font-size:clamp(12px,3.6vw,16px);
+        line-height:1.25;
+        font-weight:800;
+        white-space:normal;
       }
-      #shotBtn.waterSameMeterWarning:disabled .waterShotSub{
-        color:#5f3a00 !important;
+      #waterSameMeterNotice span{
+        display:block;
+        font-size:clamp(12px,3.3vw,14px);
+        margin-top:5px;
+        line-height:1.25;
       }
       #adjacentSaveModal{
         display:none;
@@ -190,6 +211,16 @@
       }
     `;
     document.head.appendChild(style);
+
+    // Non-modal overlay: warning only; never captures pointer events or blocks CHỤP.
+    const sameMeterNotice=document.createElement('div');
+    sameMeterNotice.id='waterSameMeterNotice';
+    sameMeterNotice.hidden=true;
+    sameMeterNotice.setAttribute('role','status');
+    sameMeterNotice.setAttribute('aria-live','polite');
+    sameMeterNotice.innerHTML='<strong>ĐỒNG HỒ NÀY VỪA CHỤP XONG.</strong><span>Bạn chọn đồng hồ khác để chụp</span>';
+    const cameraBox=video&&video.closest('.camera');
+    if(cameraBox)cameraBox.appendChild(sameMeterNotice);
 
     const adjacentModal=document.createElement('div');
     adjacentModal.id='adjacentSaveModal';
@@ -262,7 +293,10 @@
       if(!txt||txt===lastEvidenceText)return;
       lastEvidenceText=txt;
       const m=txt.match(/(?:ẢNH MỚI|CHỤP THAY THẾ)\s*·\s*([^·]+?)\s*·\s*Mã gửi:/i);
-      if(m&&m[1])markHandled(m[1],true);
+      if(m&&m[1]){
+        lastHandledExactMeter=String(m[1]).trim().toUpperCase();
+        markHandled(m[1],true);
+      }
     }
 
     function duplicateMeter(){
@@ -291,6 +325,8 @@
         let meter=duplicateMeter()||currentMeter();
         meter=formatApartmentCode(meter);
         if(meter){
+          const exact=String(duplicateDetail&&duplicateDetail.textContent||'').match(/^\s*([^\s]+)\s+đã có ảnh/i);
+          if(exact&&exact[1])lastHandledExactMeter=exact[1].trim().toUpperCase();
           markHandled(meter,false);
           suppressSameMeter=meter;
           readyNextAfterNo=true;
@@ -357,17 +393,8 @@
 
       if(qrReadyNow()){
         const apt=getApartmentCode();
-        const meter=currentMeter();
-
-        if(meter && suppressSameMeter===meter){
-          return {
-            title:'HÃY CHỌN ĐỒNG HỒ KHÁC ĐỂ CHỤP',
-            sub:'Đồng hồ này vừa chụp xong.'
-          };
-        }
-
-        // Không cảnh báo trước. Cùng QR vừa chụp vẫn cho bấm CHỤP;
-        // chỉ sau khi lõi phát hiện trùng mới mở hộp CÓ / KHÔNG.
+        // Cảnh báo nằm giữa camera; nút CHỤP luôn giữ trạng thái sẵn sàng.
+        // Hỏi lưu thay thế sau khi lõi phát hiện trùng như trước.
         return {
           title:'BẤM ĐỂ CHỤP',
           sub:(apt ? apt+': ' : '')+'Đã nhận rõ, Bấm để chụp'
@@ -445,13 +472,7 @@
     }
 
     function applyShotLock(){
-      const meter=currentMeter();
-
-      if(adjacentPromptOpen){
-        shotBtn.disabled=true;
-        return;
-      }
-      if(qrReadyNow() && meter && suppressSameMeter===meter){
+      if(adjacentPromptOpen || duplicateIsOpen()){
         shotBtn.disabled=true;
         return;
       }
@@ -462,11 +483,22 @@
       if(cameraReady())shotBtn.disabled=false;
     }
 
+    function updateSameMeterNotice(){
+      let exact='';
+      try{exact=String(liveQR&&liveQR.qr&&liveQR.qr.meter||'').trim().toUpperCase();}catch(e){}
+      const show=!!(exact && exact===lastHandledExactMeter && qrReadyNow() && cameraReady() &&
+        !captureBusy() && !adjacentPromptOpen && !duplicateIsOpen() && shotButtonVisible());
+      if(sameMeterNotice.hidden===show)sameMeterNotice.hidden=!show;
+      // Never pass warning state to the shutter styling/lock.
+      shotBtn.classList.remove('waterSameMeterWarning');
+    }
+
     function mirror(){
       readSavedEvidence();
       maybeInterceptAdjacentDuplicate();
       clearNoSuppressionWhenDifferentMeter();
       beginOfflineNoticeIfNeeded();
+      updateSameMeterNotice();
 
       const parts=ensureButtonLayout();
       if(offlineNoticeUntil>Date.now()){
@@ -475,10 +507,6 @@
         applyShotLock();
         return;
       }
-
-      const meter=currentMeter();
-      const sameMeterWarning=!!(qrReadyNow() && meter && suppressSameMeter===meter);
-      shotBtn.classList.toggle('waterSameMeterWarning',sameMeterWarning);
 
       const s=state();
       parts.title.textContent=s.title;
@@ -568,7 +596,7 @@
     }
 
     if(statusBox)statusBox.setAttribute('aria-hidden','true');
-    window.WATER_POSTCAPTURE_CONFIRM_BUILD='879-final10-postcapture-r4';
+    window.WATER_POSTCAPTURE_CONFIRM_BUILD='879-final10-postcapture-r4-warn02';
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
