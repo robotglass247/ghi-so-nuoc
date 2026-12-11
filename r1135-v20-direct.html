@@ -57,7 +57,8 @@ html,body{margin:0;height:100%;background:#f4f7fb}
     const oldBackend='https://script.google.com/macros/s/AKfycbxAH_a9-AcsKFAzEKkwhv_6xGOHrYyJwJbirqBuMhIP-39xZl-Cwg8ZuLclXkAFOM8/exec';
     const newBackend='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
 
-    const patch=marker+
+    const qrV6LoaderPatch=' html=html.replace('+JSON.stringify("function parseQR(raw){") +','+JSON.stringify("function parseQR(raw){\n  // QR-V6 pilot: canonicalize to the existing V5 parser, without changing its return or transport.\n  const v6Text=String(raw||'').trim();\n  if(v6Text.startsWith('W6:')){\n    const v6=v6Text.match(/^W6:([A-Z0-9_-]{2,40}):([A-Z0-9_.-]+):([A-Za-z0-9_-]{43})$/);\n    const active=String(window.WATER_PROJECT_ID||new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();\n    if(!v6||!active||v6[1]!==active)return null;\n    raw='WATERQR|V=5|PROJECT='+v6[1]+'|MADH='+v6[2]+'|TOKEN='+v6[3];\n  }\n")+');';
+    const patch=marker+qrV6LoaderPatch+
       " html=html.split('Hotline: 0915176386').join('Hotline: 0934568699');"+
       " html=html.split('"+oldBackend+"').join('"+newBackend+"');"+
       " html=html.replace('<html lang=\"vi\">','<html lang=\"vi\" class=\"waterAuthPending\">');"+
