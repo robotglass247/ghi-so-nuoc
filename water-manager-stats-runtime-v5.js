@@ -1,5 +1,5 @@
 /* Injected ONLY into the existing BQL IIFE in the App-specific page. */
-const WATER_APP_STATS_RUNTIME_V5='20261210-10';
+const WATER_APP_STATS_RUNTIME_V5='20261211-sync-fix02';
 // Insufficient historical comparison alone is informational, never a reading fault.
 function waterHistoryOnly(r){
  const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
@@ -67,20 +67,53 @@ function appWaterRender(){
 }
 function appWaterStart(){appWaterLoading=true;appWaterEpoch++;appWaterRefreshError='';appWaterRender();}
 function appWaterEnd(){appWaterLoading=false;appWaterRender();}
-function appWaterActive(){try{return window.parent.document.visibilityState!=='hidden'&&!!window.parent.document.getElementById('waterTabManage')?.classList.contains('active');}catch(e){return false;}}
+function appWaterActive(){try{const d=window.parent.document;return d.visibilityState!=='hidden'&&!!(d.getElementById('waterTabManage')?.classList.contains('active')||d.getElementById('waterManagePanel')?.classList.contains('active'));}catch(e){return false;}}
 function appWaterDirty(){const table=$('reviewBody');return !!(table&&(table.contains(document.activeElement)||table.querySelector('.readingInput.editing')||Array.from(table.querySelectorAll('.noteInput')).some(n=>n.value!==n.defaultValue)||Array.from(table.querySelectorAll('.actionSel')).some(n=>n.value==='edit')))||!!document.querySelector('#imgModal.show,.appPhotoDialog[open]');}
+// Single automatic read scheduler for the embedded App only. No writes.
+const APP_REFRESH_MS=30000, APP_REFRESH_MIN_GAP=3000, APP_REFRESH_RETRY=10000;
+let appRefreshRequested=0,appRefreshApplied=0,appRefreshFailedAt=0,appRefreshWasActive=false;
+function appRequestRefresh(reason){
+ appRefreshRequested++;
+ // A pending request is kept until a matching response is safely applied.
+}
+window.WATER_APP_MANAGE_REQUEST_REFRESH=appRequestRefresh;
 async function appWaterRefresh(){
- const now=Date.now(),p=period,epoch=appWaterEpoch;
- if(!appWaterActive()||!navigator.onLine||!appDataReady||!p||canon($('mainMonth').value)!==canon(p)||busy||appWaterActionBusy||appWaterRefreshBusy||appWaterDirty()||now-Math.max(appWaterFreshAt,appWaterRefreshAt)<30000)return;
+ const now=Date.now(),p=period,selected=canon($('mainMonth').value),epoch=appWaterEpoch;
+ if(!appWaterActive()||!navigator.onLine||!session()?.sessionToken||busy||appWaterActionBusy||appWaterRefreshBusy||appWaterDirty())return;
+ // While a user-selected period is being loaded, never replace it with an older period.
+ // After a failed explicit period load, retry that selected period rather than staying stuck.
+ const requested=selected||canon(p)||'';
+ const pending=appRefreshRequested!==appRefreshApplied;
+ if(!pending&&now-Math.max(appWaterFreshAt,appWaterRefreshAt)<APP_REFRESH_MS)return;
+ if(now-appWaterRefreshAt<APP_REFRESH_MIN_GAP||(appRefreshFailedAt&&now-appRefreshFailedAt<APP_REFRESH_RETRY))return;
+ const generation=appRefreshRequested;
  appWaterRefreshAt=now;appWaterRefreshBusy=true;
  try{
-  const d=await postApi('bqldata',{period:canon(p),queueReview:'302'},'WATER_BQL_DATA_RESULT',20000);
-  if(d.projectId!==project||canon(d.period)!==canon(p)||!Array.isArray(d.rows))throw Error('Phản hồi sai dự án hoặc kỳ.');
-  if(epoch!==appWaterEpoch||busy||appWaterActionBusy||period!==p||canon($('mainMonth').value)!==canon(p)||!appWaterActive()||appWaterDirty())return;
-  const nextRows=waterNormalizeHistoryRows(d.rows),changed=JSON.stringify(rows)!==JSON.stringify(nextRows);
-  rows=nextRows;appWaterFreshAt=Date.now();appWaterRefreshError='';
-  if(changed){renderFilters();renderSummary();renderRows();}else appWaterRender();
- }catch(e){if(epoch===appWaterEpoch&&period===p){appWaterRefreshError=txt(e.message||e);appWaterRender();}}finally{appWaterRefreshBusy=false;}
+  const d=await postApi('bqldata',{period:requested,queueReview:'302'},'WATER_BQL_DATA_RESULT',20000);
+  const returned=canon(d.period),nextMonths=(Array.isArray(d.months)?d.months:[]).map(canon).filter(Boolean);
+  if(d.projectId!==project||!Array.isArray(d.rows)||(requested&&returned!==requested)||(!returned&&d.rows.length))throw Error('Phản hồi sai dự án hoặc kỳ.');
+  if(epoch!==appWaterEpoch||busy||appWaterActionBusy||period!==p||canon($('mainMonth').value)!==selected||!appWaterActive()||appWaterDirty())return;
+  const nextRows=waterNormalizeHistoryRows(d.rows),changed=!appDataReady||appDataPeriod!==returned||JSON.stringify(rows)!==JSON.stringify(nextRows);
+  const monthsChanged=JSON.stringify(months)!==JSON.stringify(nextMonths)||selected!==returned;
+  const hadError=!!appWaterRefreshError;
+  rows=nextRows;months=nextMonths;period=returned;currentUser=d.user||currentUser;
+  appDataReady=true;appDataPeriod=period;appWaterFreshAt=Date.now();appWaterRefreshError='';appRefreshFailedAt=0;appRefreshApplied=generation;
+  if(d.projectName)$('projectName').textContent=d.projectName;
+  if(monthsChanged){opts($('mainMonth'),months,period,false);opts($('rMonth'),months,period,false);}
+  if(changed||monthsChanged){renderFilters();renderSummary();renderRows();}else appWaterRender();
+  if(changed||monthsChanged||hadError){status('mainStatus','Đã cập nhật '+rows.length+' bản ghi • '+(period||'Chưa có dữ liệu'),'ok');$('reportStatus').textContent='Sẵn sàng xuất '+rows.length+' bản ghi • '+period;}
+ }catch(e){
+  if(epoch===appWaterEpoch&&period===p&&canon($('mainMonth').value)===selected){appRefreshFailedAt=Date.now();appWaterRefreshError=txt(e.message||e);status('mainStatus','Chưa cập nhật: '+appWaterRefreshError+' · Hệ thống sẽ thử lại.','err');appWaterRender();}
+ }finally{appWaterRefreshBusy=false;}
+}
+function appRefreshTick(){
+ const active=appWaterActive();
+ if(active&&!appRefreshWasActive)appRequestRefresh('activate');
+ appRefreshWasActive=active;
+ if(!active||!navigator.onLine||busy||appWaterActionBusy||appWaterDirty())return;
+ if(appDeferredRender)appSafeRerender();
+ appWaterRefresh();
+ if(appDataReady){appLoadPending();appLoadCatalog();appLoadRecap();}
 }
 function appMode(){return $('rState').value||'DONE';}
 function appGroup(data,mode){return ({ALL:appCatalog?data.all:data.real,DONE:data.done,LEFT:data.left,PENDING:data.pending,ISSUE:data.issues,NORMAL:data.normal,RECAP:data.recap})[mode]||data.real;}
@@ -92,7 +125,8 @@ function appRenderSummary(){const d=appData();const vals={ALL:d.total,DONE:appDa
 function appChoose(mode){const o=Array.from($('rState').options).find(o=>o.value===mode);if(!o||o.disabled){status('tableStatus',mode==='PENDING'?(appPendingError||'Chưa đọc được hàng chờ'):mode==='RECAP'?(appRecapError||'Đang tải yêu cầu chụp lại'):(appCatalogError||'Đang tải danh mục'),'err');return;}$('rState').value=mode;renderSummary();renderRows();}
 function appRenderSynthetic(tr,r,i){tr.className=r.appKind==='PENDING'?'appPendingRow':'appCatalogRow';tr.dataset.appOnly='1';const values=[i+1,r.tower,r.floor,r.apartment,r.meter,'','','','',r.appReason,'','',''];for(let j=0;j<values.length;j++){const td=document.createElement('td');td.textContent=txt(values[j]);if(j===4)td.style.fontWeight='700';if(j===8&&r.appKind==='RECAP'&&/^[A-Za-z0-9_-]{10,}$/.test(r.fileId||'')){const a=document.createElement('a');a.href='https://drive.google.com/file/d/'+encodeURIComponent(r.fileId)+'/view';a.target='_blank';a.rel='noopener noreferrer';a.textContent='Xem ảnh';td.append(a);}if(j===8&&r.appKind==='PENDING'&&r.image&&typeof r.image.size==='number'&&r.image.size>0){const b=document.createElement('button');b.type='button';b.className='imgBtn';b.textContent='Xem ảnh';b.addEventListener('click',e=>{e.stopPropagation();appShowPhoto(r.image);});td.append(b);}tr.append(td);}}
 function appShowPhoto(blob){if(appPhotoUrl)URL.revokeObjectURL(appPhotoUrl);appPhotoUrl=URL.createObjectURL(blob);const d=document.createElement('dialog');d.className='appPhotoDialog';const im=document.createElement('img');im.src=appPhotoUrl;im.alt='Ảnh đang chờ';const b=document.createElement('button');b.type='button';b.textContent='ĐÓNG';b.onclick=()=>d.close();d.append(im,b);d.addEventListener('close',()=>{URL.revokeObjectURL(appPhotoUrl);appPhotoUrl='';d.remove();},{once:true});document.body.append(d);d.showModal();}
-function appSafeRerender(){if(!appDataReady)return;renderFilters();renderSummary();renderRows();}
+let appDeferredRender=false;
+function appSafeRerender(){if(!appDataReady)return;if(appWaterDirty()||busy||appWaterActionBusy){appDeferredRender=true;return;}appDeferredRender=false;renderFilters();renderSummary();renderRows();}
 async function appLoadCatalog(){if(appCatalogDenied||appCatalogBusy||(appCatalog&&Date.now()-appCatalogAt<60000)||(!appCatalog&&Date.now()-appCatalogAt<30000))return;const oldSig=appCatalog?JSON.stringify([...appCatalog]):null;appCatalogBusy=true;appCatalogAt=Date.now();appCatalogError='';renderSummary();try{const d=await postApi('bqlaction',{action:'cataloglist',webSync:'232'},'WATER_BQL_ACTION_RESULT',20000);if(d.projectId!==project||!Array.isArray(d.catalog))throw Error('Phản hồi danh mục không hợp lệ.');appCatalog=appCatalogMap(d.catalog);}catch(e){appCatalog=null;appCatalogError='Không đọc được danh mục: '+txt(e.message||e)+'. Tổng/Chưa chụp chưa khả dụng.';if(/không có quyền|phân quyền|quản lý|ROLE_DENIED|FORBIDDEN/i.test(txt(e.message||e)))appCatalogDenied=true;}finally{appCatalogBusy=false;const newSig=appCatalog?JSON.stringify([...appCatalog]):null;if(oldSig!==newSig)appSafeRerender();else if(appDataReady){renderSummary();if(['ALL','LEFT'].includes(appMode()))status('tableStatus',appTableLabel(appFiltered().length));}}}
 async function appLoadPending(){if(appPendingBusy)return;appPendingBusy=true;try{if(typeof window.parent.WATER_APP_READ_PENDING_V4!=='function')throw Error('Chưa kết nối hàng chờ App.');const a=await window.parent.WATER_APP_READ_PENDING_V4(project);const sig=JSON.stringify(a.map(r=>[r.clientId,r.period,r.meter,r.reason]));const changed=!appPendingReady||sig!==appPendingSig;appPending=a;appPendingSig=sig;appPendingReady=true;appPendingError='';if(changed&&appDataReady){if(appMode()==='PENDING')appSafeRerender();else renderSummary();}}catch(e){const changed=appPendingReady||appPendingError!==txt(e.message);appPendingReady=false;appPendingError=txt(e.message);if(changed&&appDataReady){if(appMode()==='PENDING')appSafeRerender();else renderSummary();}}finally{appPendingBusy=false;}}
 async function appLoadRecap(){if(appRecapBusy||!period||(appRecapPeriod===period&&Date.now()-appRecapAt<45000))return;appRecapBusy=true;const p=period;appRecapAt=Date.now();if(appRecapPeriod!==p){appRecapPeriod=p;appRecapReady=false;appRecap=[];}try{if(typeof window.parent.WATER_APP_RECAPTURE_READ_V1!=='function')throw Error('Chưa kết nối thông báo.');const d=await window.parent.WATER_APP_RECAPTURE_READ_V1(project,p,false);if(period!==p)return;appRecap=d.items;appRecapPeriod=p;appRecapReady=true;appRecapError=d.incomplete?'Có bản ghi trùng cần kiểm tra.':'';appRecapAt=Date.now();if(appMode()==='RECAP')appSafeRerender();else renderSummary();}catch(e){if(period===p){appRecapError=txt(e.message);appRecapReady=false;renderSummary();if(appMode()==='RECAP')renderRows();}}finally{appRecapBusy=false;}}
@@ -147,5 +181,5 @@ function appInit(){
  status('tableStatus','Đang xử lý '+r.meter+'...');
  const d=await postApi('bqlaction',{action:'queuereviewresolve',operation:action,period:r.period,meter:r.meter,clientId:r.clientId,queueToken:r.queueToken,note:note||'',newReading:action==='edit'?newReading:'',newPrevious:r.previous},'WATER_BQL_ACTION_RESULT',45000);
  if(d.queueReviewVersion!=='302')throw Error('Backend chưa xác nhận xử lý hàng đợi V3.02.');await loadData(period);
- }catch(e){status('tableStatus',e.message||String(e),'err');}finally{appWaterActionBusy--;appWaterEpoch++;}};renderSummary();setInterval(()=>{try{const tab=window.parent.document.getElementById('waterTabManage');if(tab&&tab.classList.contains('active')&&window.parent.document.visibilityState!=='hidden'&&appDataReady){appLoadPending();appLoadCatalog();appLoadRecap();appWaterRefresh();}}catch(e){}},3000);
+ }catch(e){status('tableStatus',e.message||String(e),'err');}finally{appWaterActionBusy--;appWaterEpoch++;}};renderSummary();setInterval(()=>{try{appRefreshTick();}catch(e){console.warn('[WATER MANAGE SYNC]',e);}},3000);
 }
