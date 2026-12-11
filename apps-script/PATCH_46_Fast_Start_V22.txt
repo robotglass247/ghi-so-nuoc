@@ -1,0 +1,18 @@
+FAST START V2.2 — PATCH NHỎ AUTH VÀ ĐO ĐỊNH TUYẾN (11/12/2026)
+Kết quả ND V2.1 R2: open_project 1311 ms; active_staff 330 ms; staff lookup median 222 -> 115 ms (3/3 tương đương). Missing waterAuthGuardFindStaffV20_ không chứng minh Guard bị tắt; không bổ sung hoặc thay Guard khi chưa kiểm tra bản live.
+1. Sao lưu Apps Script live. Mở đúng hàm waterAuthFindStaffV20_ trong file Auth hiện có. Chỉ khi thấy đoạn sau giống nguyên bản:
+  if (!code || !sh || sh.getLastRow() < 5) return null;
+
+  const data = sh
+    .getRange(5, 1, sh.getLastRow() - 4, 8)
+Thay đúng đoạn trên bằng:
+  if (!code || !sh) return null;
+  const last = sh.getLastRow();
+  if (last < 5) return null;
+
+  const data = sh
+    .getRange(5, 1, last - 4, 8)
+Giữ nguyên phần còn lại của hàm, thuật toán xác thực, quyền, mã hóa, token, đổi mật khẩu, projectName và mọi module đã PASS. KHÔNG thay toàn bộ file 21 từ GitHub (bản live có thể có patch riêng).
+2. Lưu, chạy lại KIEM_TRA_TOC_DO_BACKEND_V21 để so sánh. Kiểm tra đăng nhập đúng/sai, đổi mật khẩu, sessioncheck và phân quyền trên bản TEST sau khi Deploy phiên bản mới của deployment hiện có. Không Deploy khi có khác biệt chưa giải thích.
+3. Tạo file 46_Perf_Project_Open_V22.gs, dán mã, Save. Chạy KIEM_TRA_DINH_TUYEN_V22 và gửi JSON; không cần Deploy để chạy phép đo này. So sánh 3 lượt luân phiên router và mở ID ND trực tiếp. Không đổi router, không hardcode ID ND trong nghiệp vụ. Kết quả editor chịu ảnh hưởng warm cache, không bao gồm mạng/cold start, cần đối chiếu router thực tế trước khi tối ưu.
+4. Không xóa dòng dự phòng/công thức hoặc cache quyền/mật khẩu. GHI_SO_HANG_THANG lastRow=39978, DANH_MUC_DONG_HO lastRow=4002, HANG_DOI_ANH lastRow=24. Phải kiểm tra vùng dữ liệu thật theo cột khóa trước khi tối ưu. Không sửa dữ liệu.

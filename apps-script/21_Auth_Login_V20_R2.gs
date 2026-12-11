@@ -83,10 +83,12 @@ function waterAuthFindStaffV20_(ss, staffCode) {
   const code = String(staffCode || '').trim().toUpperCase();
   const sh = ss.getSheetByName('NHAN_SU_THUC_HIEN');
 
-  if (!code || !sh || sh.getLastRow() < 5) return null;
+  if (!code || !sh) return null;
+  const last = sh.getLastRow();
+  if (last < 5) return null;
 
   const data = sh
-    .getRange(5, 1, sh.getLastRow() - 4, 8)
+    .getRange(5, 1, last - 4, 8)
     .getDisplayValues();
 
   for (let i = 0; i < data.length; i++) {
