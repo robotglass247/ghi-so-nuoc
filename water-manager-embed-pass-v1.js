@@ -1,18 +1,19 @@
 (function(){
 'use strict';
 
-const BUILD='water-manager-embed-pass-v13-sync-fix04';
+const BUILD='water-manager-embed-pass-v14-sync-stable';
 const qs=new URLSearchParams(location.search);
 const PROJECT=String(qs.get('project')||qs.get('projectId')||window.WATER_PROJECT_ID||'').trim().toUpperCase();
 const APP_KEY='water_auth_v3_'+PROJECT;
 const BQL_KEY='water_bql_auth_v20_'+PROJECT;
-const MANAGER_URL='./quan-ly-app-v20-stats-v5-syncfix04.html?project='+encodeURIComponent(PROJECT)+'&from=app&embed=1&v=embed-pass-sync-fix04';
+const MANAGER_URL='./quan-ly-app-v20-stats-v5.html?project='+encodeURIComponent(PROJECT)+'&from=app&embed=1&v=embed-pass-sync-stable-20261211';
 const CHANGE_DEBOUNCE_MS=1000;
 let loaded=false;
 let applying=false;
 let progressTimer=0;
 let refreshTimer=0;
 let lastProgressSignature='';
+let pendingRefresh='';
 
 function txt(v){return String(v==null?'':v).trim();}
 function canonPeriod(v){
@@ -75,12 +76,14 @@ function dispatchManagerRefresh(reason){
     const refresh=frame.contentWindow.WATER_APP_MANAGE_REQUEST_REFRESH;
     if(typeof refresh!=='function')return false;
     refresh(reason||'manual');
+    pendingRefresh='';
     window.WATER_MANAGER_LAST_REFRESH_REASON=reason||'manual';
     return true;
   }catch(e){return false;}
 }
 function queueManagerRefresh(reason,delay){
-  if(!managerIsActive())return; // activation in the child also catches missed changes
+  pendingRefresh=reason||'manual';
+  if(!managerIsActive())return;
   if(refreshTimer)clearTimeout(refreshTimer);
   refreshTimer=setTimeout(function(){
     refreshTimer=0;
@@ -103,14 +106,7 @@ function syncProgressToManager(frame){
     const changed=!!lastProgressSignature&&signature!==lastProgressSignature;
     lastProgressSignature=signature;
 
-    const total=d.getElementById('sumTotal');
-    const done=d.getElementById('sumDone');
-    const left=d.getElementById('sumNotShot');
-    if(total)total.textContent=String(p.total);
-    if(done)done.textContent=String(p.captured);
-    if(left)left.textContent=String(p.remaining);
-
-    if(changed&&managerIsActive())queueManagerRefresh('progress-change',CHANGE_DEBOUNCE_MS);
+    if(changed)queueManagerRefresh('progress-change',CHANGE_DEBOUNCE_MS);
   }catch(e){}
 }
 
@@ -120,6 +116,7 @@ function startProgressBridge(frame){
   progressTimer=setInterval(function(){
     const f=managerFrame();
     if(f)syncProgressToManager(f);
+    if(pendingRefresh&&managerIsActive()&&!refreshTimer)dispatchManagerRefresh(pendingRefresh);
   },400);
 
 
