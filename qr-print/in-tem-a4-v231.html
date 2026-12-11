@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>In tem QR A4 – V2.46</title>
+<title>In tem QR A4 – V2.46 QR-R1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf2f6;color:#21465f;font:13px Arial,sans-serif}
@@ -34,10 +34,12 @@ body.ready #status{color:#257347}
 .label{width:100%;height:25.5mm;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:.5mm .5mm 0;border-right:.18mm dashed #c8c8c8;border-bottom:.18mm dashed #c8c8c8;break-inside:avoid;page-break-inside:avoid}
 .label:nth-child(8n+1){border-left:.18mm dashed #c8c8c8}
 .label:nth-child(-n+8){border-top:.18mm dashed #c8c8c8}
-.label img{display:block;width:20mm;height:20mm;flex:none;object-fit:contain;image-rendering:pixelated}
+.label img{display:block;width:20mm;height:20mm;flex:none;object-fit:contain;image-rendering:auto;background:#fff}
 .unit{width:100%;margin-top:.25mm;font:700 9pt/1 "Times New Roman",serif;text-align:center;white-space:nowrap;color:#111}
 .label.bad{outline:.2mm solid #c00;outline-offset:-.2mm}
 #blocked{display:none}
+@media screen{.label img{cursor:zoom-in}#qrPreview{border:1px solid #d7e3ed;border-radius:8px;padding:16px;text-align:center;max-width:95vw;color:#111;background:#fff}#qrPreview::backdrop{background:#0008}#qrPreview img{display:block;width:min(360px,80vw,65vh);height:auto;aspect-ratio:1;object-fit:contain;margin:8px auto;background:#fff}#qrPreviewUnit{font:700 18px Arial,sans-serif;margin:8px 0}}
+@media print{#qrPreview{display:none!important}}
 @media(max-width:1140px){.controls{margin:8px}}
 /* V2.46: screen-only split view; retain the approved physical A4 print rules. */
 @media screen and (min-width:900px){
@@ -95,10 +97,11 @@ body.ready #status{color:#257347}
     <summary>Danh sách mã chưa đủ điều kiện in</summary>
     <div id="invalidList"></div>
   </details>
-  <p class="help">Hướng dẫn: Chọn A4, tỷ lệ 100%, tắt đầu trang/chân trang. Quét thử một tem trước khi in hàng loạt. Ảnh QR lấy từ nội dung đã cấp qua QuickChart.</p>
+  <p class="help">Hướng dẫn: Chọn A4, tỷ lệ 100%, tắt đầu trang/chân trang. Quét thử một tem trước khi in hàng loạt. QR SVG sắc nét, giữ nguyên nội dung đã cấp. Bấm vào ảnh QR để mở bản phóng lớn và quét thử trên màn hình.</p>
 </section>
 <p id="blocked">Chưa đủ ảnh QR hợp lệ. Vui lòng đợi tải xong trước khi in.</p>
 <main id="pages"></main>
+<dialog id="qrPreview" aria-label="Xem QR phóng lớn"><img id="qrPreviewImg" alt="QR phóng lớn"><div id="qrPreviewUnit"></div><button id="qrPreviewClose" type="button">ĐÓNG</button></dialog>
 <script>
 (function(){
 'use strict';
@@ -129,7 +132,7 @@ function draw(){
       label.className='label'+(item.state==='error'?' bad':'');unit.className='unit';unit.textContent=item.unit;
       let pt=9;const max=23.5*96/25.4;
       if(ctx){while(pt>3){ctx.font='700 '+pt*96/72+'px Times New Roman';if(ctx.measureText(item.unit).width<=max)break;pt-=.5}}
-      unit.style.fontSize=pt+'pt';label.append(item.img,unit);item.label=label;sheet.append(label);
+      unit.style.fontSize=pt+'pt';item.img.tabIndex=0;item.img.setAttribute('role','button');item.img.setAttribute('aria-label','Phóng lớn QR '+item.unit);const preview=()=>{if(item.state!=='ok')return;$('qrPreviewImg').src=item.img.src;$('qrPreviewUnit').textContent=item.unit;if(!$('qrPreview').open)$('qrPreview').showModal()};item.img.onclick=preview;item.img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();preview()}};label.append(item.img,unit);item.label=label;sheet.append(label);
     }
     paper.append(sheet);pages.append(paper);
   }
@@ -142,7 +145,7 @@ function loadOne(item){
     const timer=setTimeout(()=>finish(false),25000);
     item.img.onload=()=>finish(item.img.naturalWidth>0);
     item.img.onerror=()=>finish(false);
-    item.img.src='https://quickchart.io/qr?size=500&margin=4&ecLevel=H&text='+encodeURIComponent(item.payload);
+    item.img.src='https://quickchart.io/qr?format=svg&size=500&margin=4&ecLevel=H&dark=000000&light=ffffff&text='+encodeURIComponent(item.payload);
   });
 }
 async function load(){
@@ -172,8 +175,9 @@ function receive(e){
 window.addEventListener('message',receive);
 if(window.opener)window.opener.postMessage({type:'WATER_QR_A4_READY'},location.origin);
 setTimeout(()=>{if(!received)$('status').textContent='Không nhận được dữ liệu. Đóng trang này và mở lại từ Web quản trị.'},30000);
+$('qrPreviewClose').onclick=()=>$('qrPreview').close();
 $('retry').onclick=load;
-$('print').onclick=()=>{if(document.body.classList.contains('ready'))window.print()};
+$('print').onclick=()=>{if(document.body.classList.contains('ready')){if($('qrPreview').open)$('qrPreview').close();window.print()}};
 $('close').onclick=()=>window.close();
 })();
 </script>
