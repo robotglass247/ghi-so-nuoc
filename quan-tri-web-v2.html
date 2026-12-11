@@ -92,13 +92,56 @@ td:nth-child(6),td:nth-child(8){text-align:right;font-variant-numeric:tabular-nu
 
   <section id="periodSetupPanel" class="box" hidden><div class="period301Toolbar"><span>Tổng số kỳ <b id="p301Total">—</b></span><span>Chưa mở <b id="p301Draft">—</b></span><span>Hiện hữu <b id="p301Existing">—</b></span><span>Đã khóa <b id="p301Locked">—</b></span><div class="period301Tools"><button type="button" id="p301New" disabled>Thiết lập mặc định</button><button type="button" id="p301Reload">Làm mới</button></div></div><p id="p301Status" role="status">Chờ dữ liệu...</p><div class="catTable period301Table"><table><thead><tr><th>TT</th><th>Kỳ ghi số</th><th>Bắt đầu</th><th>Kết thúc</th><th>Tháng bình quân</th><th>Tình trạng</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody id="p301Body"></tbody></table></div><p class="webHint">V3.02: Tự động tạo kỳ hằng tháng; chưa áp dụng mở/khóa kỳ vào App ghi số. Không tạo hoặc ghi đè chỉ số nước.</p></section>
 <dialog id="p301Dialog"><form id="p301Form"><h3 id="p301Title">THIẾT LẬP KỲ GHI SỐ</h3><label>Kỳ ghi số<input type="month" id="p301Month" required></label><label>Ngày bắt đầu ghi<input type="date" id="p301Start" required></label><label>Ngày kết thúc ghi<input type="date" id="p301End" required></label><label hidden>Ngày bắt đầu ghi<input type="number" min="1" max="31" id="p302StartDay" required disabled></label><label hidden>Ngày kết thúc ghi<input type="number" min="1" max="31" id="p302EndDay" required disabled></label><label>Số tháng bình quân<select id="p301Avg"><option value="2">2 tháng</option><option value="3">3 tháng</option></select></label><label>Ghi chú<textarea id="p301Note" maxlength="500" rows="2"></textarea></label><small id="p302DefaultHint" hidden>Chỉ áp dụng cho kỳ tạo mới; không thay đổi các kỳ đã lưu hoặc công thức tính nước.</small><p id="p301FormStatus" role="status"></p><div class="period301Tools"><button type="button" id="p301Close">ĐÓNG</button><button type="submit" id="p301Save">LƯU</button></div></form></dialog>
-<section id="c401Panel" class="box" hidden>
-<div class="period301Toolbar"><span>Tổng đồng hồ <b id="c401Total">—</b></span><span>Đã ghi <b id="c401Done">—</b></span><span>Chưa ghi <b id="c401Missing">—</b></span><span>Đủ điều kiện <b id="c401Confirmed">—</b></span><span>Cần xử lý <b id="c401Issues">—</b></span><span>Tổng nước hợp lệ (m³) <b id="c401Water">—</b></span></div>
-<p id="c401Status" role="status" aria-live="polite">Chờ dữ liệu...</p><p id="c401Config"></p><p id="c401Check" role="status"></p>
-<div class="catTable c401Table"><table><thead><tr><th>TT</th><th>Tòa</th><th>Tổng ĐH</th><th>Đã ghi</th><th>Chưa ghi</th><th>Đủ điều kiện</th><th>Cần xử lý</th><th>Ngoài DM</th><th>Nước hợp lệ (m³)</th><th>Chi tiết</th></tr></thead><tbody id="c401Body"></tbody></table></div>
-<p class="webHint">Cần xử lý = đã có chỉ số nhưng chưa đủ điều kiện. Chưa ghi và ngoài danh mục tính riêng. Nước hợp lệ chỉ cộng đồng hồ đủ điều kiện, chưa phải sản lượng chính thức.</p><p class="webHint">V4.01 TEST: Kiểm tra theo danh mục hiện tại, kể cả kỳ cũ; chưa có danh mục chụp tại thời điểm chốt. Chưa xử lý ngoại lệ, chưa thực hiện chốt hoặc khóa thật. Dữ liệu có thể thay đổi sau kiểm tra.</p><div class="period301Tools"><button type="button" disabled title="Chưa triển khai V4.02">Chốt kỳ</button><button type="button" disabled title="Chưa triển khai V4.03–04">Khóa kỳ</button></div></section>
+<section id="c401Panel" class="detail reviewCompact" hidden>
+  <div class="reviewStats c401Stats" aria-label="Thống kê chốt kỳ">
+    <div>Tổng đồng hồ <b id="c401Total">—</b></div>
+    <div>Đã ghi <b id="c401Done">—</b></div>
+    <div>Chưa ghi <b id="c401Missing">—</b></div>
+    <div>Đủ điều kiện <b id="c401Confirmed">—</b></div>
+    <div>Cần xử lý <b id="c401Issues">—</b></div>
+    <div>Tổng nước hợp lệ (m³) <b id="c401Water">—</b></div>
+  </div>
+  <div class="filters c401Filters">
+    <div class="f filterInside" style="--prefix:34px"><span aria-hidden="true">Tòa:</span><select id="c401Tower" aria-label="Tòa"><option value="TẤT CẢ">TẤT CẢ</option></select></div>
+    <div class="f"><input id="c401Search" aria-label="Tìm kiếm tòa" placeholder="Tìm theo tên tòa..." autocomplete="off" autocorrect="off" spellcheck="false"></div>
+    <div class="f filterInside" style="--prefix:78px"><span aria-hidden="true">Trạng thái:</span><select id="c401State" aria-label="Trạng thái"><option value="ALL">TẤT CẢ</option><option value="DONE">CÓ GHI SỐ</option><option value="MISSING">CHƯA GHI</option><option value="READY">ĐỦ ĐIỀU KIỆN</option><option value="ISSUE">CẦN XỬ LÝ</option><option value="EXTRA">NGOÀI DANH MỤC</option></select></div>
+    <button type="button" id="c401Clear">Xóa lọc</button>
+  </div>
+  <div class="tableStatus" id="c401Status">Chờ dữ liệu...</div>
+  <p class="webHint" id="c401Config">Chưa tải thông tin kỳ.</p>
+  <p class="webHint" id="c401Check">Chưa kiểm tra điều kiện.</p>
+  <div class="tableWrap c401TableWrap">
+    <table>
+      <thead><tr><th>TT</th><th>Tòa</th><th>Tổng ĐH</th><th>Đã ghi</th><th>Chưa ghi</th><th>Đủ điều kiện</th><th>Cần xử lý</th><th>Ngoài DM</th><th>Nước hợp lệ (m³)</th><th>Chi tiết</th></tr></thead>
+      <tbody id="c401Body"></tbody>
+    </table>
+  </div>
+  <p class="webHint">Cần xử lý = đã có chỉ số nhưng chưa đủ điều kiện. Chưa ghi và ngoài danh mục tính riêng. Nước hợp lệ chỉ cộng đồng hồ đủ điều kiện, chưa phải sản lượng chính thức.</p>
+  <p class="webHint">V4.01 TEST: Kiểm tra theo danh mục hiện tại, kể cả kỳ cũ; chưa có danh mục chụp tại thời điểm chốt. Chưa xử lý ngoại lệ, chưa thực hiện chốt hoặc khóa thật. Dữ liệu có thể thay đổi sau kiểm tra.</p>
+  <div class="period301Tools c401Actions"><button type="button" disabled title="Chưa triển khai V4.02">Chốt kỳ</button><button type="button" disabled title="Chưa triển khai V4.03–04">Khóa kỳ</button></div>
+</section>
 <dialog id="c401Dialog"><h3 id="c401DetailTitle"></h3><p id="c401DetailCount"></p><div class="catTable c401Table"><table><thead><tr><th>TT</th><th>Tòa</th><th>Tầng</th><th>Căn hộ</th><th>Mã đồng hồ</th><th>Nội dung cần xử lý</th></tr></thead><tbody id="c401DetailBody"></tbody></table></div><div class="period301Tools"><button id="c401DetailClose" type="button">Đóng</button></div></dialog>
-<style>#c401Panel[hidden],#c401HeaderTools[hidden]{display:none!important}#c401Panel .c401Table th,#c401Panel .c401Table td,#c401Dialog th,#c401Dialog td{font-size:12px;padding:5px 6px;text-align:center;vertical-align:middle}#c401Panel p,#c401Dialog p{font-size:12px;margin:8px 0}#c401Panel .c401sum{font-weight:700;background:#f1f6f9}#c401Panel button,#c401Dialog button{font:inherit;font-size:12px;padding:5px 8px;border:1px solid #c8d9e3;border-radius:5px;background:#fff;color:#165d83}#c401Panel button:disabled{opacity:.5;cursor:default}#c401Dialog{max-width:min(1000px,94vw);width:90vw;max-height:85vh;border:1px solid #c8d9e3;border-radius:8px;padding:14px}#c401Dialog .catTable{max-height:60vh;overflow:auto}#c401Dialog td:last-child{text-align:left;white-space:normal;min-width:180px}.c401ok{color:#187348;font-weight:600}.c401bad{color:#a23e2c;font-weight:600}</style>
+<style>
+#c401Panel[hidden],#c401HeaderTools[hidden]{display:none!important}
+#c401Panel{padding:0}
+#c401Panel .c401Stats{margin-bottom:12px}
+#c401Panel .c401Filters{grid-template-columns:.85fr 1.15fr 1.15fr auto;align-items:end}
+#c401Panel #c401Clear{min-height:38px}
+#c401Panel .c401TableWrap{max-height:calc(100vh - 360px);min-height:250px}
+#c401Panel table{min-width:1100px}
+#c401Panel th,#c401Panel td,#c401Dialog th,#c401Dialog td{font-size:13px;padding:9px 8px;text-align:center;vertical-align:middle}
+#c401Panel th:nth-child(1){width:56px}#c401Panel th:nth-child(2){width:110px}#c401Panel th:nth-child(3),#c401Panel th:nth-child(4),#c401Panel th:nth-child(5),#c401Panel th:nth-child(6),#c401Panel th:nth-child(7),#c401Panel th:nth-child(8){width:120px}#c401Panel th:nth-child(9){width:170px}#c401Panel th:nth-child(10){width:110px}
+#c401Panel .c401sum td{font-weight:700;background:#f4f7fa}
+#c401Panel .imgBtn,#c401Dialog .imgBtn{display:inline-flex;align-items:center;justify-content:center;min-width:60px;padding:7px 12px}
+#c401Panel .period301Tools{justify-content:flex-end;margin-top:10px}
+#c401Panel button:disabled{opacity:.5;cursor:default}
+#c401Dialog{max-width:min(1000px,94vw);width:90vw;max-height:85vh;border:1px solid #c8d9e3;border-radius:8px;padding:14px}
+#c401Dialog .catTable{max-height:60vh;overflow:auto}
+#c401Dialog td:last-child{text-align:left;white-space:normal;min-width:180px}
+.c401ok{color:#187348;font-weight:600}.c401bad{color:#a23e2c;font-weight:600}
+@media(max-width:1100px){#c401Panel .c401Filters{grid-template-columns:repeat(2,minmax(0,1fr))}#c401Panel .c401TableWrap{max-height:60vh}}
+@media(max-width:760px){#c401Panel .c401Filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#c401Panel .c401TableWrap{min-height:220px}}
+</style>
 <section id="a303Panel" class="box" hidden>
 <div class="period301Toolbar"><span>Tổng đồng hồ <b id="a303Total">—</b></span><span>Đã phân công <b id="a303Assigned">—</b></span><span>Chưa phân công <b id="a303Unassigned">—</b></span><span>Đã ghi số <b id="a303Done">—</b></span></div>
 <p id="a303Status" role="status" aria-live="polite">Chờ dữ liệu...</p><div class="catTable a303Table"><table><thead><tr><th>TT</th><th>Tòa</th><th>Tầng</th><th>Nhân viên</th><th>Số ĐH</th><th>Đã ghi</th><th>Còn lại</th><th>% HT</th><th>Thao tác</th></tr></thead><tbody id="a303Body"></tbody></table></div>
