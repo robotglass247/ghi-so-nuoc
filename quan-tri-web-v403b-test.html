@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="water-web-build" content="401fix04">
 <meta name="theme-color" content="#0f5f8f">
-<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V4.03B FIX10 TEST</title>
+<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V4.03B FIX11 TEST</title>
 <style>
 :root{--bg:#f4f7f9;--ink:#172033;--muted:#607080;--line:#d3dde4;--blue:#0f5f8f;--blue2:#eaf5fb;--green:#157347;--yellow:#fff7d6;--red:#ffe8e6;--head:#f3dfc5}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -142,7 +142,7 @@ body.webAdmin.webAdminV2.webCompact[data-water-active-page="closePeriod"] .webLa
 <details><summary>QUẢN LÝ ĐỒNG HỒ</summary><button type="button" disabled title="Chưa triển khai">Lịch sử chỉ số</button><button type="button" disabled title="Chưa triển khai">Báo hỏng / thay thế</button></details>
 <details><summary>BÁO CÁO – THỐNG KÊ</summary><button type="button" data-page="report">Báo cáo – xuất Excel</button><button type="button" disabled title="Chưa triển khai">Tải và lưu trữ ảnh</button><button type="button" disabled title="Chưa triển khai">Tiêu thụ / thất thoát</button></details>
 <details><summary>QUẢN TRỊ HỆ THỐNG</summary><button type="button" id="webStaff" data-page="staff" disabled>Quản lý nhân sự</button><button type="button" data-page="periodSetup">Thiết lập kỳ ghi số</button><button type="button" data-page="assignment">Phân công ghi số</button><button type="button" disabled title="Chưa triển khai">Nhật ký hệ thống</button><button type="button" disabled title="Chưa triển khai">Cấu hình</button></details>
-<div class="webFoot">WEB V4.03B FIX10 TEST<br><span id="webAccessLabel">Theo phân quyền tài khoản.</span></div></nav>
+<div class="webFoot">WEB V4.03B FIX11 TEST<br><span id="webAccessLabel">Theo phân quyền tài khoản.</span></div></nav>
 <div class="wrap"><div class="webTitle webTitleWithPeriod" id="webPageHeader"><div class="webTitleCopy"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p><small id="webAutoStatus" role="status" style="font-size:11px;color:#52778b" hidden></small></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div><div id="a303HeaderTools" class="webPeriod" hidden><label for="a303Period">Kỳ ghi số</label><select id="a303Period" aria-label="Kỳ ghi số"></select><button type="button" id="a303Reload">Làm mới</button></div><div id="c401HeaderTools" hidden></div></div>
   <section id="staffPagePanel" aria-label="Quản lý nhân sự" hidden></section>
   <div class="summary">
@@ -190,7 +190,9 @@ body.webAdmin.webAdminV2.webCompact[data-water-active-page="closePeriod"] #c401P
 /* V4.03B FIX02: desktop compact, single-line rows and inline review. */
 #c401Panel .u402Table th{font-size:11px!important;white-space:nowrap!important;height:32px!important;padding:5px 3px!important;font-weight:650!important}
 #c401Panel .u402Table td{font-size:12px!important;height:32px!important;padding:4px 4px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
-#c401Panel .u402Table td.b403Reason,#c401Panel .u402Table td.b403StaffCell{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
+#c401Panel .u402Table td.b403StaffCell{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important}
+/* FIX11: status is the flexible column; never truncate the reason. */
+#c401Panel .u402Table td.b403Reason{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;word-break:normal!important;height:auto!important;min-height:32px!important;max-height:none!important;line-height:1.35!important;text-align:left!important;padding:5px 6px!important}
 #c401Panel .u402Table .b403Index{display:flex!important;align-items:center!important;justify-content:flex-end!important;width:100%!important;gap:6px!important;white-space:nowrap!important}
 #c401Panel .u402Table .b403IndexValue{flex:1 1 auto;min-width:0;text-align:right!important;font-variant-numeric:tabular-nums;display:block}
 #c401Panel .u402Table .b403ImgSlot{flex:0 0 18px;width:18px;height:18px;display:inline-flex}
@@ -997,7 +999,7 @@ function u402Render(){
  for(const id of ['c401Tower','u402Floor','u402Apt','b403Staff','u402Search','c401State','c401Clear'])$(id).disabled=!d;
  $('c401Reload').disabled=u402Busy||u402Opening;$('c401Period').disabled=u402Busy||u402Opening;
  const rich=state==='ISSUE'&&issueRows.length>0,head=$('b403Head'),headers=['TT','Tòa / KV','Tầng','Căn hộ','Mã đồng hồ','CS trước','CS kỳ này','Tiêu thụ (m³)',...(rich?[...(d?.historyPeriods||[]),'BQ (m³)','± %']:[]),'Tình trạng','Người chụp','Thao tác'];head.replaceChildren(...headers.map(t=>{const th=document.createElement('th');th.textContent=t;return th}));
- const table=head.closest('table'),oldCols=table.querySelector('colgroup');if(oldCols)oldCols.remove();const cg=document.createElement('colgroup');const widths=[30,67,38,55,100,108,108,92,...(rich?[...(d?.historyPeriods||[]).map(()=>63),70,65]:[]),rich?180:220,122,65];const totalWidth=widths.reduce((a,b)=>a+b,0);table.style.setProperty('--b403-min-width',totalWidth+'px');widths.forEach(w=>{const c=document.createElement('col');c.style.width=(w/totalWidth*100)+'%';cg.append(c)});table.prepend(cg);
+ const table=head.closest('table'),oldCols=table.querySelector('colgroup');if(oldCols)oldCols.remove();const cg=document.createElement('colgroup');const widths=[36,66,38,52,104,108,108,92,...(rich?[...(d?.historyPeriods||[]).map(()=>63),70,65]:[]),null,104,62];const totalWidth=widths.reduce((a,b)=>a+(b??(rich?200:240)),0);table.style.setProperty('--b403-min-width',totalWidth+'px');widths.forEach(w=>{const c=document.createElement('col');if(w!==null)c.style.width=w+'px';cg.append(c)});table.prepend(cg);
  const tb=$('c401Body');tb.replaceChildren();const val=v=>v==null||v===''?'—':u402Fmt(v);
  entries.forEach(({group:r,rec:v},i)=>{const tr=document.createElement('tr'),closed=b403Closed(r),ctx=v403Context();tr.dataset.b403Key=r.key;if(r.codes?.length)tr.className='reviewProblem';else if(r.ready||closed)tr.className='reviewConfirmed';const display=r.duplicate? r.meter+' ('+r.reviewRows.length+' bản ghi)':r.meter;[i+1,u402Tower(r),r.floor,r.apartment,display].forEach(x=>cell(tr,x));b403IndexCell(tr,r.duplicate?'—':val(r.previous),r.duplicate?'':r.priorFileId,'Ảnh kỳ trước – '+r.meter);b403IndexCell(tr,r.duplicate?'—':val(r.current),r.duplicate?'':v?.fileId,'Ảnh kỳ này – '+r.meter);cell(tr,r.duplicate?'—':val(r.used));if(rich){for(const h of r.history||[])cell(tr,val(h.used));cell(tr,val(r.average));cell(tr,r.delta==null?'—':(r.delta>0?'+':'')+u402Fmt(r.delta)+'%');if(r.delta!=null&&r.codes?.some(x=>x==='UP'||x==='DOWN'))tr.lastChild.className='b403Percent';}
  const defer=b403Deferred.get([u402Session,d.period,r.meter,v?.currentHash].join('|'));const status=closed?'Đã chốt TEST':r.codes?.length?r.reasons.join('; '):r.normal?'Bình thường (tự động)':r.resolved?'Đã xử lý hợp lệ':'Chưa ghi';cell(tr,status+(defer?' · TEST: '+defer:''));tr.lastChild.className='b403Reason';cell(tr,r.duplicate?staffNames(r).filter((x,i,a)=>a.indexOf(x)===i).join(', '):r.staffName||'—');tr.lastChild.className='b403StaffCell';
