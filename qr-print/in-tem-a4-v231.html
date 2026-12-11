@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>In tem QR A4 – V2.46 QR-R1</title>
+<title>In tem QR A4 – V2.46 QR-R2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#edf2f6;color:#21465f;font:13px Arial,sans-serif}
@@ -79,7 +79,7 @@ body.ready #status{color:#257347}
 <body>
 <section class="controls">
   <div class="toolbar">
-    <h2>IN TEM QR – A4 DỌC</h2>
+    <h2>IN TEM QR – A4 DỌC · QR-R2</h2>
     <div class="actions">
       <button id="print" class="primary" disabled>IN A4 (100%)</button>
       <button id="retry" hidden>TẢI LẠI QR LỖI</button>
@@ -97,7 +97,7 @@ body.ready #status{color:#257347}
     <summary>Danh sách mã chưa đủ điều kiện in</summary>
     <div id="invalidList"></div>
   </details>
-  <p class="help">Hướng dẫn: Chọn A4, tỷ lệ 100%, tắt đầu trang/chân trang. Quét thử một tem trước khi in hàng loạt. QR SVG sắc nét, giữ nguyên nội dung đã cấp. Bấm vào ảnh QR để mở bản phóng lớn và quét thử trên màn hình.</p>
+  <p class="help">Hướng dẫn: Chọn A4, tỷ lệ 100%, tắt đầu trang/chân trang. Quét thử một tem trước khi in hàng loạt. QR theo đúng chuẩn file dữ liệu (PNG 1200 px, mức M), giữ nguyên nội dung đã cấp. Bấm vào ảnh QR để mở bản phóng lớn và quét thử trên màn hình.</p>
 </section>
 <p id="blocked">Chưa đủ ảnh QR hợp lệ. Vui lòng đợi tải xong trước khi in.</p>
 <main id="pages"></main>
@@ -145,7 +145,7 @@ function loadOne(item){
     const timer=setTimeout(()=>finish(false),25000);
     item.img.onload=()=>finish(item.img.naturalWidth>0);
     item.img.onerror=()=>finish(false);
-    item.img.src='https://quickchart.io/qr?format=svg&size=500&margin=4&ecLevel=H&dark=000000&light=ffffff&text='+encodeURIComponent(item.payload);
+    item.img.src='https://quickchart.io/qr?size=1200&margin=4&ecLevel=M&format=png&text='+encodeURIComponent(item.payload);
   });
 }
 async function load(){
