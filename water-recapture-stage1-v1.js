@@ -46,7 +46,9 @@ async function renderPanel(){const box=panel;if(!box)return;let local=[],localRe
 function open(){if(panel)return;panel=el('div');panel.id='waterRecapPanel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');const c=el('div','rcCard'),h=el('div','rcHead','YÊU CẦU CHỤP LẠI'),i=el('div','rcInfo'),l=el('div','rcList'),f=el('div','rcFoot');f.append(btn('Đóng',close));c.append(h,i,l,f);panel.append(c);document.body.append(panel);renderPanel();refresh(true);}
 async function refresh(force=false){if(refreshing)return;const s=resetAuth();if(!s){render();return;}refreshing=true;try{current=await get(periodNow(),force);lastError='';if(target&&!capturing){const live=current.items.find(r=>key(r.meter)===key(target.meter)&&r.clientId===target.clientId&&r.period===target.period);if(live){Object.assign(target,live);}else{target=null;}}}catch(e){lastError=txt(e.message);}finally{refreshing=false;render();}}
 // Navigation must never be blocked by AI/queue state. Preserve the separate save guard.
+window.waterV13RecaptureActive=()=>!!target;
 function choose(r){
+ const v13=window.WaterReplacementV13;if(v13&&v13.ready()&&(v13.state().open||v13.state().mode)){notify('Hủy chế độ thay đồng hồ trước khi mở yêu cầu chụp lại.');return;}
  const s=resetAuth();if(!s||!r||r.period!==periodNow()||!current||!current.items.some(x=>key(x.meter)===key(r.meter)&&x.clientId===r.clientId)){close();notify('Yêu cầu đã thay đổi. Mở lại danh sách.');return;}
  const tab=$('waterTabCapture');if(!tab){notify('Chưa mở được màn hình chụp số.');return;}
  if(!installCapture()){close();tab.click();notify('Màn hình chụp chưa sẵn sàng. Mở lại yêu cầu sau.');return;}

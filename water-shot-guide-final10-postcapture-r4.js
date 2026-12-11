@@ -353,6 +353,9 @@
     }
 
     function state(){
+      const v13=window.WaterReplacementV13;
+      const selected=v13&&v13.ready()?v13.state().mode:'';
+      if(selected)return {title:selected==='OLD'?'CHỤP ĐỒNG HỒ CŨ':'CHỤP ĐỒNG HỒ MỚI',sub:qrReadyNow()?'Đã nhận rõ đồng hồ + QR. Bấm để chụp.':'Đưa đồng hồ + QR vào khung.'};
       const main=String(statusMain.textContent||'').trim();
 
       if(qrReadyNow()){
@@ -445,13 +448,16 @@
     }
 
     function applyShotLock(){
+      const v13=window.WaterReplacementV13;
+      if(v13&&v13.blockCapture()){shotBtn.disabled=true;return;}
+      const selected=v13&&v13.ready()?v13.state().mode:'';
       const meter=currentMeter();
 
       if(adjacentPromptOpen){
         shotBtn.disabled=true;
         return;
       }
-      if(qrReadyNow() && meter && suppressSameMeter===meter){
+      if(!selected && qrReadyNow() && meter && suppressSameMeter===meter){
         shotBtn.disabled=true;
         return;
       }
@@ -477,7 +483,8 @@
       }
 
       const meter=currentMeter();
-      const sameMeterWarning=!!(qrReadyNow() && meter && suppressSameMeter===meter);
+      const v13=window.WaterReplacementV13;
+      const sameMeterWarning=!!(!(v13&&v13.ready()&&v13.state().mode)&&qrReadyNow() && meter && suppressSameMeter===meter);
       shotBtn.classList.toggle('waterSameMeterWarning',sameMeterWarning);
 
       const s=state();
