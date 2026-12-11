@@ -1,0 +1,8 @@
+FAST START V2.3 R1 — ROUTER CACHE TRONG PHẠM VI MỘT API
+Ngày 11/12/2026
+1. Tạo file 47_Project_Router_Memo_V23.gs trong Apps Script trung tâm; dán nội dung, Save. Chạy KIEM_TRA_ROUTER_CACHE_V23. Không Deploy, không cài trigger. Chỉ đo ND, không ghi CSDL.
+2. Kết quả dự kiến: ORIGINAL routerCalls=3, REQUEST_MEMO routerCalls=1, sameProject=true, status=OK. Đo trong editor đã ấm; không phải độ trễ HTTP, không bảo đảm login nhanh hơn (login thường mở CSDL một lần).
+3. Module độc lập, chưa gắn vào router live. Muốn tích hợp: phải đối chiếu chính xác hàm waterOpenProject_ và đường gọi doPost/doGet đang chạy. Sau khi kiểm tra, bọc toàn bộ thân hàm mở dự án bằng waterRouterMemoV23_(projectId,()=>{...thân hàm gốc...}); chỉ kích hoạt scope tại handler chỉ đọc đã kiểm tra, bao gồm guard và handler trong cùng scope. Không dùng với API ghi, sửa quyền, thay đổi project hoặc provisioning. Giữ nguyên tất cả kiểm tra của router gốc.
+4. Chưa triển khai cache 60 giây giữa các request: cần biết cách router xử lý trạng thái dự án, dự án bị khóa/xóa, thay đổi ID CSDL, quyền truy cập và cơ chế vô hiệu cache khi cập nhật trực tiếp Registry. Không hardcode ID ND vào luồng nghiệp vụ. ID chỉ dùng để xác minh benchmark.
+5. Không thay Auth, Guard, dữ liệu, FAST START V1, icon, Service Worker và các module PASS & LOCK. Không Deploy bản sửa router cho đến khi có mã live và kiểm thử.
+Kiểm thử logic: No scope: original always called; Reuse same project only; Separate project keys; Noncanonical input bypass; Fresh scope cannot reuse previous data; Failed lookup not cached; Finally restores scope after failure; Nested scopes isolated; Read-only benchmark verifies router calls.
