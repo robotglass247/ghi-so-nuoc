@@ -33,6 +33,12 @@ html,body{margin:0;height:100%;background:#f4f7fb}
     loader=loader.replace('const stamp=Date.now();',"const stamp='"+RELEASE+"';");
     loader=loader.replace("{cache:'no-store'}","{cache:'default'}");
 
+    // WARN02: invalidate only the recapture warning UI module, not the whole App.
+    loader=loader.replace(
+      './water-shot-guide-final10-postcapture-r4.js?capturepass=',
+      './water-shot-guide-final10-postcapture-r4.js?warn=20261211-2&capturepass='
+    );
+
     loader=loader.replace("      './water-progress-live-r6.js?r9direct='+stamp,\n",'');
     loader=loader.replace("      './water-project-sheet-r93.js?r9direct='+stamp,\n",'');
     loader=loader.replace(
