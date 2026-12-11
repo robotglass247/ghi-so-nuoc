@@ -2,7 +2,7 @@
 (async function(){'use strict';
 try{
  const u=new URL(location.href);if(u.searchParams.get('from')!=='app'||u.searchParams.get('embed')!=='1'||window.parent===window)throw Error('Trang này chỉ dùng trong App.');
- const [base,addon]=await Promise.all([fetch('./quan-ly-v20-r6.html?appbase=20261210-4',{cache:'no-cache'}),fetch('./water-manager-stats-runtime-v5.js?v=20261210-10',{cache:'no-cache'})]);
+ const [base,addon]=await Promise.all([fetch('./quan-ly-v20-r6.html?appbase=20261211-fix03',{cache:'no-cache'}),fetch('./water-manager-stats-runtime-v5.js?v=20261211-sync-fix02',{cache:'no-cache'})]);
  if(!base.ok||!addon.ok)throw Error('Không tải được mã quản lý.');
  let html=await base.text();const js=await addon.text();
  if(!js.includes('WATER_APP_STATS_RUNTIME_V5'))throw Error('Sai phiên bản module quản lý.');
@@ -11,7 +11,6 @@ try{
  once("postApi('bqldata',{period:canon(p||period)},","postApi('bqldata',{period:canon(p||period),queueReview:'302'},");
  once('const source=rows.filter(r=>canon(r.period||p)===p);','const source=rows.filter(r=>!r.queueOnly&&canon(r.period||p)===p);');
  once('rows=d.rows||[];currentUser=d.user||currentUser;','rows=waterNormalizeHistoryRows(d.rows);currentUser=d.user||currentUser;');
- once('async function loadData(p){',js.replace(/<\/script/gi,'<\\/script')+'\nasync function loadData(p){');
  once("  if(busy)return;\n  busy=true;","  if(busy)return;\n  busy=true;appWaterStart();");
  once("  }finally{busy=false}","  }finally{busy=false;appWaterEnd()}");
  once("    status('mainStatus',e.message||String(e),'err');status('tableStatus',e.message||String(e),'err');","    appWaterRefreshError=txt(e.message||e);status('mainStatus',e.message||String(e),'err');status('tableStatus',e.message||String(e),'err');");
@@ -22,6 +21,7 @@ try{
  once("tr.className=abnormal(r)?'abnormal':(r.needsReview?'need':'');","if(r.appKind){appRenderSynthetic(tr,r,i);tb.appendChild(tr);return;}\n    tr.className=abnormal(r)?'abnormal':(r.needsReview?'need':'');");
  once("status('tableStatus',a.length+' bản ghi');","status('tableStatus',appTableLabel(a.length));");
  once("$('mainMonth').addEventListener('change',()=>loadData($('mainMonth').value));","appInit();\n$('mainMonth').addEventListener('change',()=>loadData($('mainMonth').value));");
+ once('async function loadData(p){',js.replace(/<\/script/gi,'<\\/script')+'\nasync function loadData(p){');
  document.open();document.write(html);document.close();
 }catch(e){document.body.textContent='Không mở được bảng quản lý App: '+String(e.message||e);}
 })();
