@@ -1,22 +1,18 @@
 (function(){
 'use strict';
 
-const BUILD='water-manager-embed-pass-v11-inline-compact-cells';
+const BUILD='water-manager-embed-pass-v12-sync-fix02';
 const qs=new URLSearchParams(location.search);
 const PROJECT=String(qs.get('project')||qs.get('projectId')||window.WATER_PROJECT_ID||'').trim().toUpperCase();
 const APP_KEY='water_auth_v3_'+PROJECT;
 const BQL_KEY='water_bql_auth_v20_'+PROJECT;
-const MANAGER_URL='./quan-ly-v20-r6.html?project='+encodeURIComponent(PROJECT)+'&from=app&embed=1&v=embed-pass-preload-5';
-const AUTO_REFRESH_MS=30000;
+const MANAGER_URL='./quan-ly-v20-r6.html?project='+encodeURIComponent(PROJECT)+'&from=app&embed=1&v=embed-pass-sync-fix02';
 const CHANGE_DEBOUNCE_MS=1000;
-const MIN_REFRESH_GAP_MS=1200;
 let loaded=false;
 let applying=false;
 let progressTimer=0;
 let refreshTimer=0;
-let fallbackTimer=0;
 let lastProgressSignature='';
-let lastRefreshAt=0;
 
 function txt(v){return String(v==null?'':v).trim();}
 function canonPeriod(v){
@@ -70,27 +66,21 @@ function appProgressSnapshot(){
 
 function managerFrame(){return byId('waterManagerEmbedFrame');}
 
+// Only notify the embedded manager; it owns loading, retries and edit protection.
 function dispatchManagerRefresh(reason){
   if(!managerIsActive())return false;
   const frame=managerFrame();
   if(!frame||!frame.contentWindow)return false;
   try{
-    const d=frame.contentDocument;
-    if(!d)return false;
-    const month=d.getElementById('mainMonth');
-    if(!month||!month.value)return false;
-    const now=Date.now();
-    if(now-lastRefreshAt<MIN_REFRESH_GAP_MS)return false;
-    lastRefreshAt=now;
-    const Ev=frame.contentWindow.Event||Event;
-    month.dispatchEvent(new Ev('change',{bubbles:true}));
+    const refresh=frame.contentWindow.WATER_APP_MANAGE_REQUEST_REFRESH;
+    if(typeof refresh!=='function')return false;
+    refresh(reason||'manual');
     window.WATER_MANAGER_LAST_REFRESH_REASON=reason||'manual';
     return true;
   }catch(e){return false;}
 }
-
 function queueManagerRefresh(reason,delay){
-  if(!managerIsActive())return;
+  if(!managerIsActive())return; // activation in the child also catches missed changes
   if(refreshTimer)clearTimeout(refreshTimer);
   refreshTimer=setTimeout(function(){
     refreshTimer=0;
@@ -132,11 +122,7 @@ function startProgressBridge(frame){
     if(f)syncProgressToManager(f);
   },400);
 
-  if(!fallbackTimer){
-    fallbackTimer=setInterval(function(){
-      if(managerIsActive())dispatchManagerRefresh('30s-fallback');
-    },AUTO_REFRESH_MS);
-  }
+
 }
 
 function publishSession(){
@@ -345,6 +331,13 @@ function apply(){
 }
 
 function schedule(){[0,80,180,400,800,1500,2600].forEach(function(ms){setTimeout(apply,ms);});}
+window.addEventListener('message',function(ev){
+  const d=ev&&ev.data;
+  if(!d||d.type!=='WATER_TURBO_UPLOAD_RESULT'||d.ok!==true||!Array.isArray(d.results))return;
+  try{if(typeof turboTrustedMessageOrigin!=='function'||!turboTrustedMessageOrigin(ev.origin))return;}catch(e){return;}
+  if(d.results.some(r=>r&&r.ok===true&&r.clientId))queueManagerRefresh('upload-ack',CHANGE_DEBOUNCE_MS);
+});
+window.addEventListener('online',function(){queueManagerRefresh('online',150);});
 window.addEventListener('WATER_AUTH_OK',function(){schedule();preloadManager();});
 document.addEventListener('DOMContentLoaded',schedule,{once:true});
 window.addEventListener('pageshow',function(){
