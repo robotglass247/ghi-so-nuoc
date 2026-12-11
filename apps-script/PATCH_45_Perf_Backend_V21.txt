@@ -1,8 +1,5 @@
-FAST START V2.1 — CHẨN ĐOÁN BACKEND
-1. Tạo file 45_Perf_Backend_V21.gs trong Apps Script trung tâm, dán toàn bộ mã GitHub, lưu. Không thay bất kỳ file cũ nào.
-2. Chạy KIEM_TRA_TOC_DO_BACKEND_V21. Gửi JSON trong nhật ký. Nên chạy thêm hai lần để so sánh. Không cần Deploy hoặc cài Trigger.
-3. Chỉ đọc ND: định tuyến và mở CSDL, nhân sự, lookup Guard, HMAC đầu vào giả, giới hạn dòng. So sánh 3 lần hàm tìm nhân sự gốc với ứng viên giảm một lần getLastRow. Không log mã, tên, mật khẩu, token. Không gọi AI hoặc ghi dữ liệu.
-4. Đây là phép đo trong editor, không bao gồm thời gian HTTP/iframe/cold start Web App hoặc toàn bộ API uistate. Chưa thay hàm xác thực hoặc cache quyền. Mã router live không đầy đủ trong repo: cần đo riêng từng request sau khi đối chiếu router.
-5. Chỉ triển khai tối ưu V2.2 sau khi kiểm tra kết quả, tính tương đương và xác định điểm nghẽn. Giữ nguyên FAST START V1, PASS & LOCK, icon, Service Worker, dữ liệu, nghiệp vụ và Backend deployment hiện tại.
-6. Gỡ file 45 nếu không cần dùng. Không có thay đổi dữ liệu cần rollback.
-Kiểm thử logic: Normalize code; one last-row read; First match preserved; Unknown code rejected; Missing sheet; Median.
+FAST START V2.1 R2 — CHẨN ĐOÁN BACKEND TƯƠNG THÍCH
+Thay toàn bộ nội dung file 45_Perf_Backend_V21.gs cũ bằng bản mới. Giữ nguyên tên file và hàm KIEM_TRA_TOC_DO_BACKEND_V21. Lưu và chạy. Không Deploy, không tạo trigger, không sửa Auth/Guard/CSDL.
+Log helpers/missing liệt kê chính xác hàm hiện có và hàm thiếu. Nếu router thiếu hoặc lỗi, thử mở riêng CSDL ND bằng ID đã xác định, kiểm tra mã dự án tại THONG_TIN_DU_AN!A2 trước khi đo. DIRECT_FALLBACK không đại diện tốc độ định tuyến. REFERENCE_ONLY không đại diện tốc độ hàm Auth đang chạy. Không có hàm gốc thì equivalent=null, không khẳng định ứng viên nhanh hơn.
+Các phép đo độc lập có status ERROR nếu không thực hiện được; vẫn tiếp tục các phần khác. Không log mật khẩu, token hay danh tính nhân sự. Gửi toàn bộ JSON kết quả để xác định bước V2.2. Không thay các hàm đang PASS chỉ vì thiếu trong bộ đo; có thể bản live dùng tên khác.
+Kiểm thử mô phỏng: All helpers missing: diagnostic still runs; No credentials or identifiers logged; All helpers present: full comparison; Router failure isolated; Wrong project stops before staff reads.
