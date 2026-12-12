@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="water-web-build" content="401fix04">
-<meta name="water-v13-report-build" content="V13_WEB_FIX20">
+<meta name="water-v13-report-build" content="V13_WEB_FIX21">
 <meta name="theme-color" content="#0f5f8f">
-<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V4.03B FIX20 TEST</title>
+<title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC – WEB V4.03B FIX21 TEST</title>
 <style>
 :root{--bg:#f4f7f9;--ink:#172033;--muted:#607080;--line:#d3dde4;--blue:#0f5f8f;--blue2:#eaf5fb;--green:#157347;--yellow:#fff7d6;--red:#ffe8e6;--head:#f3dfc5}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
@@ -224,7 +224,7 @@ body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v13Repo
 <div class="webNavDirect"><button type="button" class="webOverviewDirect" data-page="history13">QUẢN LÝ THAY ĐỒNG HỒ</button></div>
 <details><summary>BÁO CÁO – THỐNG KÊ</summary><button type="button" data-page="report">Báo cáo – xuất Excel</button><button type="button" disabled title="Chưa triển khai">Tải và lưu trữ ảnh</button><button type="button" disabled title="Chưa triển khai">Tiêu thụ / thất thoát</button></details>
 <details><summary>QUẢN TRỊ HỆ THỐNG</summary><button type="button" id="webStaff" data-page="staff" disabled>Quản lý nhân sự</button><button type="button" data-page="periodSetup">Thiết lập kỳ ghi số</button><button type="button" data-page="assignment">Phân công ghi số</button><button type="button" disabled title="Chưa triển khai">Nhật ký hệ thống</button><button type="button" disabled title="Chưa triển khai">Cấu hình</button></details>
-<div class="webFoot">WEB V4.03B FIX20 TEST<br><span id="webAccessLabel">Theo phân quyền tài khoản.</span></div></nav>
+<div class="webFoot">WEB V4.03B FIX21 TEST<br><span id="webAccessLabel">Theo phân quyền tài khoản.</span></div></nav>
 <div class="wrap"><div class="webTitle webTitleWithPeriod" id="webPageHeader"><div class="webTitleCopy"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p><small id="webAutoStatus" role="status" style="font-size:11px;color:#52778b" hidden></small></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div><div id="a303HeaderTools" class="webPeriod" hidden><label for="a303Period">Kỳ ghi số</label><select id="a303Period" aria-label="Kỳ ghi số"></select><button type="button" id="a303Reload">Làm mới</button></div><div id="c401HeaderTools" hidden></div></div>
   <style>#v13ReportPanel[hidden]{display:none!important}#v13ReportPanel table{min-width:780px;table-layout:auto}#v13ReportPanel td,#v13ReportPanel th{width:auto!important;white-space:normal}#v13ReportPanel .tableWrap{max-height:60vh;overflow:auto}#v13ReportTools input,#v13ReportTools select{font:inherit;border:1px solid #c8d2da;border-radius:5px;padding:5px;min-height:30px}</style><section id="v13ReportPanel" class="box" hidden><div id="v13ReportTools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label id="v13PeriodLabel"><span>Kỳ:</span> <select id="v13Period"></select></label><label id="v13YearLabel">Năm <input id="v13Year" type="number" min="2000" max="2100" value="2026" style="width:85px"></label><label id="v13CodeLabel">Báo cáo <select id="v13Code"><option>BC01</option><option>BC02</option><option>BC03</option><option>BC04</option><option>BC05</option><option>BC06</option></select></label><input id="v13Search" placeholder="Tòa / tầng / căn hộ / mã ĐH"><button type="button" class="btn" id="v13Load">Làm mới</button><button type="button" class="btn" id="v13Export" disabled>Xuất Excel TEST</button></div><div id="v14ReplacementControls" hidden>
 <div class="v14Stats"><div class="v14StatButtons"><button type="button" data-v14-state="ALL" aria-pressed="true">Tổng đồng hồ thay <b id="v14Total">—</b></button><button type="button" data-v14-state="PAIR" aria-pressed="false">Đủ ảnh Cũ/Mới <b id="v14Pair">—</b></button><button type="button" data-v14-state="WAIT" aria-pressed="false">Chờ xử lý <b id="v14Wait">—</b></button><button type="button" data-v14-state="ISSUE" aria-pressed="false">Cần xử lý <b id="v14Issue">—</b></button></div><div id="v14PeriodTools" class="v14PeriodTools"></div></div>
@@ -1287,9 +1287,9 @@ function v13ReportSheets(code,period,snapshots,filter=''){
  return result;
 }
 let v13Epoch=0,v13Periods=[],v13Snapshots={},v13Token='',v13Busy=false,v13DataPeriod='';
-function v13Reset(){v14Close();v14ResetStats();v13Epoch++;v13Snapshots={};v13Periods=[];v13DataPeriod='';v13Busy=false;$('v13ReportTable').replaceChildren();$('v13Export').disabled=true;}
+function v13Reset(){v21Summary='';v21Notice='';v14Close();v14ResetStats();v13Epoch++;v13Snapshots={};v13Periods=[];v13DataPeriod='';v13Busy=false;$('v13ReportTable').replaceChildren();$('v13Export').disabled=true;}
 function v13Alive(epoch,token){return epoch===v13Epoch&&token===session()?.sessionToken&&allowed()&&!window.WATER_WEB_DM_ONLY&&['report','history13'].includes(page);}
-function v13Enter(key){v14Layout(key==='history13');if(!allowed()||window.WATER_WEB_DM_ONLY)return;if(v13Token!==session()?.sessionToken){v13Reset();v13Token=session()?.sessionToken||'';}v13Load(true);}
+function v13Enter(key){v14Layout(key==='history13');if(!allowed()||window.WATER_WEB_DM_ONLY)return;if(key==='history13'){v21SessionCheck();v13Token=session()?.sessionToken||'';v21Load({entry:true});return;}if(v13Token!==session()?.sessionToken){v13Reset();v13Token=session()?.sessionToken||'';}v13Load(true);}
 // FIX15: identify the exact rejected field, without exposing tokens or rows.
 function v15PeriodKey(v){
  if(v==='UNASSIGNED')return v;
@@ -1312,7 +1312,76 @@ function v15ResponseCheck(d,period,replacement,meta=false){
  if(errors.length)throw Error((meta?'API danh sách kỳ':'API dữ liệu '+period)+' – '+errors.join('; ')+'. Không hiển thị dữ liệu chưa kiểm chứng.');
  return d;
 }
+// FIX21 — separate in-memory cache for meter replacements. No storage or changes to BC01–BC06.
+const v21Cache=new Map(),v21Pending=new Map();
+let v21Session='',v21Meta=null,v21MetaAt=0,v21LastPeriod='',v21LastCheck=0,v21Failures=0,v21Notice='',v21Summary='';
+function v21ClearCache(){v21Cache.clear();v21Pending.clear();v21Meta=null;v21MetaAt=0;v21LastPeriod='';v21LastCheck=0;v21Failures=0;v21Notice='';v21Summary='';}
+function v21SessionCheck(){
+ const token=allowed()&&!window.WATER_WEB_DM_ONLY?String(session()?.sessionToken||''):'';
+ if(token!==v21Session){v21ClearCache();v21Session=token;if(page==='history13'){v13Reset();v13Token=token;$('v13Load').disabled=false;}}
+ return token;
+}
+function v21Active(epoch,token){return page==='history13'&&v13Alive(epoch,token)&&token===v21Session;}
+function v21Status(message){v21Notice=message||'';$('v13Status').textContent=(v13DataPeriod&&v21Summary?v21Summary+(message?' · '+message:''):message);}
+function v21Options(meta,wanted){
+ const sel=$('v13Period'),periods=[...new Set(meta.periods.map(v15PeriodKey).filter(Boolean))],current=v15PeriodKey(meta.currentPeriod);
+ const next=periods.includes(wanted)?wanted:periods.includes(current)?current:periods[0]||'';
+ if(JSON.stringify([...sel.options].map(o=>o.value))!==JSON.stringify(periods))sel.replaceChildren(...periods.map(p=>new Option(p==='UNASSIGNED'?'Chưa xác định':p,p)));
+ v13Periods=periods;sel.value=next;return next;
+}
+function v21Get(action,period,token){
+ const key=JSON.stringify([token,action,period]),old=v21Pending.get(key);if(old)return old;
+ const promise=Promise.resolve().then(()=>request(action,{replacementOnly:'1',...(period?{period}:{})}));v21Pending.set(key,promise);
+ const clean=()=>{if(v21Pending.get(key)===promise)v21Pending.delete(key);};promise.then(clean,clean);return promise;
+}
+function v21Put(period,d){
+ const entry={data:d,signature:JSON.stringify(d.rows),at:Date.now()};v21Cache.delete(period);v21Cache.set(period,entry);
+ while(v21Cache.size>5)v21Cache.delete(v21Cache.keys().next().value);return entry;
+}
+function v21Show(period,entry){
+ if(!entry)return false;
+ const existing=v13Snapshots[period];if(v13DataPeriod===period&&existing&&JSON.stringify(existing.rows)===entry.signature)return false;
+ const host=$('v13ReportTable'),scroll=v13DataPeriod===period?host.scrollTop:0;
+ v13Snapshots={[period]:entry.data};v13DataPeriod=period;v14FillFilters();v13Render();host.scrollTop=scroll;return true;
+}
+function v21Select(period){
+ v21LastPeriod=period;const entry=v21Cache.get(period);
+ if(entry){v21Show(period,entry);return true;}
+ if(v13DataPeriod!==period){v13Snapshots={};v13DataPeriod='';v21Summary='';v14ResetStats();$('v13ReportTable').replaceChildren();}
+ return false;
+}
+async function v21Load({entry=false,force=false,automatic=false}={}){
+ const token=v21SessionCheck();if(!token||page!=='history13'||v13Busy)return;
+ if(automatic&&(document.hidden||!$('v14Detail').hidden||$('b403PhotoDialog')?.open))return;
+ let wanted=v15PeriodKey(entry?(v21LastPeriod||$('v13Period').value):$('v13Period').value)||v21LastPeriod;
+ if(v21Meta)wanted=v21Options(v21Meta,wanted);
+ const cached=v21Select(wanted);
+ if(navigator.onLine===false){v21Status(cached?'Ngoại tuyến · dữ liệu lần trước, chỉ xem.':'Ngoại tuyến · chưa có dữ liệu lưu.');return;}
+ // Cached rows render synchronously before either API call. Re-entry checks in background.
+ if(entry&&cached&&Date.now()-v21LastCheck<3000){v21Status('Dữ liệu đã lưu · tự động kiểm tra cập nhật.');return;}
+ const epoch=++v13Epoch;v13Busy=true;$('v13Load').disabled=true;$('v13Export').disabled=true;
+ v21Status(cached?'Đang kiểm tra cập nhật…':'Đang tải dữ liệu TEST…');
+ try{
+  if(!v21Meta||force||Date.now()-v21MetaAt>=120000){const meta=await v21Get('v13reportperiods','',token);if(!v21Active(epoch,token))return;v15ResponseCheck(meta,'',true,true);v21Meta=meta;v21MetaAt=Date.now();wanted=v21Options(meta,wanted);v21Select(wanted);}
+  if(!wanted)throw Error('Không có kỳ dữ liệu phù hợp.');
+  const d=await v21Get('v13reportread',wanted,token);if(!v21Active(epoch,token))return;
+  v15ResponseCheck(d,wanted,true);if(d.projectId!==project)throw Error('Dữ liệu không đúng dự án.');
+  const fresh=v21Put(wanted,d);v21Notice='';const changed=v21Show(wanted,fresh);v21Failures=0;
+  v21Status((changed?'Đã cập nhật':'Dữ liệu không thay đổi')+' · '+new Date().toLocaleTimeString('vi-VN'));
+ }catch(e){if(v21Active(epoch,token)){
+  if(/phiên đăng nhập|hết hạn|không có quyền|chỉ admin|không đúng dự án/i.test(String(e.message||e))){v21ClearCache();v13Reset();v13Token=token;$('v13Load').disabled=false;v21LastCheck=Date.now();v21Status('Không thể xác minh quyền đọc. Đăng nhập lại.');}
+  else{v21Failures++;v21Status('Chưa cập nhật được: '+e.message+(v13DataPeriod?' · Dữ liệu lần trước, chỉ xem.':''));}
+ }}finally{if(v21Active(epoch,token)){v21LastCheck=Date.now();v13Busy=false;$('v13Load').disabled=false;}}
+}
+function v21Kick(immediate=false){
+ const token=v21SessionCheck();if(!token||page!=='history13'||v13Busy||document.hidden||navigator.onLine===false||!$('v14Detail').hidden||$('b403PhotoDialog')?.open)return;
+ const gap=immediate?3000:Math.min(120000,30000*Math.max(1,v21Failures));
+ if(Date.now()-v21LastCheck>=gap)v21Load({automatic:true});
+}
+function v21PeriodChanged(){v14Close();v13Epoch++;v13Busy=false;$('v13Load').disabled=false;v21LastPeriod=v15PeriodKey($('v13Period').value);v21Load();}
+
 async function v13Load(init=false){
+ if(page==='history13')return v21Load({force:true});
  if(!allowed()||window.WATER_WEB_DM_ONLY||v13Busy)return;
  const epoch=++v13Epoch,token=session()?.sessionToken;v14Close();v14ResetStats();v13Busy=true;v13Snapshots={};$('v13Export').disabled=true;$('v13Load').disabled=true;$('v13ReportTable').replaceChildren();$('v13Status').textContent='Đang tải dữ liệu TEST…';
  try{
@@ -1365,7 +1434,7 @@ function v14Render(){
   const b=document.createElement('button');b.className='v14View';b.type='button';b.textContent='Xem';b.onclick=()=>v14Open(r);tr.insertCell().append(b);
  }
  if(!rows.length){const td=body.insertRow().insertCell();td.colSpan=11;td.textContent=all.length?'Không có đồng hồ phù hợp bộ lọc.':'Chưa có ảnh thay đồng hồ trong phạm vi đã chọn.';}
- host.append(table);host.scrollLeft=0;$('v13Status').textContent='Hiển thị '+rows.length+'/'+all.length+' đồng hồ · Nguồn ảnh OLD/NEW · TEST';
+ host.append(table);host.scrollLeft=0;v21Summary='Hiển thị '+rows.length+'/'+all.length+' đồng hồ · Nguồn ảnh OLD/NEW · TEST';v21Status(v21Notice);
 }
 function v14Close(){const d=$('v14Detail');if(!d)return;if(!d.hidden){const viewer=$('b403PhotoDialog');if(viewer?.open)viewer.close();}d.querySelectorAll('img').forEach(im=>im.removeAttribute('src'));d.replaceChildren();d.hidden=true;$('v13ReportPanel').classList.remove('v14DetailOpen');}
 function v14Open(r){
@@ -1383,11 +1452,15 @@ document.querySelectorAll('[data-v14-state]').forEach(b=>b.onclick=()=>v14SetSta
 for(const id of ['v14Tower','v14Floor','v14Apt','v14Staff','v14State'])$(id).onchange=()=>v14Render();
 $('v14Clear').onclick=()=>{for(const id of ['v14Tower','v14Floor','v14Apt','v14Staff','v13Search'])$(id).value='';v14SetState('ALL');};
 
-$('v13Load').onclick=()=>v13Load();$('v13Period').onchange=()=>{v13ResetSelection();v13Load();};$('v13Code').onchange=()=>{v13ResetSelection();v13Load();};$('v13Year').onchange=()=>{v13ResetSelection();v13Load();};$('v13Search').oninput=()=>{if(!v13Busy)v13Render();};
+$('v13Load').onclick=()=>v13Load();$('v13Period').onchange=()=>{if(page==='history13'){v21PeriodChanged();return;}v13ResetSelection();v13Load();};$('v13Code').onchange=()=>{v13ResetSelection();v13Load();};$('v13Year').onchange=()=>{v13ResetSelection();v13Load();};$('v13Search').oninput=()=>{if(!v13Busy||page==='history13'&&v13DataPeriod)v13Render();};
 function v13ResetSelection(){v14Close();v13Epoch++;v13Busy=false;v13Snapshots={};v13DataPeriod='';$('v13Export').disabled=true;}
 $('v13Export').onclick=async()=>{if(v13Busy||!allowed()||page!=='report'||session()?.sessionToken!==v13Token)return;const epoch=v13Epoch,token=v13Token,code=$('v13Code').value;try{const XLSX=await window.WATER_WEB_LOAD_XLSX();if(!v13Alive(epoch,token))return;const wb=XLSX.utils.book_new(),sheets=v13ReportSheets(code,v13DataPeriod,v13Snapshots,$('v13Search').value);for(const [name,data] of Object.entries(sheets)){const ws=XLSX.utils.aoa_to_sheet(data.map(row=>row.map(x=>typeof x==='string'&&/^[=+@-]/.test(x)?"'"+x:x)));XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31));}XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['BÁO CÁO TEST - KHÔNG DÙNG TÍNH PHÍ'],['Nguồn: danh mục hiện tại; sản lượng chỉ có khi đủ điều kiện'],['Kỳ/năm',v13DataPeriod]]),'TRANG_THAI_TEST');XLSX.writeFile(wb,project+'_'+code+'_TEST_'+v13DataPeriod.replace('/','-')+'.xlsx');}catch(e){$('v13Status').textContent='Chưa xuất được Excel: '+e.message;}};
 
 window.addEventListener('WATER_BQL_AUTH_OK',()=>{if(v13Token&&v13Token!==session()?.sessionToken){v13Reset();if(['report','history13'].includes(page))v13Enter(page);}});
+window.addEventListener('WATER_BQL_AUTH_OK',()=>{v21SessionCheck();if(page==='history13'&&!v13Busy&&!v13DataPeriod)v13Enter(page);});
+setInterval(()=>v21Kick(),5000);
+window.addEventListener('focus',()=>v21Kick(true));window.addEventListener('online',()=>v21Kick(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)v21Kick(true);});
+window.addEventListener('WATER_WEB_PERIOD_DATA',()=>v21Kick(true));window.addEventListener('WATER_402_REVIEW_SAVED',()=>v21Kick(true));
 window.addEventListener('WATER_BQL_AUTH_OK',applyDmAccess);view('overview');applyDmAccess();
 })();
 </script>
