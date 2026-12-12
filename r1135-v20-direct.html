@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;background:#f4f7fb}
 <body>
 <script>
 (async function(){
-  const RELEASE='20261004-ai-inline-package-v20';
+  const RELEASE='20261211-v13-dot3-candidate';
   const stamp=RELEASE;
   try{
     const project=String(new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
@@ -32,12 +32,6 @@ html,body{margin:0;height:100%;background:#f4f7fb}
 
     loader=loader.replace('const stamp=Date.now();',"const stamp='"+RELEASE+"';");
     loader=loader.replace("{cache:'no-store'}","{cache:'default'}");
-
-    // WARN02: invalidate only the recapture warning UI module, not the whole App.
-    loader=loader.replace(
-      './water-shot-guide-final10-postcapture-r4.js?capturepass=',
-      './water-shot-guide-final10-postcapture-r4.js?warn=20261211-2&capturepass='
-    );
 
     loader=loader.replace("      './water-progress-live-r6.js?r9direct='+stamp,\n",'');
     loader=loader.replace("      './water-project-sheet-r93.js?r9direct='+stamp,\n",'');
@@ -101,6 +95,7 @@ html,body{margin:0;height:100%;background:#f4f7fb}
       "'<script src=\"./water-queue-staff-repair-v1.js?v=1&t="+stamp+"\"><\\/script>'+"+
       "'<script src=\"./water-mobile-guide-v1.js?v=20261210-3&t="+stamp+"\"><\\/script>'+"+
       "'<script src=\"./water-mobile-support-footer-v1.js?v=20261210-5&t="+stamp+"\"><\\/script>'+"+
+      "'<script src=\"./water-replacement-v13.js?v=20261211-testlock56&t="+stamp+"\"><\\/script>'+"+
       "'<script src=\"./water-queue-select-v61.js?v=20261210-3&t="+stamp+"\"><\\/script></head>');";
 
     loader=loader.replace(marker,patch);

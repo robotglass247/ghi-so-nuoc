@@ -800,6 +800,8 @@ function scheduleAutoSync(delayMs=650){
 
 async function captureAndSave(){
   if(shotRunning)return;
+  const replacementV13=window.WaterReplacementV13;
+  if(replacementV13&&replacementV13.blockCapture())return;
 
   const staff=getStaffCode();
   if(!staff){
@@ -818,6 +820,9 @@ async function captureAndSave(){
     return;
   }
 
+  const replacementToken=replacementV13&&replacementV13.ready()?replacementV13.begin():null;
+  if(replacementV13&&replacementV13.ready()&&!replacementToken)return;
+  const replacementKind=replacementToken?replacementToken.kind:'';
   shotRunning=true;
   const captureStarted=performance.now();
   let choiceWaitMs=0;
@@ -840,7 +845,7 @@ async function captureAndSave(){
     }
 
     const capturedAt=new Date().toISOString();
-    const previous=readCaptureReceipt(qr.meter,capturedAt);
+    const previous=replacementKind?null:readCaptureReceipt(qr.meter,capturedAt);
     let replaceClientId='';
     if(previous){
       const choiceStarted=performance.now();
@@ -876,11 +881,13 @@ async function captureAndSave(){
       capturedAt,
       replaceClientId,
       sentAt:0,
+      ...(replacementKind?{THAY_DONG_HO:replacementKind}:{}),
       image:blob
     };
     await dbPut(record);
+    if(replacementToken)replacementV13.saved(replacementToken);
     byId('captureEvidence').textContent='V8.7.8 · '+(record.replaceClientId?'CHỤP THAY THẾ':'ẢNH MỚI')+' · '+record.meter+' · Mã gửi: '+record.clientId+(record.replaceClientId?' · Thay ảnh: '+record.replaceClientId:'');
-    rememberCapture(record);
+    if(!replacementKind)rememberCapture(record);
 
     await updatePending();
     const savedSeconds=(Math.max(0,performance.now()-captureStarted-choiceWaitMs)/1000).toFixed(1);
@@ -907,6 +914,7 @@ async function captureAndSave(){
     resetLiveQR();
     scheduleLiveScan(120);
   }finally{
+    if(replacementToken)replacementV13.failed(replacementToken);
     shotRunning=false;
     byId('shotBtn').disabled=false;
   }
@@ -931,6 +939,7 @@ function readCaptureReceipt(meter,date){
   return captureReceipts.get(key)||null;
 }
 function rememberCapture(record){
+  if(record&&record.THAY_DONG_HO)return;
   const key=captureKey(record.meter,record.capturedAt);
   const saved={clientId:record.clientId,capturedAt:record.capturedAt};
   captureReceipts.set(key,saved);
@@ -944,6 +953,7 @@ function restoreQueuedReceipts(){
       const cursor=req.result;
       if(!cursor)return;
       const item=cursor.value;
+      if(item.THAY_DONG_HO){cursor.continue();return;}
       try{
         const old=readCaptureReceipt(item.meter,item.capturedAt);
         if(!old||Date.parse(old.capturedAt)<Date.parse(item.capturedAt))rememberCapture(item);
@@ -1387,6 +1397,7 @@ function postRecordByHiddenForm(values){
 
 
 function postRecordNoWait(item,imageData){
+  if(item.THAY_DONG_HO)throw new Error('Ảnh thay đồng hồ cần kênh xác nhận OLD/NEW.');
   const values={
     clientId:item.clientId,
     meter:normalizeMeterCode(item.meter),
@@ -1405,6 +1416,7 @@ function postRecordNoWait(item,imageData){
 
 
 function postRecordAndWaitAck(item,imageData,timeoutMs=25000){
+  if(item.THAY_DONG_HO)return Promise.reject(new Error('Ảnh thay đồng hồ cần kênh xác nhận OLD/NEW.'));
   return new Promise((resolve,reject)=>{
     // Chỉ xử lý 1 bản ghi mỗi lượt nên không để 2 ACK chồng nhau.
     if(awaitingUpload){
@@ -1507,6 +1519,7 @@ function postRecordAndWaitAck(item,imageData,timeoutMs=25000){
 
 
 async function uploadAndConfirm(item,data){
+  if(item.THAY_DONG_HO)throw new Error('Ảnh thay đồng hồ cần kênh xác nhận OLD/NEW.');
   const controller=new AbortController();
   let statusTimer;
   const ack=postRecordAndWaitAck(item,data,20000).then(result=>{
@@ -1624,6 +1637,8 @@ async function turboBuildPayload(records){
 
   for(let i=0;i<records.length;i++){
     const item=records[i];
+    const kind=item.THAY_DONG_HO;
+    if(kind&&(!['OLD','NEW'].includes(kind)||!window.WaterReplacementV13||!window.WaterReplacementV13.ready()))throw new Error('Chưa xác nhận Backend hỗ trợ ảnh thay đồng hồ; giữ ảnh trong Chờ.');
     const data=String(dataList[i]||'');
     const nextChars=data.length;
 
@@ -1636,6 +1651,7 @@ async function turboBuildPayload(records){
       staff:String(item.staff||''),
       capturedAt:item.capturedAt,
       replaceClientId:String(item.replaceClientId||''),
+      ...(kind?{THAY_DONG_HO:kind}:{}),
       image:data
     });
 
@@ -1691,7 +1707,12 @@ async function syncQueue(options={}){
       const remaining=await dbCount();
       if(!remaining)break;
 
-      const rows=await dbAll(TURBO_LANES*TURBO_BATCH_SIZE);
+      let rows=await dbAll(TURBO_LANES*TURBO_BATCH_SIZE);
+      // Held typed evidence must not block unrelated regular uploads.
+      if(rows.some(r=>r.THAY_DONG_HO)&&!(window.WaterReplacementV13&&window.WaterReplacementV13.ready())){
+        rows=(await dbAll()).filter(r=>!r.THAY_DONG_HO).slice(0,TURBO_LANES*TURBO_BATCH_SIZE);
+        if(!rows.length)throw new Error('Ảnh OLD/NEW đang giữ trong Chờ; Backend chưa kích hoạt.');
+      }
       if(!rows.length)break;
 
       const laneRecords=[];
@@ -1717,6 +1738,8 @@ async function syncQueue(options={}){
       );
 
       const errors=[];
+      const typedAck=new Map(ready.flatMap(x=>x.payload).filter(x=>x.THAY_DONG_HO).map(x=>[String(x.clientId),x.THAY_DONG_HO]));
+      const submittedIds=new Set(ready.flatMap(x=>x.payload).map(x=>String(x.clientId)));
       let ackThisWave=0;
 
       for(const s of settled){
@@ -1730,6 +1753,9 @@ async function syncQueue(options={}){
 
         for(const r of results){
           if(r&&r.ok===true&&r.clientId){
+            if(!submittedIds.has(String(r.clientId))){errors.push('Backend trả ACK không thuộc lượt gửi.');continue;}
+            const expectedKind=typedAck.get(String(r.clientId));
+            if(expectedKind&&r.THAY_DONG_HO!==expectedKind){errors.push(String(r.clientId)+': chưa có xác nhận đúng loại OLD/NEW.');continue;}
             await dbDelete(String(r.clientId));
             ackThisWave++;
             sent++;
