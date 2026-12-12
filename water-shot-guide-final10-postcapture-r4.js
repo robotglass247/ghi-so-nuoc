@@ -326,6 +326,10 @@
       if(adjacentPromptOpen || !duplicateIsOpen() || !hasHandledMeter || !lastHandledMeter)return;
       const meter=duplicateMeter()||currentMeter();
       if(!meter || meter!==lastHandledMeter)return;
+      try{if(typeof waterF24CaptureEnabled==='function'&&waterF24CaptureEnabled()){
+        const match=String(duplicateDetail&&duplicateDetail.textContent||'').match(/^\s*([^\s]+)\s+đã có ảnh/i);
+        if(!match||match[1].toUpperCase()!==lastHandledExactMeter)return;
+      }}catch(e){return;}
 
       // Đây đúng là ảnh vừa bấm chụp lại của đồng hồ liền kề.
       showAdjacentModal(meter);
@@ -516,7 +520,9 @@
       try{exact=String(liveQR&&liveQR.qr&&liveQR.qr.meter||'').trim().toUpperCase();}catch(e){}
       const v13=window.WaterReplacementV13;
       const replacementActive=!!(v13&&(v13.state().mode||v13.state().open));
-      const show=!!(!replacementActive && exact && exact===lastHandledExactMeter && qrReadyNow() && cameraReady() &&
+      let recent=exact===lastHandledExactMeter;
+      try{if(typeof waterF24CaptureEnabled==='function'&&waterF24CaptureEnabled())recent=!!(exact&&readCaptureReceipt(exact,new Date()));}catch(e){recent=false;}
+      const show=!!(!replacementActive && exact && recent && qrReadyNow() && cameraReady() &&
         !captureBusy() && !adjacentPromptOpen && !duplicateIsOpen() && shotButtonVisible());
       if(sameMeterNotice.hidden===show)sameMeterNotice.hidden=!show;
       // Never pass warning state to the shutter styling/lock.

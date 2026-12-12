@@ -887,6 +887,7 @@ async function captureAndSave(){
       staff,
       capturedAt,
       replaceClientId,
+      ...(waterF24CaptureEnabled()&&!replacementKind?{afterReplacementClientId:waterF24NewDependency(qr.meter,capturedAt)}:{}),
       sentAt:0,
       ...(replacementKind?{THAY_DONG_HO:replacementKind}:{}),
       image:blob
@@ -895,6 +896,7 @@ async function captureAndSave(){
     if(replacementToken)replacementV13.saved(replacementToken);
     byId('captureEvidence').textContent='V8.7.8 · '+(record.replaceClientId?'CHỤP THAY THẾ':'ẢNH MỚI')+' · '+record.meter+' · Mã gửi: '+record.clientId+(record.replaceClientId?' · Thay ảnh: '+record.replaceClientId:'');
     if(!replacementKind)rememberCapture(record);
+    else if(waterF24CaptureEnabled())waterF24RememberBarrier(record);
 
     await updatePending();
     const savedSeconds=(Math.max(0,performance.now()-captureStarted-choiceWaitMs)/1000).toFixed(1);
@@ -937,7 +939,26 @@ function capturePeriod(date){
   return parts.find(p=>p.type==='month').value+'/'+parts.find(p=>p.type==='year').value;
 }
 function captureKey(meter,date){return 'water_capture_v86:'+normalizeMeterCode(meter)+':'+capturePeriod(date);}
+function waterF24CaptureEnabled(){return String(window.WATER_PROJECT_ID||new URLSearchParams(location.search).get('project')||'').trim().toUpperCase()==='ND';}
+// TEST default 120s; no fixed monthly duplicate gate. Explicit BQL recapture wrapper remains separate.
+function waterF24RepeatWindow(){const n=Number(window.WATER_CAPTURE_REPEAT_MS);return Number.isFinite(n)&&n>0?n:120000;}
+function waterF24ReceiptKey(meter){return 'water_capture_v86:FIX24:ND:'+String(meter||'').trim().toUpperCase();}
+function waterF24RecordMeter(r){const m=String(r.clientId||'').match(/^(.+)_[0-9]{10,}_[^_]+$/);return m?m[1]:r.meter;}
+function waterF24NewDependency(meter,date){const key=waterF24ReceiptKey(meter)+':NEW';let r=captureReceipts.get(key);try{const a=JSON.parse(localStorage.getItem(key)||'null');if(a&&(!r||Date.parse(a.capturedAt)>Date.parse(r.capturedAt)))r=a;}catch(e){}const age=r?Date.parse(date)-Date.parse(r.capturedAt):NaN;return r&&age>0&&age<=31*86400000?r.clientId:'';}
+function waterF24RawReceipt(meter,date){
+ const key=waterF24ReceiptKey(meter);let local=null;try{local=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}
+ const memory=captureReceipts.get(key);if(memory&&(!local||Date.parse(memory.capturedAt)>Date.parse(local.capturedAt)))local=memory;
+ if(local)return local;
+ // Read legacy receipt only if it is within the same short warning window.
+ try{const a=JSON.parse(localStorage.getItem(captureKey(meter,date))||'null');return a&&String(waterF24RecordMeter(a)||'').toUpperCase()===String(meter||'').toUpperCase()?a:null;}catch(e){return null;}
+}
+function waterF24SaveReceipt(meter,saved){const key=waterF24ReceiptKey(meter);captureReceipts.set(key,saved);try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}}
+function waterF24RememberBarrier(record){const meter=waterF24RecordMeter(record);if(record.THAY_DONG_HO==='NEW'){const key=waterF24ReceiptKey(meter)+':NEW';let old=captureReceipts.get(key);try{const a=JSON.parse(localStorage.getItem(key)||'null');if(a&&(!old||Date.parse(a.capturedAt)>Date.parse(old.capturedAt)))old=a;}catch(e){}if(!old||Date.parse(old.capturedAt)<=Date.parse(record.capturedAt)){const saved={clientId:record.clientId,capturedAt:record.capturedAt};captureReceipts.set(key,saved);try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}}}const old=waterF24RawReceipt(meter,record.capturedAt);if(!old||Date.parse(old.capturedAt)<=Date.parse(record.capturedAt))waterF24SaveReceipt(meter,{capturedAt:record.capturedAt,barrier:true});}
 function readCaptureReceipt(meter,date){
+  if(waterF24CaptureEnabled()){
+   const saved=waterF24RawReceipt(meter,date),age=saved?Date.parse(date)-Date.parse(saved.capturedAt):NaN;
+   return saved&&!saved.barrier&&saved.clientId&&Number.isFinite(age)&&age>=0&&age<=waterF24RepeatWindow()?saved:null;
+  }
   const key=captureKey(meter,date);
   try{
     const saved=JSON.parse(localStorage.getItem(key)||'null');
@@ -947,6 +968,11 @@ function readCaptureReceipt(meter,date){
 }
 function rememberCapture(record){
   if(record&&record.THAY_DONG_HO)return;
+  if(waterF24CaptureEnabled()){
+   const old=waterF24RawReceipt(waterF24RecordMeter(record),record.capturedAt);
+   if(!old||Date.parse(old.capturedAt)<=Date.parse(record.capturedAt))waterF24SaveReceipt(waterF24RecordMeter(record),{clientId:record.clientId,capturedAt:record.capturedAt});
+   return;
+  }
   const key=captureKey(record.meter,record.capturedAt);
   const saved={clientId:record.clientId,capturedAt:record.capturedAt};
   captureReceipts.set(key,saved);
@@ -960,9 +986,9 @@ function restoreQueuedReceipts(){
       const cursor=req.result;
       if(!cursor)return;
       const item=cursor.value;
-      if(item.THAY_DONG_HO){cursor.continue();return;}
+      if(item.THAY_DONG_HO){if(waterF24CaptureEnabled())waterF24RememberBarrier(item);cursor.continue();return;}
       try{
-        const old=readCaptureReceipt(item.meter,item.capturedAt);
+        const old=waterF24CaptureEnabled()?waterF24RawReceipt(waterF24RecordMeter(item),item.capturedAt):readCaptureReceipt(item.meter,item.capturedAt);
         if(!old||Date.parse(old.capturedAt)<Date.parse(item.capturedAt))rememberCapture(item);
       }catch(e){}
       cursor.continue();
@@ -973,7 +999,7 @@ function restoreQueuedReceipts(){
 }
 function askDuplicate(meter,date){
   const result=duplicateDialogChain.then(()=>new Promise(resolve=>{
-    byId('duplicateDetail').textContent=normalizeMeterCode(meter)+' đã có ảnh trong kỳ '+capturePeriod(date)+'. Chọn thay thế nếu ảnh vừa chụp rõ hơn. Ảnh mới sẽ thay ảnh cũ sau khi Google đọc hợp lệ; ảnh lỗi sẽ được giữ để kiểm tra.';
+    byId('duplicateDetail').textContent=waterF24CaptureEnabled()?String(meter).trim().toUpperCase()+' đã có ảnh gần đây hoặc có yêu cầu chụp lại. Giữ ảnh cũ hoặc lưu ảnh mới; ảnh đã chốt và OLD/NEW không bị ghi đè.':normalizeMeterCode(meter)+' đã có ảnh trong kỳ '+capturePeriod(date)+'. Chọn thay thế nếu ảnh vừa chụp rõ hơn. Ảnh mới sẽ thay ảnh cũ sau khi Google đọc hợp lệ; ảnh lỗi sẽ được giữ để kiểm tra.';
     byId('duplicateModal').style.display='flex';
     const finish=replace=>{
       byId('duplicateModal').style.display='none';
@@ -1412,6 +1438,7 @@ function postRecordNoWait(item,imageData){
     staff:item.staff,
     capturedAt:item.capturedAt,
       replaceClientId:item.replaceClientId||'',
+      afterReplacementClientId:item.afterReplacementClientId||'',
     image:imageData
   };
 
@@ -1503,6 +1530,7 @@ function postRecordAndWaitAck(item,imageData,timeoutMs=25000){
       staff:item.staff,
       capturedAt:item.capturedAt,
       replaceClientId:item.replaceClientId||'',
+      afterReplacementClientId:item.afterReplacementClientId||'',
       image:imageData
     };
 
@@ -1658,6 +1686,7 @@ async function turboBuildPayload(records){
       staff:String(item.staff||''),
       capturedAt:item.capturedAt,
       replaceClientId:String(item.replaceClientId||''),
+      afterReplacementClientId:String(item.afterReplacementClientId||''),
       ...(kind?{THAY_DONG_HO:kind}:{}),
       image:data
     });
