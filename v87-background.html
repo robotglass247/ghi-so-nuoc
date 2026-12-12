@@ -733,57 +733,64 @@ async function startCamera(){
 function captureFrame(){
   const v=byId('video');
   const full=byId('shotCanvas');
-
-  const scale=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));
-  full.width=Math.round(v.videoWidth*scale);
-  full.height=Math.round(v.videoHeight*scale);
-
+  const camera=v&&v.closest('.camera');
+  const guide=camera&&camera.querySelector('.guide');
+  if(!v||!full||!guide||!v.videoWidth||!v.videoHeight){
+    throw new Error('Khung chụp chưa sẵn sàng.');
+  }
+  const vr=v.getBoundingClientRect();
+  const gr=guide.getBoundingClientRect();
+  const cr=camera.getBoundingClientRect();
+  const gs=getComputedStyle(guide);
+  const vs=getComputedStyle(v);
+  const px=x=>parseFloat(x)||0;
+  // Current preview is centered object-fit:cover. Refuse unknown geometry
+  // rather than silently save an image of the wrong area.
+  if(vs.objectFit!=='cover'||!['50% 50%','center center','center'].includes(vs.objectPosition)||
+      (vs.transform&&vs.transform!=='none')){
+    throw new Error('Khung camera chưa đúng cấu hình cắt ảnh.');
+  }
+  const left=Math.max(gr.left+px(gs.borderLeftWidth),vr.left,cr.left);
+  const top=Math.max(gr.top+px(gs.borderTopWidth),vr.top,cr.top);
+  const right=Math.min(gr.right-px(gs.borderRightWidth),vr.right,cr.right);
+  const bottom=Math.min(gr.bottom-px(gs.borderBottomWidth),vr.bottom,cr.bottom);
+  if(vr.width<=0||vr.height<=0||right-left<40||bottom-top<40){
+    throw new Error('Khung chụp quá nhỏ hoặc chưa hiển thị.');
+  }
+  const vw=v.videoWidth,vh=v.videoHeight;
+  const scale=Math.max(vr.width/vw,vr.height/vh);
+  const originX=vr.left+(vr.width-vw*scale)/2;
+  const originY=vr.top+(vr.height-vh*scale)/2;
+  const x0=Math.max(0,Math.min(vw,Math.ceil((left-originX)/scale)));
+  const y0=Math.max(0,Math.min(vh,Math.ceil((top-originY)/scale)));
+  const x1=Math.max(0,Math.min(vw,Math.floor((right-originX)/scale)));
+  const y1=Math.max(0,Math.min(vh,Math.floor((bottom-originY)/scale)));
+  const sw=x1-x0,sh=y1-y0;
+  if(sw<1||sh<1)throw new Error('Không xác định được vùng ảnh trong khung.');
+  // Retain native detail. Existing 1600px maximum and JPEG quality remain.
+  const outputScale=Math.min(1,1600/Math.max(sw,sh));
+  full.width=Math.max(1,Math.round(sw*outputScale));
+  full.height=Math.max(1,Math.round(sh*outputScale));
   const ctx=full.getContext('2d',{willReadFrequently:true});
-  ctx.drawImage(v,0,0,full.width,full.height);
-
+  if(!ctx)throw new Error('Không tạo được ảnh trong khung.');
+  ctx.drawImage(v,x0,y0,sw,sh,0,0,full.width,full.height);
   return full;
 }
 
 async function captureQRFastAndAccurate(){
   stopLiveScan();
-
-  // Chụp ảnh TRƯỚC, sau đó xác nhận QR.
-  // Như vậy mã dùng để lưu gắn với đúng ảnh vừa chụp.
+  // Snapshot the expected QR before asynchronous decode.
+  const cached=liveQR&&liveQR.hits>=2&&(Date.now()-liveQR.at)<950?liveQR:null;
   const full=captureFrame();
-
-  // Nếu QR nền vừa được xác nhận 2 lần liên tiếp,
-  // chỉ cần kiểm tra nhanh trên chính ảnh vừa chụp.
-  const cached=
-    liveQR &&
-    liveQR.hits>=2 &&
-    (Date.now()-liveQR.at)<950
-      ? liveQR
-      : null;
-
-  if(cached){
-    // Native xác nhận lại thường chỉ mất rất ít thời gian.
-    let hit=await nativeReadValid(full);
-
-    if(hit && qrKey(hit.qr)===cached.key){
-      return {full,raw:hit.raw,qr:hit.qr};
-    }
-
-    // Nếu native không đọc lại được vì đúng lúc ảnh rung,
-    // dùng QR nền rất mới (<0,95 s) đã được đọc 2 lần liên tiếp.
-    return {
-      full,
-      raw:cached.raw,
-      qr:cached.qr
-    };
+  if(!cached)return {full,raw:'',qr:null};
+  // Confirm the QR on the actual cropped image, not on a discarded region.
+  let hit=await nativeReadValid(full);
+  if(!hit)hit=jsQRValid(full,false);
+  if(!hit)hit=jsQRValid(full,true);
+  if(!hit||qrKey(hit.qr)!==cached.key){
+    throw new Error('Đưa trọn mặt đồng hồ và mã QR vào khung rồi chụp lại.');
   }
-
-  // QR chưa sẵn sàng: tiếp tục quét nền, không giữ nút chụp
-  // để chạy nhiều lượt xử lý ảnh có thể làm máy chậm.
-  return {
-    full,
-    raw:'',
-    qr:null
-  };
+  return {full,raw:hit.raw,qr:hit.qr};
 }
 
 
