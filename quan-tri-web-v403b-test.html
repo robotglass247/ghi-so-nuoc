@@ -1166,7 +1166,7 @@ function v403Dialog(type,selectedKey=''){
 
 v403Update();
 // V1.3: lock the entire configured period on the TEST server, not localStorage.
-const v13ServerLockButton=document.createElement('button');v13ServerLockButton.type='button';v13ServerLockButton.textContent='Khóa kỳ trên máy chủ TEST';v13ServerLockButton.hidden=!/^V13TEST[A-Z0-9_]{1,24}$/.test(project);v403Host.append(v13ServerLockButton);
+const v13ServerLockButton=document.createElement('button');v13ServerLockButton.type='button';v13ServerLockButton.textContent='Khóa kỳ trên máy chủ TEST';v13ServerLockButton.hidden=!(project==='ND'||/^V13TEST[A-Z0-9_]{1,24}$/.test(project));v403Host.append(v13ServerLockButton);
 function v13ServerLockState(){if(v13ServerLockButton.hidden)return;const locked=['LOCKED','CLOSED','FINALIZED'].includes(String(u402Data?.config?.status||'').toUpperCase());v13ServerLockButton.textContent=locked?'Đã khóa kỳ trên máy chủ TEST':'Khóa kỳ trên máy chủ TEST';v13ServerLockButton.disabled=locked||!u402Data||u402Busy||u402Stale||u402Opening||u402InlineActive()||v403Working;for(const id of ['v403Close','v403Lock','v403History'])$(id).hidden=true;}
 const v13LockRenderBase=u402Render;u402Render=function(){v13LockRenderBase();v13ServerLockState();};v13ServerLockState();
 v13ServerLockButton.onclick=async()=>{
