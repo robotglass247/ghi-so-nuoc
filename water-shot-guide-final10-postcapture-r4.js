@@ -128,15 +128,15 @@
         line-height:1.22;
         color:#555;
       }
-      /* WARN05: yellow shutter for both explicitly selected replacement modes. */
-      #shotBtn.waterReplacementCaptureMode[data-water-replacement-mode]:not(.waterSameMeterWarning){
+      /* WARN06: yellow only when the selected OLD/NEW shutter is ready, like normal capture. */
+      #shotBtn.waterReplacementCaptureMode[data-water-replacement-mode]:not(.waterSameMeterWarning):not(:disabled){
         background:#ffd36b!important;
         border:2px solid #e58a00!important;
         color:#6f2c00!important;
         box-shadow:none!important;
       }
-      #shotBtn.waterReplacementCaptureMode[data-water-replacement-mode]:not(.waterSameMeterWarning) .waterShotTitle,
-      #shotBtn.waterReplacementCaptureMode[data-water-replacement-mode]:not(.waterSameMeterWarning) .waterShotSub{
+      #shotBtn.waterReplacementCaptureMode[data-water-replacement-mode]:not(.waterSameMeterWarning):not(:disabled) .waterShotTitle,
+      #shotBtn.waterReplacementCaptureMode[data-water-replacement-mode]:not(.waterSameMeterWarning):not(:disabled) .waterShotSub{
         color:#6f2c00!important;
       }
       #waterSameMeterNotice{
@@ -406,8 +406,9 @@
     }
 
     function updateReplacementColor(selected){
-      shotBtn.classList.toggle('waterReplacementCaptureMode',!!selected);
-      if(selected)shotBtn.setAttribute('data-water-replacement-mode',selected);
+      const ready=!!((selected==='OLD'||selected==='NEW') && qrReadyNow() && cameraReady() && !shotBtn.disabled && !captureBusy());
+      shotBtn.classList.toggle('waterReplacementCaptureMode',ready);
+      if(ready)shotBtn.setAttribute('data-water-replacement-mode',selected);
       else shotBtn.removeAttribute('data-water-replacement-mode');
     }
 
@@ -530,12 +531,12 @@
       updateSameMeterNotice();
 
       const selected=selectedReplacementMode();
-      updateReplacementColor(selected);
       const parts=ensureButtonLayout();
       if(!selected && offlineNoticeUntil>Date.now()){
         parts.title.textContent='✓ ĐÃ SẴN SÀNG LÀM VIỆC OFFLINE';
         parts.sub.textContent='Ảnh sẽ được lưu trên thiết bị và đồng bộ khi có mạng.';
         applyShotLock();
+        updateReplacementColor(selected);
         return;
       }
 
@@ -543,6 +544,7 @@
       parts.title.textContent=s.title;
       parts.sub.textContent=s.sub;
       applyShotLock();
+      updateReplacementColor(selected);
     }
 
     function hasStaff(){
@@ -627,7 +629,7 @@
     }
 
     if(statusBox)statusBox.setAttribute('aria-hidden','true');
-    window.WATER_POSTCAPTURE_CONFIRM_BUILD='879-final10-postcapture-r4-warn05-v13';
+    window.WATER_POSTCAPTURE_CONFIRM_BUILD='879-final10-postcapture-r4-warn06-v13';
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
