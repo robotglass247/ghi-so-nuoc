@@ -1698,6 +1698,30 @@ async function turboBuildPayload(records){
   return payload;
 }
 
+// FIX24A: each meter's queued sequence stays in one lane, ordered by capture time.
+// Do not split OLD/NEW and dependent normal photos across competing requests.
+function waterF24ALanes(rows){
+ const groups=new Map();for(const r of rows){const key=String(waterF24RecordMeter(r)||'').trim().toUpperCase();if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+ const chunks=[];for(const group of groups.values()){
+  group.sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt)||String(a.clientId).localeCompare(String(b.clientId)));
+  let c=chunks.find(x=>x.length+Math.min(group.length,TURBO_BATCH_SIZE)<=TURBO_BATCH_SIZE);
+  if(!c){if(chunks.length>=TURBO_LANES)continue;c=[];chunks.push(c);}
+  c.push(...group.slice(0,TURBO_BATCH_SIZE-c.length));
+ }
+ return chunks.map((chunk,lane)=>({lane,chunk}));
+}
+// Durable queue deletion only for an ACK belonging to this lane and exact type.
+async function waterF24AAcceptLane(result,payload){
+ const expected=new Map(payload.map(x=>[String(x.clientId),String(x.THAY_DONG_HO||'')])),seen=new Set(),errors=[];let ack=0;
+ for(const r of Array.isArray(result.results)?result.results:[]){
+  const id=String(r&&r.clientId||'');if(!expected.has(id)||seen.has(id)){errors.push('Backend trả ACK không thuộc lượt gửi hoặc trùng mã.');continue;}seen.add(id);
+  if(r.ok!==true){errors.push(id+': '+String(r.error||'Không rõ lỗi'));continue;}
+  if(String(r.THAY_DONG_HO||'')!==expected.get(id)){errors.push(id+': chưa có xác nhận đúng loại ảnh.');continue;}
+  await dbDelete(id);ack++;
+ }
+ for(const id of expected.keys())if(!seen.has(id))errors.push(id+': thiếu ACK.');
+ await updatePending();return {ack,errors};
+}
 async function syncQueue(options={}){
   const manualMode=!!(options&&options.manual);
 
@@ -1751,8 +1775,8 @@ async function syncQueue(options={}){
       }
       if(!rows.length)break;
 
-      const laneRecords=[];
-      for(let lane=0;lane<TURBO_LANES;lane++){
+      const laneRecords=waterF24CaptureEnabled()?waterF24ALanes(rows):[];
+      if(!waterF24CaptureEnabled())for(let lane=0;lane<TURBO_LANES;lane++){
         const chunk=rows.slice(lane*TURBO_BATCH_SIZE,(lane+1)*TURBO_BATCH_SIZE);
         if(chunk.length)laneRecords.push({lane,chunk});
       }
@@ -1769,9 +1793,12 @@ async function syncQueue(options={}){
         ' · '+ready.reduce((n,x)=>n+x.payload.length,0)+' ảnh'+
         ' · còn '+remaining+' trong Chờ…';
 
-      const settled=await Promise.allSettled(
-        ready.map(x=>turboSendBatch(x.payload,x.lane))
-      );
+      // Accept each completed lane immediately; do not wait 90s for another lane.
+      const fastND=waterF24CaptureEnabled();
+      const settled=await Promise.allSettled(ready.map(async x=>{
+        const result=await turboSendBatch(x.payload,x.lane);
+        return fastND?waterF24AAcceptLane(result,x.payload):result;
+      }));
 
       const errors=[];
       const typedAck=new Map(ready.flatMap(x=>x.payload).filter(x=>x.THAY_DONG_HO).map(x=>[String(x.clientId),x.THAY_DONG_HO]));
@@ -1784,6 +1811,7 @@ async function syncQueue(options={}){
           continue;
         }
 
+        if(fastND){ackThisWave+=s.value.ack;sent+=s.value.ack;errors.push(...s.value.errors);continue;}
         const result=s.value;
         const results=Array.isArray(result.results)?result.results:[];
 
@@ -1831,7 +1859,8 @@ async function syncQueue(options={}){
   }catch(e){
     await updatePending();
     byId('syncStatus').textContent='Lỗi SPEED3: '+String(e&&e.message||e)+'. Ảnh vẫn giữ trong Chờ.';
-    if(navigator.onLine)scheduleAutoSync(3000);
+    // Avoid flooding the server while an OLD/NEW prerequisite is pending.
+    if(navigator.onLine)scheduleAutoSync(waterF24CaptureEnabled()?12000:3000);
   }finally{
     syncRunning=false;
     byId('syncBtn').textContent='ĐỒNG BỘ NGAY';
