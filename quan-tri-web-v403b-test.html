@@ -234,6 +234,9 @@ body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v13Repo
 body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v13ReportTable td.v14Reason{padding:5px 6px!important;line-height:1.35!important}
 body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v13ReportTable .v14View{font:600 11px/1.2 Arial,sans-serif!important;padding:3px 6px!important;min-height:24px!important}
 
+/* FIX24H2E – report year/month selector */
+body[data-water-active-page="report"] #v13PeriodLabel{display:none!important}
+body[data-water-active-page="report"] #v13Year,body[data-water-active-page="report"] #v13Month{width:auto!important}
 /* FIX24H2D – report-only header and single export path */
 .box.report{display:none!important}
 #v13HeaderTools[hidden],#v13ExportChoices[hidden],#v13ReportTools label[hidden]{display:none!important}
@@ -267,7 +270,7 @@ body[data-water-active-page="report"] #v13ReportTable table{width:100%!important
 <details><summary>QUẢN TRỊ HỆ THỐNG</summary><button type="button" id="webStaff" data-page="staff" disabled>Quản lý nhân sự</button><button type="button" data-page="periodSetup">Thiết lập kỳ ghi số</button><button type="button" data-page="assignment">Phân công ghi số</button><button type="button" disabled title="Chưa triển khai">Nhật ký hệ thống</button><button type="button" disabled title="Chưa triển khai">Cấu hình</button></details>
 <div class="webFoot">WEB V4.03B FIX24H2D TEST<br><span id="webAccessLabel">Theo phân quyền tài khoản.</span></div></nav>
 <div class="wrap"><div class="webTitle webTitleWithPeriod" id="webPageHeader"><div class="webTitleCopy"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p><small id="webAutoStatus" role="status" style="font-size:11px;color:#52778b" hidden></small></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div><div id="a303HeaderTools" class="webPeriod" hidden><label for="a303Period">Kỳ ghi số</label><select id="a303Period" aria-label="Kỳ ghi số"></select><button type="button" id="a303Reload">Làm mới</button></div><div id="c401HeaderTools" hidden></div><div id="v13HeaderTools" hidden><div id="v13ExportMenuHost"><button type="button" class="btn" id="v13ExportMenu" aria-haspopup="true" aria-expanded="false" disabled>Xuất file ▾</button><div id="v13ExportChoices" hidden><button type="button" class="btn" id="v13Export" disabled>Excel</button><button type="button" class="btn" id="v13Print">In</button></div></div></div></div>
-  <style>#v13ReportPanel[hidden]{display:none!important}#v13ReportPanel table{min-width:780px;table-layout:auto}#v13ReportPanel td,#v13ReportPanel th{width:auto!important;white-space:normal}#v13ReportPanel .tableWrap{max-height:60vh;overflow:auto}#v13ReportTools input,#v13ReportTools select{font:inherit;border:1px solid #c8d2da;border-radius:5px;padding:5px;min-height:30px}</style><section id="v13ReportPanel" class="box" hidden><div id="v13ReportTools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label id="v13PeriodLabel"><span>Kỳ:</span> <select id="v13Period"></select></label><label id="v13YearLabel">Năm <input id="v13Year" type="number" min="2000" max="2100" value="2026" style="width:85px"></label><label id="v13CodeLabel">Báo cáo <select id="v13Code"><option value="BC01">BC01 – Chỉ số tháng</option><option value="BC02">BC02 – Chi tiết ghi số</option><option value="BC03">BC03 – Tiến độ ghi số</option><option value="BC04">BC04 – Cần xử lý</option><option value="BC05">BC05 – Tiêu thụ nước</option><option value="BC06">BC06 – Tổng hợp năm</option></select></label><span id="v13LocationFilters"><label class="v13Loc"><span>Tòa/KV:</span><select id="v13Tower" aria-label="Tòa/Khu vực"><option value="">TẤT CẢ</option></select></label><label class="v13Loc"><span>Tầng:</span><select id="v13Floor" aria-label="Tầng"><option value="">TẤT CẢ</option></select></label><label class="v13Loc"><span>Căn hộ:</span><select id="v13Apt" aria-label="Căn hộ"><option value="">TẤT CẢ</option></select></label><button type="button" class="btn" id="v13ClearFilters">Xóa lọc</button></span><input id="v13Search" placeholder="Mã đồng hồ…"><button type="button" class="btn" id="v13Load">Làm mới</button></div><div id="v14ReplacementControls" hidden>
+  <style>#v13ReportPanel[hidden]{display:none!important}#v13ReportPanel table{min-width:780px;table-layout:auto}#v13ReportPanel td,#v13ReportPanel th{width:auto!important;white-space:normal}#v13ReportPanel .tableWrap{max-height:60vh;overflow:auto}#v13ReportTools input,#v13ReportTools select{font:inherit;border:1px solid #c8d2da;border-radius:5px;padding:5px;min-height:30px}</style><section id="v13ReportPanel" class="box" hidden><div id="v13ReportTools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div id="v13PeriodLabel"><span>Kỳ:</span> <select id="v13Period"></select></div><label id="v13YearLabel" hidden>Năm: <select id="v13Year" aria-label="Năm báo cáo" style="min-width:76px"></select></label><label id="v13MonthLabel" hidden>Tháng: <select id="v13Month" aria-label="Tháng báo cáo" style="min-width:56px"></select></label><label id="v13CodeLabel">Báo cáo <select id="v13Code"><option value="BC01">BC01 – Chỉ số tháng</option><option value="BC02">BC02 – Chi tiết ghi số</option><option value="BC03">BC03 – Tiến độ ghi số</option><option value="BC04">BC04 – Cần xử lý</option><option value="BC05">BC05 – Tiêu thụ nước</option><option value="BC06">BC06 – Tổng hợp năm</option></select></label><span id="v13LocationFilters"><label class="v13Loc"><span>Tòa/KV:</span><select id="v13Tower" aria-label="Tòa/Khu vực"><option value="">TẤT CẢ</option></select></label><label class="v13Loc"><span>Tầng:</span><select id="v13Floor" aria-label="Tầng"><option value="">TẤT CẢ</option></select></label><label class="v13Loc"><span>Căn hộ:</span><select id="v13Apt" aria-label="Căn hộ"><option value="">TẤT CẢ</option></select></label><button type="button" class="btn" id="v13ClearFilters">Xóa lọc</button></span><input id="v13Search" placeholder="Mã đồng hồ…"><button type="button" class="btn" id="v13Load">Làm mới</button></div><div id="v14ReplacementControls" hidden>
 <div class="v14Stats"><div class="v14StatButtons"><button type="button" data-v14-state="ALL" aria-pressed="true">Tổng đồng hồ thay <b id="v14Total">—</b></button><button type="button" data-v14-state="PAIR" aria-pressed="false">Đủ ảnh Cũ/Mới <b id="v14Pair">—</b></button><button type="button" data-v14-state="WAIT" aria-pressed="false">Chờ xử lý <b id="v14Wait">—</b></button><button type="button" data-v14-state="ISSUE" aria-pressed="false">Cần xử lý <b id="v14Issue">—</b></button></div><div id="v14PeriodTools" class="v14PeriodTools"></div></div>
 <div class="v14Filters"><label style="--v19-prefix:34px"><span>Tòa:</span><select id="v14Tower" aria-label="Tòa"></select></label><label style="--v19-prefix:43px"><span>Tầng:</span><select id="v14Floor" aria-label="Tầng"></select></label><label style="--v19-prefix:57px"><span>Căn hộ:</span><select id="v14Apt" aria-label="Căn hộ"></select></label><label style="--v19-prefix:87px"><span>Người chụp:</span><select id="v14Staff" aria-label="Người chụp"></select></label><div id="v14SearchHost"></div><label style="--v19-prefix:78px"><span>Tình trạng:</span><select id="v14State" aria-label="Tình trạng"><option value="ALL">TẤT CẢ</option><option value="PAIR">ĐỦ ẢNH CŨ/MỚI</option><option value="WAIT">CHỜ XỬ LÝ</option><option value="WAIT_AI">CHỜ AI</option><option value="WAIT_END">CHỜ GHI KỲ NÀY</option><option value="WAIT_SYNC">CHỜ CẬP NHẬT</option><option value="ISSUE">CẦN XỬ LÝ</option><option value="DONE">ĐÃ TÍNH SẢN LƯỢNG</option></select></label><button id="v14Clear" type="button">Xóa lọc</button></div></div><div id="v14Detail" hidden></div><p id="v13Status" role="status">Chỉ đọc, báo cáo TEST.</p><div class="tableWrap" id="v13ReportTable"></div></section><section id="staffPagePanel" aria-label="Quản lý nhân sự" hidden></section>
   <div class="summary">
@@ -1531,6 +1534,7 @@ async function v13Load(init=false){
  const epoch=++v13Epoch,token=session()?.sessionToken;v14Close();v14ResetStats();v13Busy=true;v13Snapshots={};$('v13Export').disabled=true;$('v13Load').disabled=true;$('v13ReportTable').replaceChildren();$('v13Status').textContent='Đang tải dữ liệu TEST…';
  try{
   if(init||!v13Periods.length){const meta=await request('v13reportperiods',page==='history13'?{replacementOnly:'1'}:{});if(!v13Alive(epoch,token))return;v15ResponseCheck(meta,'',page==='history13',true);v13Periods=meta.periods;const sel=$('v13Period'),old=sel.value;sel.replaceChildren(...v13Periods.map(p=>new Option(p==='UNASSIGNED'?'Chưa xác định':p,p)));sel.value=v13Periods.includes(old)?old:v13Periods.includes(meta.currentPeriod)?meta.currentPeriod:v13Periods[0]||'';}
+  v13CalendarSync(false);
   const annual=page==='report'&&$('v13Code').value==='BC06',year=Number($('v13Year').value),p=$('v13Period').value;
   if(annual&&(!Number.isInteger(year)||year<2000||year>2100))throw Error('Năm không hợp lệ.');
   const wanted=annual?['12/'+(year-1),...Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')+'/'+year)].filter(x=>v13Periods.includes(x)):[p];
@@ -1542,7 +1546,24 @@ async function v13Load(init=false){
 const v13Titles={BC01:'BÁO CÁO CHỈ SỐ THÁNG',BC02:'BÁO CÁO CHI TIẾT GHI SỐ THÁNG',BC03:'BÁO CÁO TIẾN ĐỘ GHI SỐ THÁNG',BC04:'BÁO CÁO CẦN XỬ LÝ THÁNG',BC05:'BÁO CÁO TIÊU THỤ NƯỚC THÁNG',BC06:'BÁO CÁO TỔNG HỢP NĂM'};
 const v13SubTitles={CHI_TIET_THAY:'CHI TIẾT THAY ĐỒNG HỒ',CAN_XU_LY:'DANH SÁCH CẦN XỬ LÝ','01_CHI_SO_NAM':'CHỈ SỐ ĐỒNG HỒ THEO THÁNG','02_TIEU_THU_NAM':'SẢN LƯỢNG TIÊU THỤ THEO THÁNG','03_TONG_HOP_TOA':'TỔNG HỢP THEO TÒA/KHU VỰC','04_CAN_XU_LY':'DANH SÁCH CẦN XỬ LÝ'};
 function v13Title(code,period){return (v13Titles[code]||'BÁO CÁO')+' '+period;}
-function v13SyncReportMode(){const annual=$('v13Code').value==='BC06';$('v13YearLabel').hidden=page==='history13'||!annual;$('v13PeriodLabel').hidden=page==='report'&&annual;}
+// FIX24H2E — report-only split year/month; legacy period remains for replacement page and API.
+function v13ReportCalendar(periods,wanted,year,month){
+ const valid=[...new Set(periods.map(v15PeriodKey).filter(p=>p&&p!=='UNASSIGNED'))].sort((a,b)=>b.slice(3).localeCompare(a.slice(3))||b.slice(0,2).localeCompare(a.slice(0,2)));
+ const years=[...new Set(valid.map(p=>p.slice(3)))];
+ const y=years.includes(year)?year:years.includes(wanted.slice(3))?wanted.slice(3):years[0]||'';
+ const months=valid.filter(p=>p.slice(3)===y).map(p=>p.slice(0,2)).sort();
+ const m=months.includes(month)?month:months.includes(wanted.slice(0,2))?wanted.slice(0,2):months.at(-1)||'';
+ return {years,year:y,months,month:m,period:y&&m?m+'/'+y:''};
+}
+function v13CalendarSync(preferYear=false){
+ if(page!=='report')return;
+ const y=$('v13Year'),m=$('v13Month'),p=$('v13Period');
+ const c=v13ReportCalendar(v13Periods,p.value,preferYear?y.value:'',preferYear?m.value:'');
+ y.replaceChildren(...c.years.map(x=>new Option(x,x)));y.value=c.year;
+ m.replaceChildren(...c.months.map(x=>new Option(x,x)));m.value=c.month;
+ p.value=c.period;y.disabled=!c.years.length;m.disabled=!c.months.length;
+}
+function v13SyncReportMode(){const reportMode=page==='report',annual=$('v13Code').value==='BC06';$('v13YearLabel').hidden=!reportMode;$('v13MonthLabel').hidden=!reportMode||annual;$('v13PeriodLabel').hidden=reportMode;}
 function v13CloseExportMenu(){const el=$('v13ExportChoices');el.hidden=true;$('v13ExportMenu').setAttribute('aria-expanded','false');}
 function v13ExportState(){const disabled=$('v13Export').disabled;$('v13ExportMenu').disabled=disabled;$('v13Print').disabled=disabled;if(disabled)v13CloseExportMenu();}
 function v13VisibleSheets(sheets,code){return Object.entries(sheets).filter(([name,data])=>data.length>1||name===code||code==='BC06'&&['01_CHI_SO_NAM','02_TIEU_THU_NAM','03_TONG_HOP_TOA'].includes(name));}
@@ -1638,7 +1659,7 @@ $('v14Clear').onclick=()=>{for(const id of ['v14Tower','v14Floor','v14Apt','v14S
 
 for(const [id] of v13LocationFields)$(id).onchange=()=>{if(page!=='report'||v13Busy||!v13DataPeriod)return;v13FillLocationFilters();v13Render();};
 $('v13ClearFilters').onclick=()=>{if(page!=='report')return;v13ClearLocationFilters();$('v13Search').value='';if(!v13Busy&&v13DataPeriod){v13FillLocationFilters();v13Render();}};
-$('v13Load').onclick=()=>v13Load();$('v13Period').onchange=()=>{if(page==='history13'){v21PeriodChanged();return;}v13ResetSelection();v13Load();};$('v13Code').onchange=()=>{v13SyncReportMode();v13ResetSelection();v13Load();};$('v13Year').onchange=()=>{v13ResetSelection();v13Load();};$('v13Search').oninput=()=>{if(!v13Busy||page==='history13'&&v13DataPeriod)v13Render();};
+$('v13Load').onclick=()=>v13Load(page==='report');$('v13Period').onchange=()=>{if(page==='history13'){v21PeriodChanged();return;}v13ResetSelection();v13Load();};$('v13Code').onchange=()=>{v13SyncReportMode();v13ResetSelection();v13Load();};$('v13Year').onchange=()=>{if(page!=='report')return;v13CalendarSync(true);v13ResetSelection();v13Load();};$('v13Month').onchange=()=>{if(page!=='report')return;v13CalendarSync(true);v13ResetSelection();v13Load();};$('v13Search').oninput=()=>{if(!v13Busy||page==='history13'&&v13DataPeriod)v13Render();};
 function v13ResetSelection(){v14Close();v13Epoch++;v13Busy=false;v13Snapshots={};v13DataPeriod='';$('v13Export').disabled=true;}
 $('v13Export').onclick=async()=>{if(v13Busy||!allowed()||page!=='report'||session()?.sessionToken!==v13Token)return;v13CloseExportMenu();const epoch=v13Epoch,token=v13Token,code=$('v13Code').value,period=v13DataPeriod,location=v13LocationSelection(),search=$('v13Search').value,sheets=v13ReportSheets(code,period,v13Snapshots,search,location);try{const XLSX=await window.WATER_WEB_LOAD_XLSX();if(!v13Alive(epoch,token)||page!=='report')return;const wb=XLSX.utils.book_new();for(const [name,data] of v13VisibleSheets(sheets,code)){const ws=XLSX.utils.aoa_to_sheet(data.map(row=>row.map(x=>typeof x==='string'&&/^[=+@-]/.test(x)?"'"+x:x)));XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31));}XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['BÁO CÁO TEST - KHÔNG DÙNG TÍNH PHÍ'],[v13Title(code,period)],['Nguồn: danh mục hiện tại; sản lượng chỉ có khi đủ điều kiện'],['Kỳ/năm',period],['Tòa/KV',location.tower||'TẤT CẢ'],['Tầng',location.floor||'TẤT CẢ'],['Căn hộ',location.apartment||'TẤT CẢ'],['Tìm kiếm',search]]),'TRANG_THAI_TEST');XLSX.writeFile(wb,project+'_'+code+'_TEST_'+period.replace('/','-')+'.xlsx');}catch(e){$('v13Status').textContent='Chưa xuất được Excel: '+e.message;}};
 
@@ -1662,6 +1683,84 @@ setInterval(()=>v21Kick(),5000);
 window.addEventListener('focus',()=>v21Kick(true));window.addEventListener('online',()=>v21Kick(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)v21Kick(true);});
 window.addEventListener('WATER_WEB_PERIOD_DATA',()=>v21Kick(true));window.addEventListener('WATER_402_REVIEW_SAVED',()=>v21Kick(true));
 window.addEventListener('WATER_BQL_AUTH_OK',applyDmAccess);view('overview');applyDmAccess();
+})();
+</script>
+
+<style id="waterH2FCalendarStyle">
+/* FIX24H2F: one compact year/month control, existing period select remains API source. */
+.waterH2FLegacy{display:none!important}
+.waterH2FCalendar{display:inline-flex!important;align-items:center;gap:5px;flex:0 0 auto;white-space:nowrap;min-width:0;vertical-align:middle}
+.waterH2FCalendar>label{display:inline-flex!important;align-items:center;gap:3px;position:static!important;transform:none!important;margin:0!important;padding:0 4px!important;min-width:0!important;width:auto!important;max-width:none!important;border:1px solid #c8d2da;border-radius:5px;background:#fff;box-sizing:border-box;height:30px;white-space:nowrap;font:500 12px/1.2 "Segoe UI",Arial,sans-serif!important;color:#35546b}
+.waterH2FCalendar>label>select{display:inline-block!important;position:static!important;box-sizing:border-box!important;width:61px!important;min-width:0!important;max-width:none!important;height:28px!important;min-height:0!important;border:0!important;box-shadow:none!important;background:transparent!important;margin:0!important;padding:2px 0!important;text-indent:0!important;font:400 12px/1.2 "Segoe UI",Arial,sans-serif!important;color:#111!important}
+.waterH2FCalendar>label:last-child>select{width:43px!important}
+.waterH2FCalendar[data-unassigned="true"]>label:first-child>select{width:110px!important}
+#webPeriod>label[for="mainMonth"],#a303HeaderTools>label[for="a303Period"],.waterH2FPeriodHost>span:not(.waterH2FCalendar){display:none!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .reviewStatsTools .waterH2FPeriodHost,body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStatsTools .waterH2FPeriodHost,body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v14PeriodTools #v13PeriodLabel{width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important;padding:0!important;position:static!important;border:0!important;background:transparent!important;margin:0!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .reviewStatsTools .waterH2FCalendar select,body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStatsTools .waterH2FCalendar select{padding:2px 0!important}
+body[data-water-active-page="report"] #v13ReportTools #v13YearLabel,body[data-water-active-page="report"] #v13ReportTools #v13MonthLabel{font-size:12px!important;white-space:nowrap;gap:3px}
+body[data-water-active-page="report"] #v13ReportTools #v13Year,body[data-water-active-page="report"] #v13ReportTools #v13Month{height:30px!important;min-height:30px!important;padding:3px!important;font-size:12px!important}
+body[data-water-active-page="report"] #v13ReportTools #v13Code{width:182px!important;min-width:0!important;height:30px!important;min-height:30px!important;font-size:12px!important}
+body[data-water-active-page="report"] #v13ReportTools #v13CodeLabel{white-space:nowrap;font-size:12px!important;min-width:0;display:flex;gap:4px;align-items:center}
+body[data-water-active-page="report"] #v13ReportTools #v13LocationFilters{gap:4px;flex-wrap:nowrap;min-width:0}
+body[data-water-active-page="report"] #v13LocationFilters .v13Loc{gap:3px;padding:0 4px;font-size:12px!important}
+body[data-water-active-page="report"] #v13LocationFilters .v13Loc select{width:75px!important;min-width:0!important;max-width:100px!important;font-size:12px!important}
+body[data-water-active-page="report"] #v13ReportTools #v13ClearFilters{height:30px!important;min-height:30px!important;padding:3px 7px!important;white-space:nowrap;font-size:12px!important}
+body[data-water-active-page="report"] #v13ReportTools #v13Search{width:112px!important;min-width:75px!important;height:30px!important;min-height:30px!important;font-size:12px!important}
+@media(min-width:1200px){
+ #c401Panel .c403Stats{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto;align-items:center}
+ #c401Panel .c403Stats>div{flex:0 0 auto!important;min-width:0!important;white-space:nowrap}
+ #c401Panel .c403Stat{font-size:12px!important;padding:5px 6px!important}
+ #c401Panel .reviewStatsTools{margin-left:auto;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:4px!important}
+ #c401Panel .u402Filters,body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v14ReplacementControls .v14Filters{flex-wrap:nowrap!important;gap:4px!important}
+ #c401Panel .u402Filters .f,body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v14ReplacementControls .v14Filters label{min-width:0!important}
+ body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v14SearchHost{min-width:90px!important}
+ body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v14ReplacementControls .v14Stats{flex-wrap:nowrap!important;overflow-x:auto}
+ body.webAdmin.webAdminV2.webCompact[data-water-active-page="history13"] #v14ReplacementControls .v14StatButtons{flex-wrap:nowrap!important;white-space:nowrap}
+ body[data-water-active-page="report"] #v13ReportTools{flex-wrap:nowrap!important;overflow-x:auto;gap:5px!important}
+ body[data-water-active-page="report"] #v13ReportTools>label,body[data-water-active-page="report"] #v13LocationFilters{flex:0 0 auto}
+}
+@media(max-width:1199px){body[data-water-active-page="report"] #v13ReportTools #v13LocationFilters{flex-wrap:wrap}}
+</style>
+
+<script id="waterH2FCalendarScript">
+(()=>{
+ 'use strict';
+ const ids=['mainMonth','a303Period','c401Period','rMonth','v13Period'];
+ for(const id of ids){
+  const source=document.getElementById(id);if(!source)continue;
+  const wrap=document.createElement('div');wrap.className='waterH2FCalendar';wrap.dataset.periodSource=id;
+  const mk=(title,suffix)=>{const label=document.createElement('label'),sel=document.createElement('select');sel.id=id+'H2F'+suffix;sel.setAttribute('aria-label',title);label.append(document.createTextNode(title+': '),sel);wrap.append(label);return sel;};
+  const year=mk('Năm','Year'),month=mk('Tháng','Month');
+  source.before(wrap);source.classList.add('waterH2FLegacy');source.tabIndex=-1;source.setAttribute('aria-hidden','true');
+  if(['c401Period','rMonth','v13Period'].includes(id))source.parentElement.classList.add('waterH2FPeriodHost');
+  const parse=v=>{const m=/^(0?[1-9]|1[0-2])\/(\d{4})$/.exec(v);return m?{year:m[2],month:m[1].padStart(2,'0')}:null;};
+  const entries=()=>Array.from(source.options).filter(o=>!o.disabled).map(o=>({value:o.value,label:o.text,parsed:parse(o.value)}));
+  const fill=(el,options,value)=>{const signature=JSON.stringify(options);if(el.dataset.h2fOptions!==signature){el.replaceChildren(...options.map(([v,t])=>new Option(t,v)));el.dataset.h2fOptions=signature;}el.value=value;};
+  function sync(){
+   const all=entries(),regular=all.filter(o=>o.parsed),special=all.filter(o=>!o.parsed&&o.value),cur=all.find(o=>o.value===source.value),selected=cur?.parsed;
+   const years=[...new Set(regular.map(o=>o.parsed.year))].sort().reverse();
+   const y=selected?.year||(cur?.value&&!cur.parsed?'@'+cur.value:'');
+   const ys=years.map(v=>[v,v]).concat(special.map(o=>['@'+o.value,o.label||o.value]));if(!y)ys.unshift(['','—']);
+   fill(year,ys,y);const ms=regular.filter(o=>o.parsed.year===y).sort((a,b)=>a.parsed.month.localeCompare(b.parsed.month));
+   fill(month,ms.length?ms.map(o=>[o.parsed.month,o.parsed.month]):[['','—']],selected?.month||'');
+   year.disabled=source.disabled||!all.some(o=>o.value);month.disabled=source.disabled||!ms.length;wrap.dataset.unassigned=String(y.startsWith('@'));
+  }
+  function commit(y,m){
+   if(source.disabled){sync();return;}
+   const all=entries(),current=source.value;let target;
+   if(y.startsWith('@'))target=all.find(o=>o.value===y.slice(1));
+   else{const ms=all.filter(o=>o.parsed?.year===y).sort((a,b)=>a.parsed.month.localeCompare(b.parsed.month));target=ms.find(o=>o.parsed.month===m)||ms.at(-1);}
+   if(!target){sync();return;}
+   source.value=target.value;sync();if(source.value!==current)source.dispatchEvent(new Event('change',{bubbles:true}));
+   schedule();
+  }
+  year.addEventListener('change',()=>commit(year.value,month.value));month.addEventListener('change',()=>commit(year.value,month.value));
+  let queued=false;function schedule(){if(queued)return;queued=true;queueMicrotask(()=>{queued=false;sync();});}
+  // Observe option/disabled updates plus direct value writes by existing controllers (including cancellation rollback).
+  new MutationObserver(schedule).observe(source,{childList:true,subtree:true,attributes:true,characterData:true});
+  for(const key of ['value','selectedIndex']){const d=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,key);if(d?.get&&d?.set)Object.defineProperty(source,key,{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,v);schedule();}});}
+  source.addEventListener('change',schedule);sync();
+ }
 })();
 </script>
 </body>
