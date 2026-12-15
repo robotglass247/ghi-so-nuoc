@@ -15,7 +15,7 @@
   };
 })();</script><script>(function(){window.R119_DIRECT_LOADER='R11.35_CACHE_BYPASS_R1129_PASS';const project=String(new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();try{if(project)localStorage.setItem('water_pwa_project',project);['water_progress_ui3','water_project_info_sheet_v2','water_project_row2','water_project_note_v1','water_project_image_v1'].forEach(k=>localStorage.removeItem(k));}catch(e){}if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw-pwa.js',{scope:'./'}).catch(function(){});}catch(e){}}})();</script>
 <meta name="water-build" content="879-speed3-app-test">
-<meta name="water-speed-build" content="SPEED_R7_APP_20261215">
+<meta name="water-speed-build" content="SPEED_R7_APP_20261215"><meta name="water-sync-build" content="SPEED_R8C_ND_TEST">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
@@ -1740,17 +1740,43 @@ function waterF24ALanes(rows){
  }
  return chunks.map((chunk,lane)=>({lane,chunk}));
 }
+// SPEED R8C: isolate a failed meter (including its OLD/NEW dependencies) from unrelated meters.
+// ND only. No new ACK type, no deletion of failed images, no cross-session persistent cache.
+const waterR8CHolds=new Map();
+const WATER_R8C_RETRY_MS=60000;
+function waterR8CKey(record){return String(waterF24RecordMeter(record)||'').trim().toUpperCase();}
+function waterR8CIsHeld(record,now=Date.now()){return (waterR8CHolds.get(waterR8CKey(record))||0)>now;}
+function waterR8CHold(payload,ids,runBlocked){
+ const until=Date.now()+WATER_R8C_RETRY_MS;
+ for(const r of payload){if(ids.has(String(r.clientId))){const k=waterR8CKey(r);waterR8CHolds.set(k,until);if(runBlocked)runBlocked.add(k);}}
+}
+function waterR8CPrune(now=Date.now()){for(const [k,until] of waterR8CHolds)if(until<=now)waterR8CHolds.delete(k);}
+function waterR8CRetryDelay(now=Date.now()){waterR8CPrune(now);return waterR8CHolds.size?Math.max(1500,Math.min(...waterR8CHolds.values())-now):1500;}
+function waterR8CAuthError(text){return /NO_SESSION|AUTH_REQUIRED|AUTH_SESSION_TIMEOUT|SESSION_EXPIRED|phiên đăng nhập|đăng nhập lại|nhân sự không hợp lệ/i.test(String(text||''));}
+// Read only enough eligible rows, not all queued image blobs.
+function waterR8CEligibleRows(limit,runBlocked){
+ waterR8CPrune();
+ if(!waterR8CHolds.size&&!runBlocked.size)return dbAll(limit);
+ return new Promise((resolve,reject)=>{
+  const out=[],now=Date.now();
+  const tx=db.transaction('queue','readonly'),req=tx.objectStore('queue').openCursor();
+  req.onsuccess=()=>{const c=req.result;if(!c||out.length>=limit){resolve(out);return;}
+   if(!waterR8CIsHeld(c.value,now)&&!runBlocked.has(waterR8CKey(c.value)))out.push(c.value);
+   if(out.length>=limit)resolve(out);else c.continue();};
+  req.onerror=()=>reject(req.error);tx.onabort=()=>reject(tx.error||new Error('Không đọc được hàng đợi.'));
+ });
+}
 // Durable queue deletion only for an ACK belonging to this lane and exact type.
 async function waterF24AAcceptLane(result,payload){
- const expected=new Map(payload.map(x=>[String(x.clientId),String(x.THAY_DONG_HO||'')])),seen=new Set(),errors=[];let ack=0;
+ const expected=new Map(payload.map(x=>[String(x.clientId),String(x.THAY_DONG_HO||'')])),seen=new Set(),confirmed=new Set(),errors=[];let ack=0;
  for(const r of Array.isArray(result.results)?result.results:[]){
   const id=String(r&&r.clientId||'');if(!expected.has(id)||seen.has(id)){errors.push('Backend trả ACK không thuộc lượt gửi hoặc trùng mã.');continue;}seen.add(id);
   if(r.ok!==true){errors.push(id+': '+String(r.error||'Không rõ lỗi'));continue;}
   if(String(r.THAY_DONG_HO||'')!==expected.get(id)){errors.push(id+': chưa có xác nhận đúng loại ảnh.');continue;}
-  await dbDelete(id);ack++;
+  await dbDelete(id);confirmed.add(id);ack++;
  }
  for(const id of expected.keys())if(!seen.has(id))errors.push(id+': thiếu ACK.');
- await updatePending();return {ack,errors};
+ await updatePending();return {ack,errors,failedIds:[...expected.keys()].filter(id=>!confirmed.has(id))};
 }
 async function syncQueue(options={}){
   const manualMode=!!(options&&options.manual);
@@ -1784,6 +1810,11 @@ async function syncQueue(options={}){
   const started=performance.now();
   let sent=0;
   let waves=0;
+  const ndR8C=waterF24CaptureEnabled();
+  // A manual retry may recheck held meters; auto retries cannot starve other meters.
+  if(ndR8C&&manualMode)waterR8CHolds.clear();
+  let lastR8CError='';
+  const runBlocked=new Set();
 
   try{
     const initial=await dbCount();
@@ -1797,10 +1828,10 @@ async function syncQueue(options={}){
       const remaining=await dbCount();
       if(!remaining)break;
 
-      let rows=await dbAll(TURBO_LANES*TURBO_BATCH_SIZE);
+      let rows=ndR8C?await waterR8CEligibleRows(TURBO_LANES*TURBO_BATCH_SIZE,runBlocked):await dbAll(TURBO_LANES*TURBO_BATCH_SIZE);
       // Held typed evidence must not block unrelated regular uploads.
       if(rows.some(r=>r.THAY_DONG_HO)&&!(window.WaterReplacementV13&&window.WaterReplacementV13.ready())){
-        rows=(await dbAll()).filter(r=>!r.THAY_DONG_HO).slice(0,TURBO_LANES*TURBO_BATCH_SIZE);
+        rows=(await dbAll()).filter(r=>!r.THAY_DONG_HO&&(!ndR8C||(!waterR8CIsHeld(r)&&!runBlocked.has(waterR8CKey(r))))).slice(0,TURBO_LANES*TURBO_BATCH_SIZE);
         if(!rows.length)throw new Error('Ảnh OLD/NEW đang giữ trong Chờ; Backend chưa kích hoạt.');
       }
       if(!rows.length)break;
@@ -1835,13 +1866,19 @@ async function syncQueue(options={}){
       const submittedIds=new Set(ready.flatMap(x=>x.payload).map(x=>String(x.clientId)));
       let ackThisWave=0;
 
-      for(const s of settled){
+      for(let laneIndex=0;laneIndex<settled.length;laneIndex++){
+        const s=settled[laneIndex],payload=ready[laneIndex].payload;
         if(s.status==='rejected'){
           errors.push(String(s.reason&&s.reason.message||s.reason));
+          if(ndR8C)waterR8CHold(payload,new Set(payload.map(r=>String(r.clientId))),runBlocked);
           continue;
         }
 
-        if(fastND){ackThisWave+=s.value.ack;sent+=s.value.ack;errors.push(...s.value.errors);continue;}
+        if(fastND){
+          ackThisWave+=s.value.ack;sent+=s.value.ack;errors.push(...s.value.errors);
+          if(ndR8C)waterR8CHold(payload,new Set(s.value.failedIds),runBlocked);
+          continue;
+        }
         const result=s.value;
         const results=Array.isArray(result.results)?result.results:[];
 
@@ -1861,11 +1898,16 @@ async function syncQueue(options={}){
 
       await updatePending();
 
-      if(!ackThisWave){
-        throw new Error(errors[0]||'SPEED3 không xác nhận ảnh nào.');
-      }
-      if(errors.length){
-        throw new Error('Đã nhận '+ackThisWave+' ảnh; ảnh chưa ACK vẫn giữ trong Chờ. '+errors[0]);
+      if(ndR8C&&errors.length){
+        // Authentication/system-wide identity failures should stop rather than flood the server.
+        if(errors.some(waterR8CAuthError))throw new Error(errors.find(waterR8CAuthError));
+        lastR8CError=errors[0];
+        byId('syncStatus').textContent='SPEED3 đang đồng bộ · ảnh chưa ACK giữ trong Chờ; tiếp tục ảnh khác. '+lastR8CError;
+        // Fail closed if the response was malformed but no group could be isolated.
+        if(!ackThisWave&&!waterR8CHolds.size)throw new Error(lastR8CError);
+      }else{
+        if(!ackThisWave)throw new Error(errors[0]||'SPEED3 không xác nhận ảnh nào.');
+        if(errors.length)throw new Error('Đã nhận '+ackThisWave+' ảnh; ảnh chưa ACK vẫn giữ trong Chờ. '+errors[0]);
       }
 
       // Nhường giao diện/camera một nhịp trước wave tiếp theo.
@@ -1882,8 +1924,8 @@ async function syncQueue(options={}){
         '✓ SPEED3 ĐÃ GỬI HẾT '+sent+' ẢNH · '+seconds.toFixed(1)+' giây · '+
         (rate?rate.toFixed(2)+' giây/ảnh':'Chờ = 0');
     }else{
-      byId('syncStatus').textContent='SPEED3 tạm dừng · còn '+remaining+' ảnh an toàn trong Chờ.';
-      if(navigator.onLine)scheduleAutoSync(1500);
+      byId('syncStatus').textContent='SPEED3 tạm dừng · còn '+remaining+' ảnh an toàn trong Chờ.'+(lastR8CError?' '+lastR8CError:'');
+      if(navigator.onLine)scheduleAutoSync(ndR8C?waterR8CRetryDelay():1500);
     }
 
   }catch(e){
