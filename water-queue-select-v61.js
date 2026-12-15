@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const BUILD='water-queue-select-v63-speed-r8d-diag';
+  const BUILD='water-queue-select-v63-speed-r8d1-diag';
   const project=String(window.WATER_PROJECT_ID||new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
   const storeKey='water_queue_reject_v4:'+project;
   const lockName='water_queue_review_v4:'+project;
@@ -143,8 +143,8 @@
   function setMessage(text,kind){const e=$('waterQueueMessageV4');if(!e)return;if(e.textContent!==text)e.textContent=text;e.dataset.kind=kind||'wait';}
   function friendlyStatus(raw){
     const error=statusError(raw);
-    if(error){const f=classify(error.error,error.meter);return {text:'Đồng hồ '+error.meter+': '+f.title+'. Xem tại XÓA ẢNH CHỜ.',kind:'error'};}
-    if(/Lỗi SPEED3|NO_SESSION|AUTH_SESSION_TIMEOUT/i.test(raw)){const f=classify(raw);return {text:f.title+'. '+f.help+' Xem chi tiết tại XÓA ẢNH CHỜ.',kind:'error'};}
+    if(error){const f=classify(error.error,error.meter);return {text:'Đồng hồ '+error.meter+': '+f.title+'. Xem tại ẢNH CHỜ.',kind:'error'};}
+    if(/Lỗi SPEED3|NO_SESSION|AUTH_SESSION_TIMEOUT/i.test(raw)){const f=classify(raw);return {text:f.title+'. '+f.help+' Xem chi tiết tại ẢNH CHỜ.',kind:'error'};}
     if(/Đã xóa/i.test(raw))return {text:raw,kind:'ok'};
     if(/ĐÃ GỬI HẾT|ĐÃ ĐỒNG BỘ/i.test(raw))return {text:'Đã đồng bộ ảnh thành công.',kind:'ok'};
     if(/OFFLINE|mất mạng/i.test(raw))return {text:'Chưa có mạng. Ảnh được lưu an toàn trong Chờ và sẽ tự đồng bộ khi có mạng.',kind:'wait'};
@@ -158,7 +158,7 @@
     const status=$('syncStatus');if(!status)return false;
     if($('waterQueueActionsV4'))return true;
     putStyle();const msg=element('div');msg.id='waterQueueMessageV4';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');status.before(msg);
-    const actions=element('div');actions.id='waterQueueActionsV4';const b=button('XÓA ẢNH CHỜ','',openPanel);b.id='discardInvalidQrBtn';
+    const actions=element('div');actions.id='waterQueueActionsV4';const b=button('ẢNH CHỜ','',openPanel);b.id='discardInvalidQrBtn';
     actions.append(b);msg.after(actions);status.style.setProperty('display','none','important');
     statusObserver=new MutationObserver(readStatus);statusObserver.observe(status,{childList:true,characterData:true,subtree:true});readStatus();return true;
   }
@@ -168,13 +168,13 @@
     if(panel||opening)return;opening=true;
     try{
       activeDb();stopTimer();selection.clear();
-      panel=element('div');panel.id='waterQueuePanelV4';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Xóa ảnh chờ');
-      const card=element('div','wqcard'),header=element('div','wqheader');header.append(element('span','','KIỂM TRA ẢNH CHỜ · R8D'));
+      panel=element('div');panel.id='waterQueuePanelV4';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Danh sách ảnh chờ');
+      const card=element('div','wqcard'),header=element('div','wqheader');header.append(element('span','','DANH SÁCH ẢNH CHỜ · R8D1'));
       const info=element('div','wqinfo');info.id='wqInfoV4';const list=element('div','wqlist');list.id='wqListV4';const footer=element('div','wqfoot');
       const refresh=button('KIỂM TRA ẢNH CHỜ','',()=>checkPending(true));refresh.id='wqCheckV6';
       const selected=button('XÓA ĐÃ CHỌN (0)','wqdelete',()=>deleteRows(false));selected.id='wqSelectedV4';const all=button('XÓA HẾT ẢNH LỖI','wqdelete',()=>deleteRows(true));all.id='wqAllV4';
       const close=button('ĐÓNG','wqclose',closePanel);footer.append(selected,all,refresh,close);card.append(header,info,list,footer);panel.append(card);document.body.append(panel);lastBusy=isSyncing()||isCapturing();await refreshPanel();if(panel)await checkPending(false);
-    }catch(e){closePanel();setMessage('Không mở được danh sách ảnh chờ: '+str(e.message),'error');}finally{opening=false;if(!panel)resume();}
+    }catch(e){closePanel();const msg='Không mở được danh sách ảnh chờ: '+str(e.message);setMessage(msg,'error');if(typeof toast==='function')toast(msg,4500);}finally{opening=false;if(!panel)resume();}
   }
   // On opening, verify unclassified rows using the same SPEED3 transport, once.
   // Unknown / network / auth failures never become deletable without a specific rejection.
@@ -206,14 +206,14 @@
       const others=rows.filter(r=>!isRemovable(r));const retry=others.filter(r=>issue(r)).length;const unknown=others.length-retry;
       $('wqInfoV4').textContent='Chờ: '+rows.length+' · Ảnh lỗi có thể xóa: '+visibleRows.length+' · Giữ lại: '+others.length+(retry?' · Lỗi có thể khắc phục: '+retry:'')+(unknown?' · Chưa xác minh: '+unknown:'')+(checkRunning||isSyncing()||isCapturing()?'. Đang có tác vụ, chưa thể xóa.':'. Chỉ xóa ảnh lỗi đã chọn trên thiết bị này.');
       const list=$('wqListV4');releasePreviews();list.replaceChildren();
-      if(!visibleRows.length)list.append(element('div','wqempty',rows.length?'Chưa có ảnh được xác định lỗi cần chụp lại. Bấm KIỂM TRA ẢNH CHỜ khi có mạng để kiểm tra lại; ảnh chưa xác minh vẫn được giữ nguyên.':'Không còn ảnh trong Chờ.'));
+      if(!rows.length)list.append(element('div','wqempty','Không còn ảnh trong Chờ.'));
       for(const r of visibleRows){
         const f=issue(r),id=str(r.clientId),row=element('label','wqrow');const check=element('input');check.type='checkbox';check.checked=selection.has(id);check.onchange=()=>{if(check.checked)selection.add(id);else selection.delete(id);updateButtons();};
         const img=element('img');img.alt='Ảnh đồng hồ';if(r.image instanceof Blob&&r.image.size){const u=URL.createObjectURL(r.image);previewUrls.push(u);img.src=u;}
         const body=element('div','wqbody');body.append(element('div','wqmeter',str(r.meter)||'Không có mã đồng hồ'),element('div','wqreason',f.title),element('div','wqsmall',f.help));
         appendDiagnostic(body,r,f);row.append(check,img,body);list.append(row);
       }
-      if(others.length){const extra=element('div','wqempty','Ảnh được giữ lại ('+others.length+'): ảnh chưa xác minh hoặc lỗi có thể khắc phục, không thuộc lệnh Xóa hết ảnh lỗi.');list.append(extra);for(const r of others){const f=issue(r),row=element('div','wqrow'),body=element('div','wqbody');body.append(element('div','wqmeter',str(r.meter)||'Không có mã đồng hồ'),element('div','wqreason',f?f.title:'Chưa xác minh'),element('div','wqsmall',f?f.help:'Giữ nguyên ảnh; chưa có thông tin lỗi.'));appendDiagnostic(body,r,f);row.append(body);list.append(row);}}
+      if(others.length){const extra=element('div','wqempty','Ảnh được giữ lại ('+others.length+'): ảnh chưa xác minh hoặc lỗi có thể khắc phục, không thuộc lệnh Xóa hết ảnh lỗi.');list.append(extra);for(const r of others){const f=issue(r),row=element('div','wqrow'),body=element('div','wqbody');body.append(element('div','wqmeter',str(r.meter)||'Không có mã đồng hồ'),element('div','wqreason',f?f.title:'Chưa xác minh'),element('div','wqsmall',f?f.help:'Giữ nguyên ảnh; chưa có thông tin lỗi.'));appendDiagnostic(body,r,f);const img=element('img');img.alt='Ảnh đồng hồ';if(r.image instanceof Blob&&r.image.size){const u=URL.createObjectURL(r.image);previewUrls.push(u);img.src=u;}row.append(img,body);list.append(row);}}
       updateButtons();
     }catch(e){if(panel){$('wqInfoV4').textContent='Không đọc được danh sách: '+str(e.message);visibleRows=[];selection.clear();updateButtons();}}finally{refreshing=false;}
   }
@@ -271,7 +271,8 @@
       deleting=false;closePanel();const raw=$('syncStatus');if(raw)raw.textContent='✓ Đã xóa '+result.removed.length+' ảnh lỗi trong Chờ.';setMessage('Đã xóa '+result.removed.length+' ảnh lỗi. Có thể chụp lại bằng QR hiện tại.','ok');
     }catch(e){deleting=false;if(panel){$('wqInfoV4').textContent=str(e.message);updateButtons();}else setMessage(str(e.message),'error');}finally{deleting=false;}
   }
-  function start(){if(!project)return;readFailureStore();if(!mount()){setTimeout(start,200);return;}setInterval(()=>{if(panel&&!deleting){const busy=checkRunning||isSyncing()||isCapturing();if(lastBusy!==busy){lastBusy=busy;refreshPanel();}updateButtons();}},400);window.addEventListener('storage',e=>{if(e.key===storeKey){readFailureStore();if(panel&&!deleting)refreshPanel();}});}
+  function labelReviewButtons(){for(const id of ['waterClearPendingBtn','discardInvalidQrBtn']){const b=$(id);if(b&&b.textContent!=='ẢNH CHỜ')b.textContent='ẢNH CHỜ';if(b&&b.getAttribute('aria-label')!=='Xem danh sách ảnh chờ')b.setAttribute('aria-label','Xem danh sách ảnh chờ');}}
+  function start(){if(!project)return;readFailureStore();if(!mount()){setTimeout(start,200);return;}labelReviewButtons();setInterval(()=>{labelReviewButtons();if(panel&&!deleting){const busy=checkRunning||isSyncing()||isCapturing();if(lastBusy!==busy){lastBusy=busy;refreshPanel();}updateButtons();}},400);window.addEventListener('storage',e=>{if(e.key===storeKey){readFailureStore();if(panel&&!deleting)refreshPanel();}});}
   // V6.1: the existing three-button row has its own visible button.
   // Route BOTH entry points to the selective panel, before any legacy document listener.
   function handleReviewClick(e){
