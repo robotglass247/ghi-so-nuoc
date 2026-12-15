@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const BUILD='water-queue-select-v63-20261210';
+  const BUILD='water-queue-select-v63-speed-r8d-diag';
   const project=String(window.WATER_PROJECT_ID||new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
   const storeKey='water_queue_reject_v4:'+project;
   const lockName='water_queue_review_v4:'+project;
@@ -38,7 +38,26 @@
   function rememberFailure(id,record,message){
     if(!id)return;
     const c=classify(message,record&&record.meter);
-    failures.set(id,Object.assign(c,{time:Date.now(),...captureMeta(record||{})}));
+    const prev=failures.get(id)||{};
+    failures.set(id,Object.assign(c,{time:Date.now(),attempts:Number(prev.attempts)||0,detail:safeDetail(message,record),...captureMeta(record||{})}));
+  }
+  // Diagnostic only: no token, image payload or session credential in the UI/store.
+  function safeDetail(message,record){
+    let v=str(message);
+    const token=str(record&&record.token);if(token)v=v.split(token).join('[ẩn]');
+    return v.replace(/(data:image\/[^,\s]+,)[A-Za-z0-9+/=]+/gi,'[ảnh]').replace(/((?:token|session(?:id|token)?|password|authorization)\s*[=:]\s*)[^\s,;]+/gi,'$1[ẩn]').slice(0,600);
+  }
+  function transportFailure(id,r,message,kind){
+    rememberFailure(id,r,message);
+    const f=failures.get(id);if(f){f.removable=false;f.kind=kind||'RETRY';f.title='Chưa xác nhận đồng bộ';f.help='Giữ nguyên ảnh và thử đồng bộ lại.';}
+  }
+  function appendDiagnostic(body,r,f){
+    const kind=str(r.THAY_DONG_HO)||'Ghi số thường';
+    const date=new Date(r.capturedAt);
+    body.append(element('div','wqsmall','Loại: '+kind+' · '+(Number.isFinite(date.getTime())?date.toLocaleString('vi-VN'):'Chưa rõ thời gian')+' · '+Math.round((r.image&&r.image.size||0)/1024)+' KB'));
+    body.append(element('div','wqsmall','ID ảnh: '+str(r.clientId)));
+    body.append(element('div','wqsmall','Số lần gửi ghi nhận từ R8D: '+(f&&f.attempts||0)));
+    body.append(element('div','wqsmall','Chi tiết: '+(f&&f.detail||'Chưa có lỗi gốc; bấm KIỂM TRA ẢNH CHỜ để thử lại.')));
   }
   function matchingFailure(r){
     const f=failures.get(str(r.clientId));
@@ -65,15 +84,29 @@
     if(typeof syncQueue!=='function'||typeof turboSendBatch!=='function'||typeof dbAll!=='function')return false;
     const baseSend=turboSendBatch, baseSync=syncQueue;
     turboSendBatch=async function(payload,lane){
-      const result=await baseSend.apply(this,arguments);
+      const byId=new Map((payload||[]).map(r=>[str(r.clientId),r]));
       try{
         readFailureStore();
-        const byId=new Map((payload||[]).map(r=>[str(r.clientId),r]));
+        for(const [id,r] of byId){const prev=failures.get(id)||{};transportFailure(id,r,'Đang gửi; chưa có xác nhận.','SENDING');failures.get(id).attempts=(Number(prev.attempts)||0)+1;}
+        saveFailureStore();
+      }catch(e){console.warn('[WATER QUEUE] Cannot record attempt',e);}
+      let result;
+      try{result=await baseSend.apply(this,arguments);}
+      catch(error){
+        try{readFailureStore();for(const [id,r] of byId)transportFailure(id,r,error&&error.message||error);saveFailureStore();}catch(e){console.warn('[WATER QUEUE] Cannot record transport error',e);}
+        throw error;
+      }
+      try{
+        readFailureStore();
+        const seen=new Set();
         for(const r of (Array.isArray(result&&result.results)?result.results:[])){
-          const id=str(r&&r.clientId);if(!id||!byId.has(id))continue;
-          if(r.ok===true)failures.delete(id);
-          else if(r.ok===false||r.error)rememberFailure(id,byId.get(id),r.error||'');
+          const id=str(r&&r.clientId);if(!id||!byId.has(id)||seen.has(id))continue;seen.add(id);
+          const item=byId.get(id);
+          if(r.ok===true&&str(r.THAY_DONG_HO)===str(item.THAY_DONG_HO))failures.delete(id);
+          else if(r.ok===true)transportFailure(id,item,'ACK không khớp loại ảnh OLD/NEW.');
+          else rememberFailure(id,item,r.error||'Backend không xác nhận ảnh.');
         }
+        for(const [id,item] of byId)if(!seen.has(id))transportFailure(id,item,'Backend không trả ACK cho ID ảnh này.');
         saveFailureStore();
       }catch(e){console.warn('[WATER QUEUE] Cannot record result',e);}
       return result;
@@ -136,7 +169,7 @@
     try{
       activeDb();stopTimer();selection.clear();
       panel=element('div');panel.id='waterQueuePanelV4';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Xóa ảnh chờ');
-      const card=element('div','wqcard'),header=element('div','wqheader');header.append(element('span','','ẢNH CHỜ KHÔNG ĐỦ ĐIỀU KIỆN'));
+      const card=element('div','wqcard'),header=element('div','wqheader');header.append(element('span','','KIỂM TRA ẢNH CHỜ · R8D'));
       const info=element('div','wqinfo');info.id='wqInfoV4';const list=element('div','wqlist');list.id='wqListV4';const footer=element('div','wqfoot');
       const refresh=button('KIỂM TRA ẢNH CHỜ','',()=>checkPending(true));refresh.id='wqCheckV6';
       const selected=button('XÓA ĐÃ CHỌN (0)','wqdelete',()=>deleteRows(false));selected.id='wqSelectedV4';const all=button('XÓA HẾT ẢNH LỖI','wqdelete',()=>deleteRows(true));all.id='wqAllV4';
@@ -178,9 +211,9 @@
         const f=issue(r),id=str(r.clientId),row=element('label','wqrow');const check=element('input');check.type='checkbox';check.checked=selection.has(id);check.onchange=()=>{if(check.checked)selection.add(id);else selection.delete(id);updateButtons();};
         const img=element('img');img.alt='Ảnh đồng hồ';if(r.image instanceof Blob&&r.image.size){const u=URL.createObjectURL(r.image);previewUrls.push(u);img.src=u;}
         const body=element('div','wqbody');body.append(element('div','wqmeter',str(r.meter)||'Không có mã đồng hồ'),element('div','wqreason',f.title),element('div','wqsmall',f.help));
-        const d=new Date(r.capturedAt);if(Number.isFinite(d.getTime()))body.append(element('div','wqsmall',d.toLocaleString('vi-VN')));row.append(check,img,body);list.append(row);
+        appendDiagnostic(body,r,f);row.append(check,img,body);list.append(row);
       }
-      if(others.length){const extra=element('div','wqempty','Ảnh được giữ lại ('+others.length+'): ảnh chưa xác minh hoặc lỗi có thể khắc phục, không thuộc lệnh Xóa hết ảnh lỗi.');list.append(extra);for(const r of others.filter(r=>issue(r))){const f=issue(r),row=element('div','wqrow'),body=element('div','wqbody');body.append(element('div','wqmeter',str(r.meter)||'Không có mã đồng hồ'),element('div','wqreason',f.title),element('div','wqsmall',f.help));row.append(body);list.append(row);}}
+      if(others.length){const extra=element('div','wqempty','Ảnh được giữ lại ('+others.length+'): ảnh chưa xác minh hoặc lỗi có thể khắc phục, không thuộc lệnh Xóa hết ảnh lỗi.');list.append(extra);for(const r of others){const f=issue(r),row=element('div','wqrow'),body=element('div','wqbody');body.append(element('div','wqmeter',str(r.meter)||'Không có mã đồng hồ'),element('div','wqreason',f?f.title:'Chưa xác minh'),element('div','wqsmall',f?f.help:'Giữ nguyên ảnh; chưa có thông tin lỗi.'));appendDiagnostic(body,r,f);row.append(body);list.append(row);}}
       updateButtons();
     }catch(e){if(panel){$('wqInfoV4').textContent='Không đọc được danh sách: '+str(e.message);visibleRows=[];selection.clear();updateButtons();}}finally{refreshing=false;}
   }
