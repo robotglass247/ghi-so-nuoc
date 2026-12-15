@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const BUILD='water-queue-select-v63-speed-r8d1-diag';
+  const BUILD='water-queue-select-v63-speed-r8f-recovery';
   const project=String(window.WATER_PROJECT_ID||new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
   const storeKey='water_queue_reject_v4:'+project;
   const lockName='water_queue_review_v4:'+project;
@@ -23,6 +23,7 @@
     if(/Thiếu Client ID\s*\/\s*mã\s*\/\s*token|QR hoặc mã lần chụp không hợp lệ/i.test(s))return {kind:'DATA',title:'Dữ liệu QR của ảnh không đầy đủ',help:'Quét mã QR hợp lệ và chụp lại.',removable:true};
     if(/Trùng mã đồng hồ trong danh mục/i.test(s))return {kind:'DUPLICATE',title:'Mã đồng hồ bị trùng trong danh mục',help:'Liên hệ quản lý sửa danh mục; giữ ảnh để đồng bộ lại.',removable:false};
     if(/Nhân sự không hợp lệ/i.test(s))return {kind:'STAFF',title:'Thông tin nhân sự không hợp lệ',help:'Kiểm tra tài khoản hoặc liên hệ quản lý; giữ ảnh để đồng bộ lại.',removable:false};
+    if(/F24_PROTECTED_READING/i.test(s))return {kind:'PROTECTED',title:'Dữ liệu kỳ đang được bảo vệ',help:'Kiểm tra yêu cầu chụp lại; không xóa ảnh.',removable:false};
     if(/NO_SESSION|AUTH_REQUIRED|AUTH_SESSION_TIMEOUT|SESSION_EXPIRED|phiên đăng nhập|đăng nhập lại/i.test(s))return {kind:'AUTH',title:'Cần đăng nhập lại',help:'Đăng nhập lại rồi đồng bộ. Không cần xóa ảnh.',removable:false};
     if(/chưa ACK|timeout|máy chủ đang|offline|network|failed to fetch|mất kết nối/i.test(s))return {kind:'RETRY',title:'Chưa xác nhận đồng bộ',help:'Kiểm tra mạng và thử lại. Giữ nguyên ảnh.',removable:false};
     return {kind:'UNKNOWN',title:'Hệ thống chưa tiếp nhận ảnh',help:'Thử đồng bộ lại; nếu vẫn lỗi, liên hệ quản lý.',removable:false};
@@ -56,8 +57,44 @@
     const date=new Date(r.capturedAt);
     body.append(element('div','wqsmall','Loại: '+kind+' · '+(Number.isFinite(date.getTime())?date.toLocaleString('vi-VN'):'Chưa rõ thời gian')+' · '+Math.round((r.image&&r.image.size||0)/1024)+' KB'));
     body.append(element('div','wqsmall','ID ảnh: '+str(r.clientId)));
+    body.append(element('div','wqsmall','Liên kết chụp lại: '+(str(r.replaceClientId)||'(trống)')));
+    body.append(element('div','wqsmall','Liên kết NEW: '+(str(r.afterReplacementClientId)||'(trống)')));
+    if(recoveryEligibleR8F(r))appendRecoveryR8F(body,r);
     body.append(element('div','wqsmall','Số lần gửi ghi nhận từ R8D: '+(f&&f.attempts||0)));
     body.append(element('div','wqsmall','Chi tiết: '+(f&&f.detail||'Chưa có lỗi gốc; bấm KIỂM TRA ẢNH CHỜ để thử lại.')));
+  }
+  // R8F: one known ND TEST record, explicit operator confirmation only.
+  // Never modify bytes, QR, capture time, staff, clientId or delete a record.
+  const recoveryR8F=Object.freeze({id:'CT1.12A05_1797326196145_sfndhu9msdk',meter:'CT1.12A05',target:'CT1.12A05_1797068434470_tlypkxlwai',ms:1797326196145,staff:'ADMIN'});
+  function recoveryActorR8F(){
+    try{const s=JSON.parse(sessionStorage.getItem('water_auth_v3_ND')||'null');return s&&s.sessionToken&&s.staff?str(s.staff.ma||s.staff.code||s.staff.staffCode).toUpperCase():'';}catch(e){return '';}
+  }
+  function recoveryEligibleR8F(r){
+    return !!r&&project==='ND'&&recoveryActorR8F()===recoveryR8F.staff&&str(r.staff).toUpperCase()===recoveryR8F.staff&&str(r.clientId)===recoveryR8F.id&&str(r.meter).toUpperCase()===recoveryR8F.meter&&Date.parse(r.capturedAt)===recoveryR8F.ms&&!str(r.THAY_DONG_HO)&&!str(r.replaceClientId)&&!str(r.afterReplacementClientId)&&!!str(r.token)&&r.image instanceof Blob&&r.image.size===61275;
+  }
+  function linkRecoveryR8F(){return new Promise((resolve,reject)=>{
+    const d=activeDb(),tx=d.transaction('queue','readwrite'),store=tx.objectStore('queue'),req=store.get(recoveryR8F.id);let reason='';
+    req.onsuccess=()=>{
+      const r=req.result;
+      if(!recoveryEligibleR8F(r)){reason='Ảnh hoặc phiên đăng nhập đã thay đổi; không sửa.';tx.abort();return;}
+      store.put(Object.assign({},r,{replaceClientId:recoveryR8F.target}));
+    };
+    tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||Error('Không lưu được liên kết.'));tx.onabort=()=>reject(Error(reason||'Không lưu được liên kết.'));
+  });}
+  function appendRecoveryR8F(body,r){
+    const area=element('div','wqsmall');const b=button('GẮN YÊU CẦU CHỤP LẠI (ND TEST)','',()=>{
+      if(deletionBlocked())return;
+      area.replaceChildren(element('div','','Chỉ xác nhận nếu ảnh này thực sự được chụp để thay ảnh CT1.12A05 kỳ 12/2026 theo yêu cầu quản lý. Không dùng cho lần thay đồng hồ OLD/NEW.'));
+      const yes=button('XÁC NHẬN GẮN LIÊN KẾT','',async()=>{
+        if(deletionBlocked()||!panel)return;
+        checkRunning=true;stopTimer();updateButtons();yes.disabled=true;
+        let saved=false,err='';
+        try{const ok=await withLock(()=>{if(!panel||isSyncing()||isCapturing())return false;return linkRecoveryR8F();});if(!ok)throw Error('Đang có tác vụ khác, chưa sửa ảnh.');saved=true;}
+        catch(e){err=str(e&&e.message||e);}
+        finally{checkRunning=false;if(panel){await refreshPanel();updateButtons();if($('wqInfoV4'))$('wqInfoV4').textContent=saved?'Đã gắn liên kết trên máy. Bấm KIỂM TRA ẢNH CHỜ để gửi lại; Backend vẫn kiểm tra điều kiện bảo vệ.':err;}else resume();}
+      });
+      const no=button('HỦY','',()=>refreshPanel());area.append(yes,no);
+    });area.append(b);body.append(area);
   }
   function matchingFailure(r){
     const f=failures.get(str(r.clientId));
@@ -169,7 +206,7 @@
     try{
       activeDb();stopTimer();selection.clear();
       panel=element('div');panel.id='waterQueuePanelV4';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Danh sách ảnh chờ');
-      const card=element('div','wqcard'),header=element('div','wqheader');header.append(element('span','','DANH SÁCH ẢNH CHỜ · R8D1'));
+      const card=element('div','wqcard'),header=element('div','wqheader');header.append(element('span','','DANH SÁCH ẢNH CHỜ · R8F'));
       const info=element('div','wqinfo');info.id='wqInfoV4';const list=element('div','wqlist');list.id='wqListV4';const footer=element('div','wqfoot');
       const refresh=button('KIỂM TRA ẢNH CHỜ','',()=>checkPending(true));refresh.id='wqCheckV6';
       const selected=button('XÓA ĐÃ CHỌN (0)','wqdelete',()=>deleteRows(false));selected.id='wqSelectedV4';const all=button('XÓA HẾT ẢNH LỖI','wqdelete',()=>deleteRows(true));all.id='wqAllV4';
