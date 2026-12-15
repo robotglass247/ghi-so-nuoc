@@ -1,9 +1,11 @@
 (function(){
   'use strict';
 
-  const BUILD='water-progress-authority-v3-staff-select-fix';
+  const BUILD='water-progress-authority-v4-speed-r7';
   const BACKEND='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
-  const POLL_MS=4000;
+  const POLL_MS=20000;
+  const REQUEST_TIMEOUT_MS=25000;
+  let cleanupRequest=null, lastRequest=0, refreshTimer=null, failures=0;
 
   let snapshot=null;
   let staffSnapshot=null;
@@ -77,10 +79,12 @@
     }catch(e){}
   }
   function hidden(f,n,v){const i=document.createElement('input');i.type='hidden';i.name=n;i.value=String(v==null?'':v);f.appendChild(i);}
-  function request(){
+  function request(force=false){
     const project=pid();
-    if(!project||busy||navigator.onLine===false)return;
-    busy=true;
+    if(!project||busy||navigator.onLine===false||document.hidden||!document.body)return;
+    if(!force && Date.now()-lastRequest<Math.min(120000,POLL_MS*Math.max(1,failures)))return;
+    if(!window.WATER_AUTH_OK)return;
+    busy=true;lastRequest=Date.now();
     const id='auth_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
     requestId=id;
     const target='waterProgressAuthority_'+Date.now();
@@ -88,15 +92,17 @@
     const form=document.createElement('form');form.method='POST';form.action=BACKEND;form.target=target;form.style.display='none';
     hidden(form,'api','uistate');hidden(form,'project',project);hidden(form,'projectId',project);hidden(form,'period',periodNow());hidden(form,'requestId',id);
     document.body.appendChild(form);
-    try{form.submit();}catch(e){busy=false;try{form.remove();iframe.remove();}catch(_e){}return;}
-    setTimeout(function(){try{form.remove();iframe.remove();}catch(e){}if(requestId===id){busy=false;requestId='';}},7000);
+    const timer=setTimeout(function(){if(requestId===id){failures++;cleanupRequest();}},REQUEST_TIMEOUT_MS);
+    cleanupRequest=function(){clearTimeout(timer);try{form.remove();iframe.remove();}catch(e){}if(requestId===id){busy=false;requestId='';}cleanupRequest=null;};
+    try{form.submit();}catch(e){failures++;cleanupRequest();}
   }
   window.addEventListener('message',function(ev){
     const d=ev&&ev.data;
     if(!d||typeof d!=='object'||d.type!=='WATER_UI_STATE'||d.requestId!==requestId)return;
+    try{const u=new URL(ev.origin);if(u.protocol!=='https:'||(u.hostname!=='script.google.com'&&!u.hostname.endsWith('-script.googleusercontent.com')))return;}catch(e){return;}
     snapshot=d.progress||null;
     staffSnapshot=Array.isArray(d.staff)?d.staff:null;
-    busy=false;requestId='';
+    failures=0;if(cleanupRequest)cleanupRequest();
     applyProgress();
     applyStaff(false);
   });
@@ -107,15 +113,16 @@
         if(typeof staffList!=='undefined' && (!staffList||!staffList.length) && typeof loadLocalStaffFirst==='function') loadLocalStaffFirst();
         if(force && document.getElementById('debug')) document.getElementById('debug').textContent='Đang cập nhật nhân sự từ dữ liệu dự án '+pid()+'...';
       }catch(e){}
-      request();
+      request(force===true);
       setTimeout(function(){applyStaff(false);},250);
     };
     try{window.loadStaff=projectLoadStaff;}catch(e){}
     try{loadStaff=projectLoadStaff;}catch(e){}
-    window.refreshWaterProjectStaff=function(){lastStaffSignature='';request();};
+    window.refreshWaterProjectStaff=function(){lastStaffSignature='';request(true);};
   }
 
-  const obs=new MutationObserver(function(){applyProgress();});
+  let paintPending=false;
+  const obs=new MutationObserver(function(){if(paintPending||document.hidden)return;paintPending=true;requestAnimationFrame(function(){paintPending=false;applyProgress();});});
   function startObserver(){
     const root=document.body||document.documentElement;
     if(root)obs.observe(root,{subtree:true,childList:true,characterData:true});
@@ -123,8 +130,10 @@
   startObserver();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){installProjectStaffLoader();setTimeout(request,100);});
   else installProjectStaffLoader();
-  setInterval(applyProgress,250);
+  function soon(){clearTimeout(refreshTimer);refreshTimer=setTimeout(function(){if(busy){soon();return;}request(true);},1200);}
   setInterval(request,POLL_MS);
+  window.addEventListener('WATER_AUTH_OK',soon);
+  window.addEventListener('message',function(ev){const d=ev.data;if(!d||d.ok!==true||!['WATER_UPLOAD_RESULT','WATER_TURBO_UPLOAD_RESULT'].includes(d.type))return;try{const u=new URL(ev.origin);if(u.protocol==='https:'&&(u.hostname==='script.google.com'||u.hostname.endsWith('-script.googleusercontent.com')))soon();}catch(e){}});
   setTimeout(request,200);
   window.addEventListener('online',function(){setTimeout(request,100);});
   window.addEventListener('pageshow',function(){setTimeout(request,100);});

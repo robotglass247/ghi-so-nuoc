@@ -1,7 +1,9 @@
 (function(){
   'use strict';
 
-  const BUILD='water-auth-login-v3-change-password-tab-session';
+  const BUILD='water-auth-login-v3-speed-r7';
+  let startupPending=true;
+  let staffRefreshPromise=null;
   const BACKEND='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
   const SESSION_PREFIX='water_auth_v3_';
   const STAFF_CACHE_PREFIX='water_auth_staff_v3_';
@@ -67,7 +69,9 @@
       });
 
       let done=false;
+      let timer=null;
       const clean=function(){
+        if(timer!==null)clearTimeout(timer);
         window.removeEventListener('message',onMessage);
         try{form.remove();}catch(e){}
         setTimeout(function(){try{frame.remove();}catch(e){}},50);
@@ -85,13 +89,13 @@
       window.addEventListener('message',onMessage);
       document.body.appendChild(frame);
       document.body.appendChild(form);
-      setTimeout(function(){
+      timer=setTimeout(function(){
         if(done)return;
         done=true;
         clean();
         reject(new Error('Không nhận được phản hồi đăng nhập.'));
       },timeoutMs||12000);
-      form.submit();
+      try{form.submit();}catch(err){done=true;clean();reject(err);}
     });
   }
 
@@ -244,7 +248,7 @@
     card.querySelector('#waterAuthChangeMode').addEventListener('click',renderChangeMode);
     card.querySelector('#waterAuthPassword').addEventListener('keydown',function(e){if(e.key==='Enter')login();});
     renderStaff(readStaffCache(),false);
-    if(!readStaffCache().length)refreshStaffFromBackend();
+    if(!startupPending&&!readStaffCache().length)refreshStaffFromBackend();
   }
 
   function renderChangeMode(){
@@ -264,17 +268,18 @@
       <div id="waterAuthMsg" class="wa-msg"></div>`;
     bindEyes(card);
     renderStaff(readStaffCache(),false);
-    if(!readStaffCache().length)refreshStaffFromBackend();
+    if(!startupPending&&!readStaffCache().length)refreshStaffFromBackend();
     card.querySelector('#waterAuthSavePassword').addEventListener('click',changePassword);
     card.querySelector('#waterAuthBackLogin').addEventListener('click',renderLoginMode);
   }
 
   function renderStaff(rows,keepSelected){
-    const gate=document.getElementById('waterAuthGate') || createGate();
-    const select=gate.querySelector('#waterAuthStaff');
-    if(!select)return [];
-    const old=keepSelected?String(select.value||'').trim().toUpperCase():'';
     const list=normalizeStaff(rows);
+    const gate=document.getElementById('waterAuthGate');
+    if(!gate||window.WATER_AUTH_OK===true)return list;
+    const select=gate.querySelector('#waterAuthStaff');
+    if(!select)return list;
+    const old=keepSelected?String(select.value||'').trim().toUpperCase():'';
     select.innerHTML='';
     list.forEach(function(x){
       const op=document.createElement('option');
@@ -293,23 +298,28 @@
     return list;
   }
 
-  async function refreshStaffFromBackend(){
-    const gate=document.getElementById('waterAuthGate') || createGate();
-    const msg=gate.querySelector('#waterAuthMsg');
-    try{
-      const d=await postFrame('authstaff',{},'WATER_AUTH_STAFF_RESULT',12000);
-      if(!d.ok)throw new Error(d.error||'Không tải được nhân sự.');
-      const rows=renderStaff(d.staff,true);
-      saveStaffCache(rows);
-      if(msg){msg.classList.remove('ok');msg.textContent=rows.length?'':'Dự án chưa có nhân sự đang làm việc.';}
-      return rows;
-    }catch(err){
-      if(!readStaffCache().length){
-        renderStaff([],false);
-        if(msg){msg.classList.remove('ok');msg.textContent=String(err&&err.message||err);}
+  function refreshStaffFromBackend(){
+    if(window.WATER_AUTH_OK===true || !document.getElementById('waterAuthGate'))return Promise.resolve(readStaffCache());
+    if(staffRefreshPromise)return staffRefreshPromise;
+    staffRefreshPromise=(async function(){
+      try{
+        const d=await postFrame('authstaff',{},'WATER_AUTH_STAFF_RESULT',12000);
+        if(!d.ok)throw new Error(d.error||'Không tải được nhân sự.');
+        const rows=renderStaff(d.staff,true);
+        saveStaffCache(rows);
+        const msg=document.querySelector('#waterAuthGate #waterAuthMsg');
+        if(msg&&window.WATER_AUTH_OK!==true){msg.classList.remove('ok');msg.textContent=rows.length?'':'Dự án chưa có nhân sự đang làm việc.';}
+        return rows;
+      }catch(err){
+        if(window.WATER_AUTH_OK!==true&&!readStaffCache().length){
+          renderStaff([],false);
+          const msg=document.querySelector('#waterAuthGate #waterAuthMsg');
+          if(msg){msg.classList.remove('ok');msg.textContent=String(err&&err.message||err);}
+        }
+        return [];
       }
-      return [];
-    }
+    })().finally(function(){staffRefreshPromise=null;});
+    return staffRefreshPromise;
   }
 
   async function login(){
@@ -385,22 +395,18 @@
 
   async function start(){
     createGate();
-    if(!PROJECT_ID){return;}
-
-    const cached=readStaffCache();
-    if(cached.length)renderStaff(cached,false);
-    refreshStaffFromBackend();
-
-    const current=readSession();
-    if(current){
-      const ok=await validateSavedSession();
-      if(ok)return;
-    }
+    try{
+      if(!PROJECT_ID)return;
+      // Sessioncheck remains authoritative. Do not trust cached identity to unlock.
+      if(readSession()&&await validateSavedSession())return;
+    }finally{startupPending=false;}
+    if(window.WATER_AUTH_OK!==true)await refreshStaffFromBackend();
   }
 
   window.addEventListener('message',function(ev){
     const d=ev&&ev.data;
     if(!d || d.type!=='WATER_UI_STATE' || !Array.isArray(d.staff))return;
+    try{const u=new URL(ev.origin);if(u.protocol!=='https:'||(u.hostname!=='script.google.com'&&!u.hostname.endsWith('-script.googleusercontent.com')))return;}catch(e){return;}
     const rows=normalizeStaff(d.staff);
     if(rows.length){saveStaffCache(rows);renderStaff(rows,true);}
   });
