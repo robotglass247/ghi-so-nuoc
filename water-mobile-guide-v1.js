@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const BUILD='20261216-mobile-guide-r10a2-v4';
+const BUILD='20261216-mobile-guide-r10a2-v5';
 const BUTTON_ID='waterMobileGuideOpenV1', DIALOG_ID='waterMobileGuideDialogV1';
 const sections=[
   {
@@ -231,26 +231,99 @@ const sections=[
     "note": "Nếu yêu cầu liên quan ảnh đồng hồ cũ/mới khi thay đồng hồ, báo quản lý xử lý ảnh gốc; không chụp đồng hồ khác để thay mốc lịch sử."
   },
   {
-    "title": "IX. Ghi nhận thay đồng hồ",
-    "intro": "Chỉ sử dụng khi thực tế có thay đồng hồ và chức năng được Backend xác nhận cho dự án/phiên đăng nhập. Biểu tượng hai mũi tên nằm cạnh thống kê trên CHỤP SỐ.",
-    "steps": [
-      "Trước khi tháo đồng hồ cũ, bấm biểu tượng Thay đồng hồ → Đồng hồ cũ, chụp rõ chỉ số tại thời điểm tháo và QR đúng mã.",
-      "Sau khi lắp đồng hồ mới, bấm Thay đồng hồ → Đồng hồ mới, chụp rõ chỉ số ban đầu của đồng hồ mới và QR đúng mã.",
-      "Khi ghi số kiểm tra hoặc chốt kỳ sau thay, chụp theo chế độ ghi số bình thường; hệ thống liên kết ảnh theo dữ liệu thay đồng hồ.",
-      "Theo dõi ảnh chờ; báo quản lý nếu mốc cũ/mới thiếu hoặc chỉ số bất thường. Quản lý kiểm tra đầy đủ các mốc trên Web QUẢN LÝ THAY ĐỒNG HỒ."
+    "title": "IX. Chụp ảnh khi thay đồng hồ",
+    "intro": "Khi thực tế thay đồng hồ nước, cần ghi nhận đủ 4 mốc ảnh (cũ trước – cũ tại thay – mới tại thay – mới sau) để quản lý có căn cứ đối chiếu. Vào CHỤP SỐ; nút có biểu tượng hai mũi tên ở bên phải dòng thống kê mở bảng THAY ĐỒNG HỒ, gồm Đồng hồ cũ và Đồng hồ mới.",
+    "groups": [
+      {
+        "title": "Ảnh 1 – Đồng hồ cũ trước khi thay (ảnh kỳ trước)",
+        "text": "Sử dụng ảnh/chỉ số đã ghi nhận hợp lệ của đồng hồ cũ tại kỳ trước. Nếu cần ghi nhận bổ sung trước khi thay, chụp ở chế độ CHỤP SỐ bình thường, đúng thời điểm thực tế; không chọn loại Đồng hồ cũ hoặc Đồng hồ mới cho ảnh ghi số thông thường và không dùng ảnh mới để giả lập kỳ trước.",
+        "sample": [
+          [
+            "CHỤP SỐ",
+            "outline"
+          ]
+        ]
+      },
+      {
+        "title": "Ảnh 2 – Đồng hồ cũ tại thời điểm thay (OLD)",
+        "steps": [
+          "Trước khi tháo đồng hồ cũ, bấm biểu tượng hai mũi tên trên dòng thống kê.",
+          "Trong bảng THAY ĐỒNG HỒ, chọn Đồng hồ cũ.",
+          "Đưa toàn bộ mặt số đồng hồ cũ và tem QR đúng mã vào khung; khi nhận diện QR hợp lệ, bấm nút chụp.",
+          "Kiểm tra App báo đã lưu ảnh trước khi tháo đồng hồ. Đây là mốc kết thúc của đồng hồ cũ."
+        ],
+        "sample": [
+          [
+            "THAY ĐỒNG HỒ",
+            "primary"
+          ],
+          [
+            "Đồng hồ cũ",
+            "outline"
+          ],
+          [
+            "BẤM ĐỂ CHỤP",
+            "green"
+          ]
+        ]
+      },
+      {
+        "title": "Ảnh 3 – Đồng hồ mới tại thời điểm thay (NEW)",
+        "steps": [
+          "Sau khi lắp đồng hồ mới, kiểm tra tem QR đúng vị trí/mã đồng hồ được quản lý.",
+          "Bấm biểu tượng hai mũi tên lần nữa, chọn Đồng hồ mới.",
+          "Chụp rõ mặt số ban đầu của đồng hồ mới và QR. Chỉ số ban đầu có thể khác 0; ghi theo thực tế.",
+          "Kiểm tra App báo đã lưu ảnh. Đây là mốc bắt đầu của đồng hồ mới."
+        ],
+        "sample": [
+          [
+            "THAY ĐỒNG HỒ",
+            "primary"
+          ],
+          [
+            "Đồng hồ mới",
+            "outline"
+          ],
+          [
+            "BẤM ĐỂ CHỤP",
+            "green"
+          ]
+        ]
+      },
+      {
+        "title": "Ảnh 4 – Đồng hồ mới sau khi thay (kiểm tra/ghi số kỳ)",
+        "steps": [
+          "Sau khi thay, thực hiện chụp kiểm tra vận hành và ghi số khi đến kỳ theo chế độ CHỤP SỐ bình thường, không chọn lại Đồng hồ mới.",
+          "Chụp đúng đồng hồ mới, đúng QR; chỉ số của ảnh tại kỳ ghi là căn cứ tính phần tiêu thụ sau thay.",
+          "Theo dõi ảnh chờ và trạng thái xử lý. Hệ thống liên kết ảnh ghi số với dữ liệu thay đồng hồ khi đủ điều kiện."
+        ],
+        "sample": [
+          [
+            "CHỤP SỐ",
+            "outline"
+          ],
+          [
+            "ẢNH CHỜ",
+            "outline"
+          ],
+          [
+            "ĐỒNG BỘ NGAY",
+            "outline"
+          ]
+        ]
+      },
+      {
+        "title": "Kiểm tra sau khi chụp",
+        "items": [
+          "Sau mỗi ảnh đã lưu, chế độ Cũ/Mới tự trở về chụp bình thường; phải chọn lại đúng loại cho ảnh mốc tiếp theo.",
+          "Có thể tiếp tục chụp khi ảnh đang đồng bộ. Không xóa ảnh chờ khi chưa có xác nhận đồng bộ.",
+          "Nếu chọn nhầm loại, thiếu ảnh hoặc thiếu mốc chỉ số, báo quản lý; không tự chụp đồng hồ khác để thay ảnh mốc.",
+          "Quản lý đối chiếu 4 mốc trên Web QUẢN LÝ THAY ĐỒNG HỒ; chỉ xác nhận sản lượng khi các mốc đúng và hợp lệ."
+        ]
+      }
     ],
-    "sample": [
-      [
-        "Đồng hồ cũ",
-        "outline"
-      ],
-      [
-        "Đồng hồ mới",
-        "outline"
-      ]
-    ],
-    "formula": "Tiêu thụ = (CS cũ tại thay − CS kỳ trước) + (CS kỳ này − CS mới tại thay)",
-    "note": "Không chọn sai loại Cũ/Mới. Không tạo ảnh mốc lịch sử giả. Hệ thống chỉ tính sản lượng khi đủ mốc hợp lệ. Chức năng hiện có thể giới hạn ở dự án TEST."
+    "formula": "Tiêu thụ (m³) = (CS cũ tại thay − CS kỳ trước của đồng hồ cũ) + (CS kỳ này của đồng hồ mới − CS mới tại thay).",
+    "note": "Nút thay đồng hồ chỉ hoạt động khi Backend xác nhận quyền và khả năng xử lý OLD/NEW của phiên đăng nhập (hiện giới hạn TEST). Nếu chưa được xác nhận, kiểm tra kết nối/đăng nhập hoặc báo quản lý; không thay ảnh lịch sử bằng ảnh chụp ở thời điểm khác."
   },
   {
     "title": "X. QUẢN LÝ – Tổng quan và tra cứu",
