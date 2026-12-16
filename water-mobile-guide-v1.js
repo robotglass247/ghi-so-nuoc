@@ -1,60 +1,359 @@
 (function(){
 'use strict';
-const BUILD='20261210-mobile-guide-v3';
+const BUILD='20261216-mobile-guide-r10a2-v4';
 const BUTTON_ID='waterMobileGuideOpenV1', DIALOG_ID='waterMobileGuideDialogV1';
 const sections=[
- {title:'I. Giới thiệu ứng dụng',intro:'Ứng dụng GHI CHỈ SỐ NƯỚC số hóa công tác ghi nhận, kiểm tra, đối chiếu và quản lý chỉ số tiêu thụ nước tại các tòa nhà, chung cư và khu đô thị.',items:[
- 'Nhận diện đồng hồ bằng mã QR; nhân viên chỉ cần chụp ảnh đúng đồng hồ.',
- 'Lưu ảnh trên thiết bị khi mất mạng trong quá trình sử dụng; đồng bộ khi có kết nối.',
- 'AI tự động đọc chỉ số từ ảnh, hệ thống tính lượng nước tiêu thụ khi dữ liệu hợp lệ.',
- 'Cảnh báo bất thường, yêu cầu chụp lại, thống kê tiến độ và tra cứu theo từng đồng hồ, từng kỳ ghi số.',
- 'Giảm thời gian ghi số, hạn chế nhập liệu thủ công và hỗ trợ đối chiếu minh bạch.'
- ],flow:['Nhận diện QR','Chụp ảnh','Đồng bộ','AI đọc chỉ số','Tính tiêu thụ','Kiểm tra và xác nhận']},
- {title:'II. Cài đặt App',groups:[
- {title:'Android',steps:['Mở đường dẫn cài đặt đúng dự án bằng Chrome.','Bấm CÀI ICON. Nếu trình duyệt yêu cầu, chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính.','Xác nhận Cài đặt.','Mở biểu tượng GHI CHỈ SỐ NƯỚC trên màn hình điện thoại.'],sample:[['CÀI ICON','primary'],['MỞ APP','outline'],['Cài đặt','primary']]},
- {title:'iPhone / iPad',steps:['Mở đường dẫn cài đặt bằng Safari.','Bấm Chia sẻ, chọn Thêm vào màn hình chính.','Bấm Thêm, sau đó mở App từ biểu tượng trên màn hình chính.']}
- ],note:'Nếu nhận đường dẫn qua Zalo, mở bằng Chrome (Android) hoặc Safari (iPhone/iPad).'},
- {title:'III. Đăng nhập và đổi mật khẩu',groups:[
- {title:'1. Đăng nhập',steps:['Mở App và kiểm tra tên dự án.','Chọn họ và tên của mình trong danh sách.','Nhập mật khẩu được cấp, bấm ĐĂNG NHẬP.'],fields:['Họ và tên — Chọn người dùng','Mật khẩu — Nhập mật khẩu'],sample:[['ĐỔI MẬT KHẨU','outline'],['ĐĂNG NHẬP','primary']]},
- {title:'2. Đổi mật khẩu',steps:['Tại màn hình đăng nhập, bấm ĐỔI MẬT KHẨU.','Chọn họ và tên của mình.','Nhập mật khẩu hiện tại.','Nhập mật khẩu mới từ 4 đến 64 ký tự. Nên sử dụng mật khẩu dài, khó đoán và riêng cho tài khoản này.','Nhập lại mật khẩu mới để xác nhận.','Bấm LƯU MẬT KHẨU MỚI.','Sau khi lưu thành công, chọn ĐĂNG NHẬP và sử dụng mật khẩu mới.'],fields:['Mật khẩu hiện tại','Mật khẩu mới — Từ 4 đến 64 ký tự','Nhập lại mật khẩu mới'],sample:[['LƯU MẬT KHẨU MỚI','primary'],['ĐĂNG NHẬP','outline']]}
- ],note:'Bấm biểu tượng con mắt để kiểm tra mật khẩu nếu cần. Không chia sẻ mật khẩu. Nếu quên mật khẩu, liên hệ quản trị dự án.'},
- {title:'IV. Các chức năng chính',groups:[
- {title:'DỰ ÁN',text:'Xem tên dự án, địa chỉ, đơn vị quản lý vận hành, người quản lý và ảnh dự án. Kiểm tra đúng dự án trước khi ghi chỉ số. Mở hướng dẫn tại nút dưới thông tin dự án.'},
- {title:'CHỤP SỐ',text:'Chụp ảnh, nhận diện mã QR, theo dõi tiến độ, quản lý ảnh chờ và đồng bộ.'},
- {title:'QUẢN LÝ',text:'Theo dõi tổng quan kỳ ghi, tra cứu, kiểm tra ảnh và chỉ số, xử lý dữ liệu theo quyền được cấp.'}
- ],sample:[['DỰ ÁN','primary'],['CHỤP SỐ','outline'],['QUẢN LÝ','outline']]},
- {title:'V. Chụp chỉ số nước',groups:[
- {title:'Bước 1. Chuẩn bị',text:'Chọn CHỤP SỐ và cho phép sử dụng camera nếu điện thoại yêu cầu.',sample:[['SẴN SÀNG CHỤP ĐỒNG HỒ','soft']]},
- {title:'Bước 2. Nhận diện mã QR',text:'Đưa toàn bộ mặt đồng hồ và QR vào khung hình. Giữ điện thoại ổn định, đảm bảo nhìn rõ số, kim chỉ thị và QR, tránh rung và lóa.'},
- {title:'Bước 3. Chụp ảnh',text:'Khi nút chuyển màu xanh, kiểm tra mã đồng hồ đúng vị trí thực tế rồi bấm BẤM ĐỂ CHỤP.',sample:[['BẤM ĐỂ CHỤP','green']]},
- {title:'Bước 4. Chụp tiếp',text:'Sau khi ảnh được ghi nhận, di chuyển sang đồng hồ tiếp theo. Không cần đợi AI đọc xong ảnh trước.',sample:[['SẴN SÀNG CHỤP ẢNH TIẾP THEO','soft']]}
- ],note:'Ảnh đạt yêu cầu: toàn bộ mặt đồng hồ và QR rõ nét, đủ ánh sáng, không che khuất chữ số hoặc kim chỉ thị, đúng mã đồng hồ.'},
- {title:'VI. Đồng hồ đã chụp',intro:'App cảnh báo khi đồng hồ đã có ảnh trong kỳ ghi để tránh chụp trùng.',groups:[
- {title:'GIỮ ẢNH CŨ',text:'Tiếp tục sử dụng ảnh đã ghi nhận trước đó.'},
- {title:'THAY THẾ ẢNH CŨ',text:'Chọn khi ảnh mới rõ hơn. Ảnh mới được gửi xử lý và kiểm tra trước khi thay thế; ảnh lỗi được giữ để đối chiếu.'}
- ],sample:[['GIỮ ẢNH CŨ','outline'],['THAY THẾ ẢNH CŨ','outline'],['HÃY CHỌN ĐỒNG HỒ KHÁC ĐỂ CHỤP','amber']],note:'Nếu vừa chụp xong đồng hồ này, chuyển sang đồng hồ khác theo cảnh báo.'},
- {title:'VII. Đồng bộ dữ liệu',groups:[
- {title:'Đồng bộ tự động',text:'Ảnh được lưu và gửi lên hệ thống khi có kết nối. Trong lúc đồng bộ, có thể tiếp tục ghi chỉ số.',sample:[['Đang đồng bộ ảnh. Có thể tiếp tục ghi chỉ số.','amber'],['Đã đồng bộ ảnh thành công.','success']]},
- {title:'ĐỒNG BỘ NGAY',text:'Bấm để gửi các ảnh đang chờ khi mạng đã ổn định.'},
- {title:'XÓA ẢNH CHỜ',text:'Kiểm tra ảnh lỗi trong danh sách, chỉ chọn ảnh lỗi được phép xóa và đọc kỹ thông báo xác nhận. Không xóa ảnh hợp lệ còn chờ đồng bộ.'}
- ],sample:[['XÓA ẢNH CHỜ','danger'],['ĐỒNG BỘ NGAY','outline']],note:'Không gỡ App hoặc xóa dữ liệu trình duyệt khi còn ảnh chờ. Đồng bộ ảnh thành công không đồng nghĩa với AI đã đọc hoặc quản lý đã xác nhận chỉ số.'},
- {title:'VIII. Yêu cầu chụp lại',steps:['Bấm thông báo YÊU CẦU CHỤP LẠI.','Kiểm tra mã đồng hồ, vị trí và lý do.','Bấm Xem ảnh lỗi để xem ảnh đã ghi.','Bấm Chụp lại, đến đúng đồng hồ và chụp ảnh mới rõ toàn bộ mặt đồng hồ và QR.','Đồng bộ ảnh mới, theo dõi đến khi yêu cầu được xử lý hoàn thành.'],sample:[['YÊU CẦU CHỤP LẠI','danger'],['Xem ảnh lỗi','outline'],['Chụp lại','primary'],['Đóng','outline']],note:'Ảnh không rõ chỉ số. Vui lòng chụp lại toàn bộ mặt đồng hồ và mã QR. Yêu cầu có thể do AI phát hiện hoặc do quản lý gửi.'},
- {title:'IX. Quản lý – Kiểm tra – Đối chiếu',groups:[
- {title:'1. Tổng quan',text:'Chọn kỳ ghi số. Bấm từng ô thống kê để xem danh sách tương ứng.',metrics:[['Tổng đồng hồ','Danh mục dự án'],['Đã chụp','Đã ghi nhận'],['Chưa chụp','Chưa ghi nhận'],['Đang chờ','Ảnh chờ đồng bộ'],['Cần xử lý','Cần kiểm tra'],['Cần chụp lại','Yêu cầu chưa xong']]},
- {title:'2. Tra cứu dữ liệu',text:'Sử dụng bộ lọc Kỳ, Tòa, Tầng, Căn hộ, Mã đồng hồ và Trạng thái. Vuốt bảng sang trái hoặc phải để xem các cột còn lại.',fields:['Kỳ • Tòa','Tầng • Căn hộ','Mã đồng hồ • Trạng thái']},
- {title:'3. Kiểm tra và đối chiếu',text:'Đối chiếu ảnh đồng hồ với chỉ số kỳ trước, kỳ này và lượng nước tiêu thụ. Người có quyền quản lý kiểm tra, chỉnh sửa, xác nhận kết quả hoặc yêu cầu chụp lại theo chức năng được phân quyền.',formula:'Tiêu thụ (m³) = Chỉ số kỳ này − Chỉ số kỳ trước'}
- ],note:'Chỉ số và tiêu thụ chưa được xác nhận vẫn là số liệu tạm tính. Kiểm tra số bất thường hoặc ảnh trùng trước khi chốt.'},
- {title:'X. Xử lý lỗi thường gặp',faq:[
- ['Camera không hoạt động','Kiểm tra quyền sử dụng camera của App/trình duyệt.'],
- ['Không nhận diện QR','Điều chỉnh khoảng cách, ánh sáng; kiểm tra tem QR.'],
- ['Mã QR không hợp lệ','Báo quản lý kiểm tra tem và danh mục đồng hồ.'],
- ['Nút chưa chuyển xanh','Đưa toàn bộ đồng hồ và QR vào khung, giữ ổn định.'],
- ['Ảnh chưa đồng bộ','Kiểm tra mạng, bấm ĐỒNG BỘ NGAY.'],
- ['AI chưa đọc chỉ số','Kiểm tra trạng thái xử lý; nếu ảnh lỗi, làm theo yêu cầu chụp lại.'],
- ['Tiêu thụ bất thường','Đối chiếu ảnh, chỉ số kỳ trước và kỳ này.'],
- ['Không đăng nhập được','Kiểm tra đúng dự án, tài khoản, mật khẩu; liên hệ quản trị dự án.']
- ]},
- {title:'XI. Hỗ trợ kỹ thuật',intro:'GHI CHỈ SỐ NƯỚC — Designed by Mr.Hoa.',contact:'0934568699',note:'Khi cần hỗ trợ, cung cấp tên dự án, mã đồng hồ (nếu có), kỳ ghi và ảnh màn hình lỗi. Không gửi mật khẩu.'}
+  {
+    "title": "I. Giới thiệu ứng dụng",
+    "intro": "GHI CHỈ SỐ NƯỚC số hóa công tác ghi chỉ số nước tại tòa nhà, chung cư và khu đô thị. Nhân viên chụp ảnh đồng hồ có mã QR; hệ thống lưu ảnh, đồng bộ, AI đọc chỉ số và hỗ trợ quản lý kiểm tra, đối chiếu.",
+    "flow": [
+      "Nhận diện QR",
+      "Chụp ảnh",
+      "Đồng bộ",
+      "AI đọc chỉ số",
+      "Kiểm tra số liệu",
+      "Tính tiêu thụ khi đủ điều kiện"
+    ],
+    "note": "Đã đồng bộ ảnh không đồng nghĩa với đã có chỉ số chính thức hoặc đã chốt sản lượng."
+  },
+  {
+    "title": "II. Cài đặt và mở App",
+    "groups": [
+      {
+        "title": "Android",
+        "steps": [
+          "Mở link cài đặt đúng dự án bằng Chrome.",
+          "Bấm CÀI ICON; chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính nếu được hỏi.",
+          "Mở App từ biểu tượng trên màn hình điện thoại."
+        ]
+      },
+      {
+        "title": "iPhone / iPad",
+        "steps": [
+          "Mở link đúng dự án bằng Safari.",
+          "Bấm Chia sẻ → Thêm vào màn hình chính → Thêm.",
+          "Mở App từ biểu tượng vừa tạo."
+        ]
+      }
+    ],
+    "note": "Nếu mở link từ Zalo, chuyển sang Chrome hoặc Safari. Không gỡ App hoặc xóa dữ liệu trình duyệt khi còn ảnh chờ."
+  },
+  {
+    "title": "III. Đăng nhập và đổi mật khẩu",
+    "groups": [
+      {
+        "title": "Đăng nhập",
+        "steps": [
+          "Kiểm tra đúng dự án.",
+          "Chọn họ và tên của mình, nhập mật khẩu được cấp.",
+          "Bấm ĐĂNG NHẬP. Kiểm tra tên tài khoản và kỳ ghi trên đầu màn hình."
+        ],
+        "sample": [
+          [
+            "ĐĂNG NHẬP",
+            "primary"
+          ],
+          [
+            "ĐỔI MẬT KHẨU",
+            "outline"
+          ]
+        ]
+      },
+      {
+        "title": "Đổi mật khẩu",
+        "steps": [
+          "Tại màn hình đăng nhập, chọn ĐỔI MẬT KHẨU.",
+          "Chọn họ và tên, nhập mật khẩu hiện tại, mật khẩu mới (4–64 ký tự) và nhập lại mật khẩu mới.",
+          "Bấm LƯU MẬT KHẨU MỚI; đăng nhập bằng mật khẩu mới."
+        ]
+      }
+    ],
+    "note": "Không dùng tài khoản của người khác. Nếu quên mật khẩu, liên hệ quản trị dự án. Nút ĐĂNG XUẤT nằm ở màn hình CHỤP SỐ."
+  },
+  {
+    "title": "IV. Ba tab chức năng",
+    "groups": [
+      {
+        "title": "DỰ ÁN",
+        "text": "Xem thông tin dự án và mở GIỚI THIỆU & HƯỚNG DẪN SỬ DỤNG."
+      },
+      {
+        "title": "CHỤP SỐ",
+        "text": "Nhận diện QR, chụp ảnh, theo dõi tiến độ, ảnh chờ đồng bộ, yêu cầu chụp lại và chức năng thay đồng hồ khi được kích hoạt."
+      },
+      {
+        "title": "QUẢN LÝ",
+        "text": "Theo dõi tổng quan kỳ ghi, xem danh sách đồng hồ, ảnh và chỉ số, kiểm tra/đối chiếu theo quyền được cấp. Các nghiệp vụ phức tạp xử lý trên Web quản trị."
+      }
+    ],
+    "sample": [
+      [
+        "DỰ ÁN",
+        "outline"
+      ],
+      [
+        "CHỤP SỐ",
+        "primary"
+      ],
+      [
+        "QUẢN LÝ",
+        "outline"
+      ]
+    ]
+  },
+  {
+    "title": "V. Ghi chỉ số nước",
+    "steps": [
+      "Chọn CHỤP SỐ và cấp quyền camera nếu được yêu cầu.",
+      "Đưa toàn bộ mặt đồng hồ và tem QR vào khung. Giữ ổn định, đủ ánh sáng, tránh lóa; không để tem QR che mặt số.",
+      "Khi nhận đúng mã QR và nút BẤM ĐỂ CHỤP chuyển xanh, kiểm tra mã đồng hồ rồi bấm chụp.",
+      "Khi App ghi nhận ảnh, chuyển sang đồng hồ tiếp theo. Không cần đợi đồng bộ hoặc AI đọc xong từng ảnh."
+    ],
+    "sample": [
+      [
+        "SẴN SÀNG CHỤP ĐỒNG HỒ",
+        "soft"
+      ],
+      [
+        "BẤM ĐỂ CHỤP",
+        "green"
+      ]
+    ],
+    "metrics": [
+      [
+        "Tổng",
+        "Số đồng hồ danh mục"
+      ],
+      [
+        "Đã chụp",
+        "Theo thống kê kỳ hiện tại"
+      ],
+      [
+        "Chưa chụp",
+        "Đồng hồ chưa ghi nhận"
+      ],
+      [
+        "Chờ",
+        "Ảnh chưa được máy chủ xác nhận trên thiết bị"
+      ]
+    ],
+    "note": "Ảnh phải đúng đồng hồ, rõ mặt số, kim chỉ thị và mã QR. Không dùng ảnh của đồng hồ khác."
+  },
+  {
+    "title": "VI. Đồng hồ đã chụp / chụp thay thế ảnh",
+    "intro": "Khi App cảnh báo ĐỒNG HỒ ĐÃ CHỤP, kiểm tra trước khi lựa chọn.",
+    "groups": [
+      {
+        "title": "GIỮ ẢNH CŨ",
+        "text": "Giữ ảnh đã ghi nhận; chuyển sang đồng hồ khác."
+      },
+      {
+        "title": "CHỤP THAY THẾ",
+        "text": "Chụp ảnh mới khi ảnh cũ chưa đạt yêu cầu. Hệ thống kiểm tra ảnh mới, liên kết và bảo vệ lịch sử; không tự động ghi đè ảnh đã chốt hoặc ảnh mốc thay đồng hồ."
+      }
+    ],
+    "sample": [
+      [
+        "GIỮ ẢNH CŨ",
+        "outline"
+      ],
+      [
+        "CHỤP THAY THẾ",
+        "primary"
+      ]
+    ],
+    "note": "Chụp thay thế ảnh không phải thay đồng hồ vật lý."
+  },
+  {
+    "title": "VII. Đồng bộ và quản lý ẢNH CHỜ",
+    "groups": [
+      {
+        "title": "Đồng bộ tự động",
+        "text": "Ảnh được lưu trên thiết bị và gửi khi có kết nối. Có thể tiếp tục chụp trong khi đồng bộ. Khi máy chủ xác nhận tiếp nhận, ảnh được loại khỏi hàng chờ trên máy; AI và kiểm tra nghiệp vụ có thể tiếp tục sau đó."
+      },
+      {
+        "title": "ĐỒNG BỘ NGAY",
+        "text": "Khi còn ảnh chờ, kiểm tra mạng và bấm để gửi lại. Không bấm liên tục khi đang đồng bộ."
+      },
+      {
+        "title": "ẢNH CHỜ",
+        "steps": [
+          "Bấm ẢNH CHỜ để xem ảnh còn trên thiết bị, mã đồng hồ và lý do lỗi nếu có.",
+          "Bấm KIỂM TRA ẢNH CHỜ khi cần xác minh và gửi lại ảnh có thể xử lý.",
+          "Chỉ chọn xóa ảnh lỗi mà App cho phép xóa sau khi kiểm tra. Giữ nguyên ảnh hợp lệ, ảnh chưa xác minh và ảnh có thể khắc phục.",
+          "Nếu ảnh bị từ chối nhiều lần, gửi ảnh màn hình cho quản lý/hỗ trợ. Không tự gắn liên kết ảnh nếu chưa được hướng dẫn."
+        ],
+        "sample": [
+          [
+            "ẢNH CHỜ",
+            "outline"
+          ],
+          [
+            "ĐỒNG BỘ NGAY",
+            "outline"
+          ],
+          [
+            "KIỂM TRA ẢNH CHỜ",
+            "primary"
+          ]
+        ]
+      }
+    ],
+    "note": "Chờ = 0 nghĩa là không còn ảnh trong hàng chờ của thiết bị này, không phải tất cả ảnh đã được AI đọc hoặc đã được duyệt. Không xóa dữ liệu App khi còn ảnh chờ."
+  },
+  {
+    "title": "VIII. Yêu cầu chụp lại",
+    "steps": [
+      "Bấm YÊU CẦU CHỤP LẠI trên App.",
+      "Kiểm tra kỳ, mã đồng hồ, vị trí và lý do; bấm Xem ảnh lỗi nếu có.",
+      "Bấm Chụp lại, đến đúng đồng hồ, đưa đúng QR vào khung và chụp ảnh mới.",
+      "Theo dõi trạng thái ảnh mới. Nếu App báo chờ AI hoặc chờ quản lý đối chiếu thì không cần chụp lại lần nữa.",
+      "Yêu cầu được cập nhật khi hệ thống hoặc quản lý giải quyết; có thể cần một khoảng thời gian để App nhận dữ liệu mới."
+    ],
+    "sample": [
+      [
+        "YÊU CẦU CHỤP LẠI",
+        "danger"
+      ],
+      [
+        "Xem ảnh lỗi",
+        "outline"
+      ],
+      [
+        "Chụp lại",
+        "primary"
+      ],
+      [
+        "Đóng",
+        "outline"
+      ]
+    ],
+    "note": "Nếu yêu cầu liên quan ảnh đồng hồ cũ/mới khi thay đồng hồ, báo quản lý xử lý ảnh gốc; không chụp đồng hồ khác để thay mốc lịch sử."
+  },
+  {
+    "title": "IX. Ghi nhận thay đồng hồ",
+    "intro": "Chỉ sử dụng khi thực tế có thay đồng hồ và chức năng được Backend xác nhận cho dự án/phiên đăng nhập. Biểu tượng hai mũi tên nằm cạnh thống kê trên CHỤP SỐ.",
+    "steps": [
+      "Trước khi tháo đồng hồ cũ, bấm biểu tượng Thay đồng hồ → Đồng hồ cũ, chụp rõ chỉ số tại thời điểm tháo và QR đúng mã.",
+      "Sau khi lắp đồng hồ mới, bấm Thay đồng hồ → Đồng hồ mới, chụp rõ chỉ số ban đầu của đồng hồ mới và QR đúng mã.",
+      "Khi ghi số kiểm tra hoặc chốt kỳ sau thay, chụp theo chế độ ghi số bình thường; hệ thống liên kết ảnh theo dữ liệu thay đồng hồ.",
+      "Theo dõi ảnh chờ; báo quản lý nếu mốc cũ/mới thiếu hoặc chỉ số bất thường. Quản lý kiểm tra đầy đủ các mốc trên Web QUẢN LÝ THAY ĐỒNG HỒ."
+    ],
+    "sample": [
+      [
+        "Đồng hồ cũ",
+        "outline"
+      ],
+      [
+        "Đồng hồ mới",
+        "outline"
+      ]
+    ],
+    "formula": "Tiêu thụ = (CS cũ tại thay − CS kỳ trước) + (CS kỳ này − CS mới tại thay)",
+    "note": "Không chọn sai loại Cũ/Mới. Không tạo ảnh mốc lịch sử giả. Hệ thống chỉ tính sản lượng khi đủ mốc hợp lệ. Chức năng hiện có thể giới hạn ở dự án TEST."
+  },
+  {
+    "title": "X. QUẢN LÝ – Tổng quan và tra cứu",
+    "groups": [
+      {
+        "title": "1. Kỳ ghi số và thống kê",
+        "text": "Khi mở App, QUẢN LÝ mặc định theo kỳ CHỤP SỐ. Có thể chọn kỳ khác để tra cứu; mở lại App về kỳ hiện tại. Bấm các ô thống kê để xem danh sách tương ứng.",
+        "metrics": [
+          [
+            "Tổng đồng hồ",
+            "Danh mục dự án"
+          ],
+          [
+            "Đã chụp",
+            "Đồng hồ có ảnh đã ghi nhận"
+          ],
+          [
+            "Chưa chụp",
+            "Đồng hồ chưa ghi nhận ảnh"
+          ],
+          [
+            "Đang chờ",
+            "Ảnh chờ trên thiết bị"
+          ],
+          [
+            "Cần xử lý",
+            "Dữ liệu cần kiểm tra"
+          ],
+          [
+            "Cần chụp lại",
+            "Yêu cầu chưa hoàn thành"
+          ],
+          [
+            "Kỳ ghi số",
+            "Kỳ đang tra cứu"
+          ],
+          [
+            "Tổng nước (m³)",
+            "Tổng tiêu thụ hợp lệ theo dữ liệu hiện có"
+          ]
+        ]
+      },
+      {
+        "title": "2. Kiểm tra – đối chiếu chỉ số nước",
+        "steps": [
+          "Chọn Kỳ, Tòa, Tầng, Căn hộ, nhập mã đồng hồ hoặc chọn Trạng thái để lọc.",
+          "Cuộn bảng ngang để xem chỉ số kỳ trước, kỳ này, tiêu thụ, tình trạng và thao tác.",
+          "Bấm Xem ảnh khi có ảnh để kiểm tra mặt số.",
+          "Nếu được phép, chọn thao tác Chụp lại ảnh, Chỉnh sửa chỉ số hoặc Chỉ số đúng; làm theo thông báo của App. Khi cần chỉnh sửa, kiểm tra kỹ ảnh và chỉ số trước khi xác nhận."
+        ],
+        "fields": [
+          "Kỳ • Tòa",
+          "Tầng • Căn hộ",
+          "Mã đồng hồ • Trạng thái"
+        ]
+      }
+    ],
+    "formula": "Đồng hồ không thay: Tiêu thụ = CS kỳ này − CS kỳ trước",
+    "note": "R10A2 sử dụng thống kê CHỤP SỐ đã có để hiển thị ban đầu, sau đó cập nhật dữ liệu chi tiết ở nền. Có thể còn chênh lệch trong lúc tải. Không coi số liệu tạm là kết quả chốt. Đối chiếu nhiều ảnh, nhập chỉ số đầu kỳ, xử lý OLD/NEW và chốt/khóa thực hiện trên Web theo quyền."
+  },
+  {
+    "title": "XI. Lỗi thường gặp",
+    "faq": [
+      [
+        "Camera không hoạt động",
+        "Kiểm tra quyền camera; mở lại màn hình CHỤP SỐ."
+      ],
+      [
+        "Không nhận QR hoặc nút chưa xanh",
+        "Giữ ổn định, điều chỉnh ánh sáng, khoảng cách; kiểm tra đúng tem QR."
+      ],
+      [
+        "Mã QR không hợp lệ",
+        "Báo quản lý kiểm tra tem và danh mục."
+      ],
+      [
+        "Ảnh chưa đồng bộ",
+        "Kiểm tra kết nối, xem ẢNH CHỜ, bấm ĐỒNG BỘ NGAY khi cần."
+      ],
+      [
+        "Đã đồng bộ nhưng chưa có chỉ số",
+        "AI và kiểm tra nghiệp vụ xử lý sau tiếp nhận; theo dõi trạng thái, không chụp thêm khi đang chờ AI/đối chiếu."
+      ],
+      [
+        "Thiếu chỉ số đầu kỳ hoặc mốc thay đồng hồ",
+        "Báo quản lý xử lý trên Web. Không chụp lại chỉ vì thiếu dữ liệu lịch sử."
+      ],
+      [
+        "Thống kê chưa đồng nhất",
+        "Kiểm tra cùng dự án và kỳ ghi. Chờ dữ liệu chi tiết cập nhật; nếu vẫn lệch, gửi ảnh cả hai tab và Web cho hỗ trợ."
+      ],
+      [
+        "Không đăng nhập được",
+        "Kiểm tra đúng dự án, họ tên, mật khẩu; liên hệ quản trị."
+      ]
+    ]
+  },
+  {
+    "title": "XII. Hỗ trợ kỹ thuật",
+    "intro": "GHI CHỈ SỐ NƯỚC — Designed by Mr.Hoa.",
+    "contact": "0934568699",
+    "note": "Khi cần hỗ trợ, cung cấp tên dự án, kỳ ghi, mã đồng hồ, ảnh màn hình và trạng thái ảnh chờ (nếu có). Không gửi mật khẩu."
+  }
 ];
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 function samples(parent,list){if(!list||!list.length)return;const x=node('div',null,'wmgV1Sample');x.append(node('div','Minh họa nút trên App (không phải ảnh chụp)','wmgV1SampleLabel'));for(const pair of list){const n=node('div',pair[0],'wmgV1Chip '+pair[1]);x.append(n);}parent.append(x);}
