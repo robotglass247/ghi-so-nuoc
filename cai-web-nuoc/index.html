@@ -1,1 +1,37 @@
-
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#23679d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="QUẢN TRỊ NƯỚC"><link rel="apple-touch-icon" href="../icon-module-v2/pwa-icon-192.png"><link rel="icon" href="../icon-module-v2/pwa-icon-192.png"><title>Cài Web quản trị ghi chỉ số nước</title>
+<script>
+window.waterWebInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.waterWebInstallPrompt=e;window.dispatchEvent(new Event('water-web-install-ready'));});
+const p=new URLSearchParams(location.search);
+const project=String(p.get('project')||p.get('projectId')||'').trim().toUpperCase();
+const valid=/^[A-Z0-9_-]{2,40}$/.test(project);
+// ND alone is the current test project. New MASTER projects keep the official Web V2 route.
+const target=new URL(project==='ND'?'../quan-tri-web-v403b-test.html':'../quan-tri-web-v2.html',location.href);
+if(valid){target.searchParams.set('project',project);document.title='Quản trị nước – '+project;document.querySelector('meta[name="apple-mobile-web-app-title"]').content='QL NƯỚC '+project;}
+if(valid&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)){location.replace(target.href);}
+</script>
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;background:#edf6ff;color:#123b65;font:15px/1.5 system-ui,Arial,sans-serif}.card{width:min(100%,460px);background:white;border:1px solid #d4e5f4;border-radius:22px;padding:24px;text-align:center;box-shadow:0 12px 36px #123b651c}img{width:112px;height:112px;border-radius:20px}h1{font-size:21px;margin:10px 0 2px}p{margin:6px 0}.status{background:#f0f7ff;border-radius:12px;padding:12px;text-align:left;margin:16px 0}button,a.action{display:block;width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #23679d;font:700 15px system-ui;text-decoration:none}button{background:#23679d;color:white;cursor:pointer}button:disabled{opacity:.55;cursor:default}a{color:#23679d}a.switch{display:inline-block;margin:16px 0 2px;font-size:13px}.guide{text-align:left;font-size:13px;color:#405a72;margin-top:16px}.foot{font-size:12px;color:#64748b;margin-top:14px}[hidden]{display:none!important}</style></head>
+<body><main class="card"><img src="../icon-module-v2/pwa-icon-512.png" alt="Ghi chỉ số nước"><h1>WEB QUẢN TRỊ GHI CHỈ SỐ NƯỚC</h1><p id="projectLabel"></p><div id="status" class="status" role="status" aria-live="polite">Đang chuẩn bị bộ cài…</div><button id="install" type="button" disabled>CÀI ICON WEB</button><a id="open" class="action" hidden>MỞ WEB QUẢN TRỊ</a><div class="guide"><p><b>Chrome / Edge:</b> bấm CÀI ICON WEB hoặc dùng menu trình duyệt → Cài đặt trang này dưới dạng ứng dụng.</p><p><b>macOS Safari:</b> Tệp → Thêm vào Dock (nếu được hỗ trợ).</p><p>Sau khi cài, mở biểu tượng QL NƯỚC của dự án trong danh sách ứng dụng, Start hoặc Dock. Nếu cần, ghim biểu tượng vào thanh tác vụ.</p><p>Nếu trình duyệt không hỗ trợ cài, vẫn có thể mở Web và tạo lối tắt theo menu trình duyệt.</p></div><a id="switch" class="switch" hidden>Chuyển sang bộ cài App điện thoại</a><div class="foot">Bộ cài Web · ICON-R1</div></main>
+<script>
+(()=>{'use strict';
+ const status=document.getElementById('status'),btn=document.getElementById('install'),open=document.getElementById('open'),switchLink=document.getElementById('switch');
+ document.getElementById('projectLabel').textContent=valid?'Dự án: '+project+(project==='ND'?' · TEST':''):'Chưa xác định dự án';
+ if(!valid){status.textContent='Link cài chưa có mã dự án hợp lệ.';return;}
+ open.href=target.href;open.hidden=false;
+ const mobile=new URL('../install.html',location.href);mobile.searchParams.set('project',project);mobile.searchParams.set('mode','mobile');switchLink.href=mobile.href;switchLink.hidden=false;
+ // Standalone fallback is for browsers that save the installer URL rather than the manifest start_url.
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)return;
+ let ready=false,failed=false,installed=false,prompting=false;
+ const manual='Không thấy hộp cài? Dùng menu Chrome/Edge hoặc Safari theo hướng dẫn bên dưới.';
+ function render(){if(installed||prompting)return;btn.disabled=!ready&&!failed;btn.textContent=failed?'THỬ LẠI BỘ CÀI':'CÀI ICON WEB';status.textContent=failed?'Chưa chuẩn bị được manifest. Có thể mở Web ngay hoặc thử lại bộ cài.':!ready?'Đang chuẩn bị bộ cài…':window.waterWebInstallPrompt?'Sẵn sàng cài icon Web quản trị.':manual;}
+ window.addEventListener('water-web-install-ready',render);
+ window.addEventListener('appinstalled',()=>{installed=true;window.waterWebInstallPrompt=null;btn.disabled=true;btn.textContent='ĐÃ CÀI ICON WEB';status.textContent='Trình duyệt đã xác nhận cài đặt. Mở QL NƯỚC '+project+' từ danh sách ứng dụng.';});
+ btn.addEventListener('click',async()=>{if(failed){location.reload();return;}if(!ready||prompting||installed)return;const e=window.waterWebInstallPrompt;if(!e){status.textContent=manual;return;}window.waterWebInstallPrompt=null;prompting=true;btn.disabled=true;try{await e.prompt();const choice=await e.userChoice;prompting=false;if(!installed){render();status.textContent=choice.outcome==='accepted'?'Đã chấp nhận yêu cầu cài. Kiểm tra biểu tượng QL NƯỚC '+project+' trên thiết bị.':'Đã hủy cài đặt.';}}catch(_){prompting=false;render();}});
+ const workerURL=new URL('./sw.js',location.href).href;
+ function controlled(){return navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL===workerURL;}
+ function waitControl(){return new Promise((resolve,reject)=>{if(controlled()){resolve();return;}let timer;const finish=()=>{clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',check);};const check=()=>{if(controlled()){finish();resolve();}};navigator.serviceWorker.addEventListener('controllerchange',check);timer=setTimeout(()=>{finish();reject(new Error('CONTROL_TIMEOUT'));},10000);check();});}
+ async function setup(){try{if(!('serviceWorker' in navigator))throw new Error('NO_SW');await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});await waitControl();const url=new URL('./manifest-web.webmanifest',location.href);url.searchParams.set('project',project);const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error('MANIFEST_HTTP');const m=await res.json();const expectedId=new URL('./app-id/'+project,location.href).href;if(new URL(m.start_url,location.origin).href!==target.href||new URL(m.id,location.origin).href!==expectedId)throw new Error('MANIFEST_MISMATCH');const link=document.createElement('link');link.rel='manifest';link.href=url.href;document.head.appendChild(link);ready=true;render();}catch(_){failed=true;render();}}
+ render();setup();
+})();
+</script></body></html>
