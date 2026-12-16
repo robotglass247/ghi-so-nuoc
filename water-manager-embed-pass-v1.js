@@ -1,12 +1,12 @@
 (function(){
 'use strict';
 
-const BUILD='water-manager-embed-pass-v14-sync-stable';
+const BUILD='water-manager-embed-pass-v15-r10a1-period';
 const qs=new URLSearchParams(location.search);
 const PROJECT=String(qs.get('project')||qs.get('projectId')||window.WATER_PROJECT_ID||'').trim().toUpperCase();
 const APP_KEY='water_auth_v3_'+PROJECT;
 const BQL_KEY='water_bql_auth_v20_'+PROJECT;
-const MANAGER_URL='./quan-ly-app-v20-stats-v5.html?project='+encodeURIComponent(PROJECT)+'&from=app&embed=1&v=embed-pass-sync-stable-20261211';
+const MANAGER_URL='./quan-ly-app-v20-stats-v5.html?project='+encodeURIComponent(PROJECT)+'&from=app&embed=1&v=speed-r10a1-20261216';
 const CHANGE_DEBOUNCE_MS=1000;
 let loaded=false;
 let applying=false;

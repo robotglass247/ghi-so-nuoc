@@ -152,7 +152,7 @@ function postApi(api,extra,type,timeout){
 }
 
 /* Injected ONLY into the existing BQL IIFE in the App-specific page. */
-const WATER_APP_STATS_RUNTIME_V5='20261211-sync-stable';
+const WATER_APP_STATS_RUNTIME_V5='20261216-speed-r10a1-period';
 // Insufficient historical comparison alone is informational, never a reading fault.
 function waterHistoryOnly(r){
  const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/\s+/g,' ').trim();
@@ -225,6 +225,33 @@ function appWaterDirty(){const table=$('reviewBody');return !!(table&&((table.co
 // Single automatic read scheduler for the embedded App only. No writes.
 const APP_REFRESH_MS=30000, APP_REFRESH_MIN_GAP=3000, APP_REFRESH_RETRY=10000;
 let appRefreshRequested=0,appRefreshApplied=0,appRefreshFailedAt=0,appRefreshWasActive=false,appExplicitPeriod=null;
+// R10A1: the default is the capture tab's period, never the latest period in the registry.
+let appManualPeriod=false,appDefaultRequested='';
+function appValidPeriod(v){const p=canon(v);return /^(0[1-9]|1[0-2])\/\d{4}$/.test(p)?p:'';}
+function appCaptureDefaultPeriod(){
+ try{
+  const parent=window.parent;
+  if(parent===window||parent.location.origin!==location.origin)return '';
+  const pp=txt(parent.WATER_PROJECT_ID||new URLSearchParams(parent.location.search).get('project')||new URLSearchParams(parent.location.search).get('projectId')).toUpperCase();
+  if(!project||pp!==project)return '';
+  const shown=appValidPeriod(parent.document.getElementById('progressPeriod')?.textContent);
+  if(shown)return shown;
+  // Use the same calendar routine as CHỤP SỐ while its server snapshot is loading.
+  if(typeof parent.capturePeriod==='function')return appValidPeriod(parent.capturePeriod(new Date()));
+ }catch(e){}
+ return '';
+}
+function appPeriodOptions(list,p){const a=[...new Set((list||[]).map(appValidPeriod).filter(Boolean))];if(p&&!a.includes(p))a.unshift(p);return a;}
+function appInitialPeriodOptions(p){if(!appDataReady&&p){const a=appPeriodOptions(months,p);opts($('mainMonth'),a,p,false);opts($('rMonth'),a,p,false);}}
+function appFollowCapturePeriod(){
+ if(appManualPeriod)return false;
+ const p=appCaptureDefaultPeriod();
+ if(!p){if(!appDefaultRequested&&!appDataReady){status('tableStatus','Đang xác định kỳ ghi số từ CHỤP SỐ...');return true;}return false;}
+ if(p===appDefaultRequested)return false;
+ appDefaultRequested=p;appInitialPeriodOptions(p);loadData(p);return true;
+}
+function appChoosePeriod(p){p=appValidPeriod(p);if(!p)return;appManualPeriod=true;loadData(p);}
+window.WATER_APP_MANAGE_PERIOD_BUILD='R10A1';
 function appRequestRefresh(reason){
  appRefreshRequested++;
  // A pending request is kept until a matching response is safely applied.
@@ -235,7 +262,8 @@ async function appWaterRefresh(){
  if(!appWaterActive()||!navigator.onLine||!session()?.sessionToken||busy||appWaterActionBusy||appWaterRefreshBusy||appWaterDirty())return;
  // While a user-selected period is being loaded, never replace it with an older period.
  // After a failed explicit period load, retry that selected period rather than staying stuck.
- const requested=selected||canon(p)||'';
+ const requested=appValidPeriod(selected)||appValidPeriod(p)||(!appManualPeriod?appCaptureDefaultPeriod():'');
+ if(!requested)return;
  const pending=appRefreshRequested!==appRefreshApplied;
  if(!pending&&now-Math.max(appWaterFreshAt,appWaterRefreshAt)<APP_REFRESH_MS)return;
  if(now-appWaterRefreshAt<APP_REFRESH_MIN_GAP||(appRefreshFailedAt&&now-appRefreshFailedAt<APP_REFRESH_RETRY))return;
@@ -243,7 +271,7 @@ async function appWaterRefresh(){
  appWaterRefreshAt=now;appWaterRefreshBusy=true;
  try{
   const d=await postApi('bqldata',{period:requested,queueReview:'302'},'WATER_BQL_DATA_RESULT',20000);
-  const returned=canon(d.period),nextMonths=(Array.isArray(d.months)?d.months:[]).map(canon).filter(Boolean);
+  const returned=appValidPeriod(d.period),nextMonths=appPeriodOptions(Array.isArray(d.months)?d.months:[],returned);
   if(d.projectId!==project||!Array.isArray(d.rows)||(requested&&returned!==requested)||(!returned&&d.rows.length))throw Error('Phản hồi sai dự án hoặc kỳ.');
   if(epoch!==appWaterEpoch||busy||appWaterActionBusy||period!==p||canon($('mainMonth').value)!==selected||!appWaterActive()||appWaterDirty())return;
   const nextRows=waterNormalizeHistoryRows(d.rows),changed=!appDataReady||appDataPeriod!==returned||JSON.stringify(rows)!==JSON.stringify(nextRows);
@@ -263,8 +291,9 @@ function appRefreshTick(){
  const active=appWaterActive();
  if(active&&!appRefreshWasActive)appRequestRefresh('activate');
  appRefreshWasActive=active;
- if(!active||!navigator.onLine||busy||appWaterActionBusy||appWaterDirty())return;
+ if(!booted||!active||!navigator.onLine||busy||appWaterActionBusy||appWaterDirty())return;
  if(appExplicitPeriod!==null&&!appWaterRefreshBusy){const next=appExplicitPeriod;appExplicitPeriod=null;loadData(next);return;}
+ if(!appWaterRefreshBusy&&appFollowCapturePeriod())return;
  if(appDeferredRender)appSafeRerender();
  appWaterRefresh();
  if(appDataReady){appLoadPending();appLoadCatalog();appLoadRecap();}
@@ -339,21 +368,27 @@ function appInit(){
 }
 
 async function loadData(p){
-  if(busy||appWaterRefreshBusy){appExplicitPeriod=canon(p)||canon(period)||'';return;}
+  const requested=appValidPeriod(p)||appValidPeriod(period)||(!appManualPeriod?appCaptureDefaultPeriod():'');
+  if(!requested){status('tableStatus','Đang xác định kỳ ghi số từ CHỤP SỐ...');return;}
+  if(busy||appWaterRefreshBusy){appExplicitPeriod=requested;return;}
+  appInitialPeriodOptions(requested);
   busy=true;appWaterStart();
   status('mainStatus','Đang tải dữ liệu...');
   status('tableStatus','Đang tải dữ liệu...');
   try{
-    const d=await postApi('bqldata',{period:canon(p||period),queueReview:'302'},'WATER_BQL_DATA_RESULT',20000);
-    if(d.projectId!==project||!Array.isArray(d.rows)||(canon(p)&&canon(d.period)!==canon(p)))throw Error('Phản hồi sai dự án hoặc kỳ.');
-    months=(Array.isArray(d.months)?d.months:[]).map(canon).filter(Boolean);period=canon(d.period)||(months[0]||'');rows=waterNormalizeHistoryRows(d.rows);currentUser=d.user||currentUser;
+    const d=await postApi('bqldata',{period:requested,queueReview:'302'},'WATER_BQL_DATA_RESULT',20000);
+    if(d.projectId!==project||!Array.isArray(d.rows)||appValidPeriod(d.period)!==requested)throw Error('Phản hồi sai dự án hoặc kỳ.');
+    if(appExplicitPeriod!==null&&appExplicitPeriod!==requested)return;
+    months=appPeriodOptions(Array.isArray(d.months)?d.months:[],requested);period=requested;rows=waterNormalizeHistoryRows(d.rows);currentUser=d.user||currentUser;
     if(d.projectName)$('projectName').textContent=d.projectName;
     opts($('mainMonth'),months,period,false);opts($('rMonth'),months,period,false);
     renderFilters();renderSummary();renderRows();
     status('mainStatus','Đã tải '+rows.length+' bản ghi • '+period,'ok');
     $('reportStatus').textContent='Sẵn sàng xuất '+rows.length+' bản ghi • '+period; appDataChanged();
   }catch(e){
-    appWaterRefreshError=txt(e.message||e);appRefreshFailedAt=Date.now();appRequestRefresh('load-error');status('mainStatus',e.message||String(e),'err');status('tableStatus',e.message||String(e),'err');
+    appWaterRefreshError=txt(e.message||e);appRefreshFailedAt=Date.now();appRequestRefresh('load-error');
+    if(appExplicitPeriod===null){const a=appPeriodOptions(months,requested);opts($('mainMonth'),a,requested,false);opts($('rMonth'),a,requested,false);if(period!==requested){rows=[];appDataReady=false;appDataPeriod='';period=requested;appRecapReady=false;renderFilters();renderSummary();renderRows();}}
+    status('mainStatus',e.message||String(e),'err');status('tableStatus',e.message||String(e),'err');
   }finally{busy=false;appWaterEnd();if(appExplicitPeriod!==null&&!appWaterRefreshBusy){const next=appExplicitPeriod;appExplicitPeriod=null;loadData(next);}}
 }
 
@@ -559,7 +594,7 @@ async function downloadExcel(){
 function boot(staff){
   if(booted)return;
   booted=true;currentUser=staff||currentUser;
-  loadData('');
+  appFollowCapturePeriod();
 }
 window.addEventListener('WATER_BQL_AUTH_OK',e=>boot(e.detail&&e.detail.staff));
 function tryBoot(){if(window.WATER_BQL_AUTH_OK&&window.WATER_BQL_AUTH_STAFF)boot(window.WATER_BQL_AUTH_STAFF)}
@@ -567,8 +602,8 @@ document.addEventListener('DOMContentLoaded',()=>{tryBoot();setTimeout(tryBoot,1
 if(document.readyState!=='loading'){tryBoot();setTimeout(tryBoot,150)}
 
 appInit();
-$('mainMonth').addEventListener('change',()=>loadData($('mainMonth').value));
-$('rMonth').addEventListener('change',()=>loadData($('rMonth').value));
+$('mainMonth').addEventListener('change',()=>appChoosePeriod($('mainMonth').value));
+$('rMonth').addEventListener('change',()=>appChoosePeriod($('rMonth').value));
 $('rTower').addEventListener('change',()=>{renderFilters();renderRows()});
 $('rFloor').addEventListener('change',()=>{renderFilters();renderRows()});
 $('rApt').addEventListener('change',renderRows);$('rMeter').addEventListener('input',renderRows);$('rState').addEventListener('change',renderRows);$('csvBtn').addEventListener('click',downloadExcel);
