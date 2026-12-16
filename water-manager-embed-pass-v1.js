@@ -1,12 +1,12 @@
 (function(){
 'use strict';
 
-const BUILD='water-manager-embed-pass-v15-r10a1-period';
+const BUILD='water-manager-embed-pass-v16-r10a2-shared-progress';
 const qs=new URLSearchParams(location.search);
 const PROJECT=String(qs.get('project')||qs.get('projectId')||window.WATER_PROJECT_ID||'').trim().toUpperCase();
 const APP_KEY='water_auth_v3_'+PROJECT;
 const BQL_KEY='water_bql_auth_v20_'+PROJECT;
-const MANAGER_URL='./quan-ly-app-v20-stats-v5.html?project='+encodeURIComponent(PROJECT)+'&from=app&embed=1&v=speed-r10a1-20261216';
+const MANAGER_URL='./quan-ly-app-v20-stats-v5.html?project='+encodeURIComponent(PROJECT)+'&from=app&embed=1&v=speed-r10a2-20261216';
 const CHANGE_DEBOUNCE_MS=1000;
 let loaded=false;
 let applying=false;
@@ -46,9 +46,10 @@ function appProgressSnapshot(){
   if(!totalEl||!doneEl||!leftEl)return null;
 
   function readNumber(el){
-    const raw=txt(el&&el.textContent).replace(/[^0-9-]/g,'');
-    const n=Number(raw);
-    return Number.isFinite(n)?Math.max(0,Math.floor(n)):NaN;
+    const raw=txt(el&&el.textContent);
+    if(!/^\d+(?:[., ]\d{3})*$/.test(raw))return NaN;
+    const n=Number(raw.replace(/[., ]/g,''));
+    return Number.isSafeInteger(n)&&n>=0?n:NaN;
   }
 
   const total=readNumber(totalEl);
@@ -56,15 +57,15 @@ function appProgressSnapshot(){
   const remaining=readNumber(leftEl);
   if(!Number.isFinite(total)||!Number.isFinite(captured)||!Number.isFinite(remaining))return null;
 
-  const periodEl=byId('progressPeriod');
-  return {
-    total:total,
-    captured:Math.min(total,captured),
-    remaining:Math.min(total,remaining),
-    period:canonPeriod(periodEl&&periodEl.textContent)
-  };
+  const periodEl=byId('progressPeriod'),p=canonPeriod(periodEl&&periodEl.textContent);
+  if(!PROJECT||!readSession()||!/^\d{2}\/\d{4}$/.test(p)||Number(p.slice(0,2))<1||Number(p.slice(0,2))>12||captured+remaining!==total)return null;
+  return {project:PROJECT,period:p,total,captured,remaining};
 }
 
+window.WATER_APP_READ_PROGRESS_R10A2=function(project,period){
+  const p=appProgressSnapshot();
+  return p&&p.project===txt(project).toUpperCase()&&p.period===canonPeriod(period)?{...p}:null;
+};
 function managerFrame(){return byId('waterManagerEmbedFrame');}
 
 // Only notify the embedded manager; it owns loading, retries and edit protection.
@@ -101,6 +102,8 @@ function syncProgressToManager(frame){
     const month=d.getElementById('mainMonth');
     const selected=canonPeriod(month&&month.value);
     if(p.period&&selected&&p.period!==selected)return;
+    const accept=frame.contentWindow.WATER_APP_MANAGE_ACCEPT_PROGRESS_R10A2;
+    if(typeof accept==='function')accept(p);
 
     const signature=[p.period,p.total,p.captured,p.remaining].join('|');
     const changed=!!lastProgressSignature&&signature!==lastProgressSignature;
