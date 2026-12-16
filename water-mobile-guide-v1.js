@@ -1,6 +1,8 @@
 (function(){
 'use strict';
-const BUILD='20261216-mobile-guide-r10a2-v5';
+const BUILD='20261216-mobile-guide-r10a2-v6-docs';
+const GUIDE_URL='./water-mobile-guide-content-v6.html?v=20261216-docs-v6';
+let guideDocHtml=null,guideDocRequest=null;
 const BUTTON_ID='waterMobileGuideOpenV1', DIALOG_ID='waterMobileGuideDialogV1';
 const sections=[
   {
@@ -467,6 +469,7 @@ const css=[
  '#'+DIALOG_ID+' .wmgV1Fields{display:grid;gap:5px;margin:8px 0;} #'+DIALOG_ID+' .wmgV1Fields>div{border:1px solid #cad8e4;border-radius:6px;background:#fff;padding:8px;color:#506170;}',
  '#'+DIALOG_ID+' .wmgV1Metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0;} #'+DIALOG_ID+' .wmgV1Metrics>div{background:#e9f2f8;border:1px solid #d7e2ea;border-radius:6px;padding:8px;} #'+DIALOG_ID+' .wmgV1Metrics small{display:block;}',
  '#'+DIALOG_ID+' dl{margin:0;} #'+DIALOG_ID+' dt{font-weight:700;margin:8px 0 2px;color:#174a7e;} #'+DIALOG_ID+' dd{margin:0 0 8px;} #'+DIALOG_ID+' .wmgV1Contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;} #'+DIALOG_ID+' .wmgV1Call{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;background:#23679d;color:#fff;border-radius:7px;padding:8px 4px;font-size:12px;font-weight:700;line-height:1.35;text-decoration:none;overflow-wrap:anywhere;}',
+ '#'+DIALOG_ID+' .wmgV6Status{background:#edf5fb;color:#174a7e;border:1px solid #d6e0e8;border-radius:7px;padding:9px;margin:0 0 8px;font-size:13px;} #'+DIALOG_ID+' .wmgV1Body.wmgV6Ready{display:flex;padding:0;overflow:hidden;} #'+DIALOG_ID+' .wmgV6Frame{flex:1 1 auto;min-width:0;min-height:0;width:100%;height:100%;border:0;background:#f4f7fb;} ',
  '#'+DIALOG_ID+' .wmgV1Foot{flex:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid #dae4eb;background:#fff;text-align:center;color:#526574;font-size:11px;}'
 ].join('\n');
 let panel=null, panelObserver=null, appObserver=null, discovery=null, returnFocus=null;
@@ -487,7 +490,20 @@ function createDialog(){
  close.addEventListener('click',dismiss);d.addEventListener('close',()=>{if(returnFocus&&returnFocus.isConnected)returnFocus.focus();});d.addEventListener('keydown',e=>{if(e.key==='Escape'&&typeof d.showModal!=='function'){e.preventDefault();dismiss();}});
  document.body.append(d);return d;
 }
-function openGuide(){returnFocus=document.getElementById(BUTTON_ID);const d=document.getElementById(DIALOG_ID)||createDialog();if(d.open)return;const all=d.querySelectorAll('details');all.forEach((x,i)=>{x.open=i===0;});d.querySelector('.wmgV1Body').scrollTop=0;if(typeof d.showModal==='function'){try{d.showModal();}catch(e){d.setAttribute('open','');}}else d.setAttribute('open','');d.querySelector('.wmgV1Close').focus();}
+function readGuideDoc(d){
+ const body=d.querySelector('.wmgV1Body');if(!body||body.classList.contains('wmgV6Ready'))return;
+ function mountDoc(html){if(body.classList.contains('wmgV6Ready'))return;const frame=node('iframe',null,'wmgV6Frame');frame.title='Hướng dẫn sử dụng App – tài liệu đầy đủ';frame.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');frame.srcdoc=html;body.replaceChildren(frame);body.classList.add('wmgV6Ready');}
+ if(guideDocHtml){mountDoc(guideDocHtml);return;}
+ let status=body.querySelector('.wmgV6Status');if(!status){status=node('div','Đang tải tài liệu hướng dẫn đầy đủ…','wmgV6Status');status.setAttribute('role','status');body.prepend(status);}else status.textContent='Đang tải tài liệu hướng dẫn đầy đủ…';
+ if(!guideDocRequest){
+  const ctl=typeof AbortController==='function'?new AbortController():null;
+  const timeout=ctl?setTimeout(()=>ctl.abort(),12000):null;
+  const opts={credentials:'same-origin'};if(ctl)opts.signal=ctl.signal;
+  guideDocRequest=fetch(GUIDE_URL,opts).then(r=>{if(!r.ok)throw Error('Không tải được tài liệu');return r.text();}).then(h=>{if(!h.startsWith('<!doctype html>\n<!-- WATER_MOBILE_GUIDE_DOCS_V6 -->'))throw Error('Sai phiên bản tài liệu');guideDocHtml=h;return h;}).finally(()=>{if(timeout)clearTimeout(timeout);guideDocRequest=null;});
+ }
+ guideDocRequest.then(mountDoc).catch(()=>{if(body.classList.contains('wmgV6Ready'))return;status.textContent='Chưa tải được bản đầy đủ. Đang hiển thị hướng dẫn tóm tắt có sẵn; mở lại khi có mạng để xem tài liệu và hình ảnh.';});
+}
+function openGuide(){returnFocus=document.getElementById(BUTTON_ID);const d=document.getElementById(DIALOG_ID)||createDialog();if(d.open)return;const all=d.querySelectorAll('details');all.forEach((x,i)=>{x.open=i===0;});d.querySelector('.wmgV1Body').scrollTop=0;if(typeof d.showModal==='function'){try{d.showModal();}catch(e){d.setAttribute('open','');}}else d.setAttribute('open','');d.querySelector('.wmgV1Close').focus();readGuideDoc(d);}
 function mount(){
  const p=document.getElementById('waterProjectPanel');if(!p)return;
  if(panel!==p){if(panelObserver)panelObserver.disconnect();panel=p;panelObserver=new MutationObserver(mount);panelObserver.observe(panel,{childList:true});}
