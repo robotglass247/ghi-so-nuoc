@@ -11,34 +11,61 @@ if(valid){target.searchParams.set('project',project);launchURL.searchParams.set(
 const launching=valid&&(params.get('launch')==='1'||(true&&navigator.standalone===true));
 if(launching)location.replace(target.href);
 </script><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;background:#edf6ff;color:#123b65;font:15px/1.5 system-ui,Arial,sans-serif}.card{width:min(100%,440px);background:white;border:1px solid #d4e5f4;border-radius:22px;padding:22px;text-align:center;box-shadow:0 12px 36px #123b651c}img{width:120px;height:120px;border-radius:22px}h1{font-size:21px;margin:12px 0 2px}p{margin:5px 0}.status{background:#f0f7ff;border-radius:12px;padding:12px;text-align:left;margin:16px 0}button,a{display:block;width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #23679d;font:700 15px system-ui;text-decoration:none}button{background:#23679d;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}a{color:#23679d}.guide{text-align:left;font-size:13px;color:#405a72;margin-top:16px}.foot{font-size:12px;color:#64748b;margin-top:15px}[hidden]{display:none!important}</style></head>
-<body><main class="card"><img src="../icon-module-v2/pwa-icon-512.png" alt="Ghi chỉ số nước"><h1>GHI CHỈ SỐ NƯỚC</h1><p id="projectLabel"></p><div id="status" class="status" role="status" aria-live="polite">Đang chuẩn bị bộ cài…</div><button id="install" type="button" disabled>CÀI ICON</button><a id="open" class="action" hidden>MỞ APP</a><div class="guide"><p><b>Android:</b> dùng Chrome, bấm CÀI ICON khi hiện thông báo sẵn sàng. Nếu đã gửi yêu cầu, kiểm tra cả danh sách ứng dụng và màn hình chính.</p><p><b>iPhone/iPad:</b> mở Safari → Chia sẻ → Thêm vào Màn hình chính. Không cài từ trình duyệt trong Zalo.</p><p>Nếu chưa thấy icon, hãy kiểm tra danh sách ứng dụng trước khi cài lại. Không cài từ trang nghiệp vụ đã mở.</p></div><a id="switch" class="switch" hidden>Chuyển sang bộ cài Web quản trị</a><div class="foot">Bộ cài · ICON-R2</div></main>
+<body><main class="card"><img src="../icon-module-v2/pwa-icon-512.png" alt="Ghi chỉ số nước"><h1>GHI CHỈ SỐ NƯỚC</h1><p id="projectLabel"></p><div id="status" class="status" role="status" aria-live="polite">Đang chuẩn bị bộ cài…</div><button id="install" type="button" disabled>CÀI ICON</button><button id="finish" type="button" hidden>ĐÃ THẤY ICON – KẾT THÚC</button><a id="open" class="action" hidden>MỞ APP</a><div class="guide"><p><b>Android:</b> dùng Chrome, bấm CÀI ICON khi hiện thông báo sẵn sàng. Nếu đã gửi yêu cầu, kiểm tra cả danh sách ứng dụng và màn hình chính.</p><p><b>iPhone/iPad:</b> mở Safari → Chia sẻ → Thêm vào Màn hình chính. Không cài từ trình duyệt trong Zalo.</p><p>Nếu chưa thấy icon, hãy kiểm tra danh sách ứng dụng trước khi cài lại. Không cài từ trang nghiệp vụ đã mở.</p></div><div class="foot">Bộ cài · ICON-R2E</div></main>
 <script>
 (()=>{'use strict';
- const status=document.getElementById('status'),btn=document.getElementById('install'),open=document.getElementById('open'),switchLink=document.getElementById('switch');
+ const status=document.getElementById('status'),btn=document.getElementById('install'),open=document.getElementById('open'),finish=document.getElementById('finish');
  document.getElementById('projectLabel').textContent=valid?'Dự án: '+project+(project==='ND'?' · TEST':''):'Chưa xác định dự án';
  if(!valid){status.textContent='Link cài chưa có mã dự án hợp lệ.';return;}
  open.href=target.href;open.hidden=false;
- const other=new URL('../install.html',location.href);other.searchParams.set('project',project);other.searchParams.set('mode','web');switchLink.href=other.href;switchLink.hidden=false;
  if(launching){status.textContent='Đang mở ứng dụng…';return;}
- let ready=false,failed=false,prompt=null,prompting=false,requested=false,installed=false,notice='',timer;
- const manual='Không thấy hộp cài? Kiểm tra ứng dụng đã cài. Nếu chưa có, sử dụng menu trình duyệt theo hướng dẫn.';
+ let ready=false,failed=false,prompt=null,prompting=false,requested=false,installed=false,notice='',timer,exitTimer,attempt=0;
+ const iconName='NƯỚC '+project;
+ const checkIcon='Hãy quay lại màn hình hoặc danh sách ứng dụng, kiểm tra biểu tượng '+iconName+'. Nếu đã thấy icon, chọn ĐÃ THẤY ICON – KẾT THÚC.';
+ const manual=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(/Macintosh/i.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1)?'Safari: Chia sẻ → Thêm vào Màn hình chính → Thêm. Sau khi thấy icon NƯỚC '+project+', đóng tab này và mở icon. Safari có thể không gửi thông báo cài xong.':'Không thấy hộp cài? Kiểm tra ứng dụng đã cài. Nếu chưa có, sử dụng menu trình duyệt theo hướng dẫn.';
  function render(){
-   btn.disabled=(!ready&&!failed)||prompting||installed;
-   btn.textContent=installed?'ĐÃ NHẬN XÁC NHẬN CÀI':failed?'THỬ LẠI BỘ CÀI':prompting?'ĐANG MỞ HỘP CÀI…':'CÀI ICON';
-   status.textContent=notice|| (failed?'Chưa tải được bộ cài đúng phiên bản. Bấm thử lại hoặc mở ứng dụng.':!ready?'Đang chuẩn bị bộ cài…':prompt?'Sẵn sàng cài icon '+project+'.':manual);
+   btn.disabled=(!ready&&!failed)||prompting||requested||installed;
+   btn.hidden=installed||requested;
+   finish.hidden=installed||prompting||!ready||(!requested&&!!prompt);
+   open.hidden=installed||requested;
+   btn.textContent=failed?'THỬ LẠI BỘ CÀI':prompting?'ĐANG MỞ HỘP CÀI…':'CÀI ICON';
+   status.textContent=notice||(failed?'Chưa tải được bộ cài đúng phiên bản. Bấm thử lại hoặc mở ứng dụng.':!ready?'Đang chuẩn bị bộ cài…':prompt?'Sẵn sàng cài icon '+project+'.':manual+' '+checkIcon);
  }
- // Only accept a prompt from this page after our manifest is verified.
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(!ready||installed)return;prompt=e;if(!prompting&&!requested)notice='';render();});
- window.addEventListener('appinstalled',()=>{if(!ready||!requested)return;installed=true;prompting=false;prompt=null;clearTimeout(timer);notice='Trình duyệt đã xác nhận yêu cầu cài. Hãy kiểm tra icon NƯỚC '+project+' trong danh sách ứng dụng hoặc màn hình chính. Có thể mở ứng dụng ngay bên dưới.';render();});
+ function complete(){
+   if(installed||!ready||launching)return;
+   installed=true;prompting=false;requested=false;prompt=null;attempt++;clearTimeout(timer);
+   notice='Đã cài đặt Icon thành công. Hãy quay lại màn hình và chọn Icon '+iconName+' để mở ứng dụng.';
+   status.style.background='#e9f7ee';status.style.color='#17643a';
+   document.querySelector('.guide').hidden=true;render();
+   exitTimer=setTimeout(()=>{
+     try{window.close();}catch(_){}
+     setTimeout(()=>{if(!window.closed){notice+=' Nếu trang chưa tự đóng, hãy đóng tab cài đặt này.';render();}},700);
+   },5000);
+ }
+ window.addEventListener('appinstalled',complete);
+ // Safari / browser menus may not emit appinstalled. Only a user who has actually
+ // seen the installed icon may explicitly confirm completion; never guess success.
+ finish.addEventListener('click',()=>{if(!finish.hidden)complete();});
+ function pending(msg){prompting=false;requested=true;notice=msg+' '+checkIcon;render();}
+ document.addEventListener('visibilitychange',()=>{
+   if(document.visibilityState==='visible'&&ready&&!installed&&requested&&!prompting){notice='Kiểm tra kết quả cài đặt. '+checkIcon;render();}
+ });
  btn.addEventListener('click',async()=>{
-   if(failed){location.reload();return;}if(!ready||prompting||installed)return;
-   if(!prompt){notice=manual;render();return;}
-   const e=prompt;prompt=null;prompting=true;requested=true;notice='';render();
-   timer=setTimeout(()=>{prompting=false;notice='Chưa nhận được kết quả cài đặt. Kiểm tra hộp thoại và danh sách ứng dụng; vẫn có thể mở ứng dụng.';render();},60000);
-   try{await e.prompt();const choice=await e.userChoice;clearTimeout(timer);if(installed)return;prompting=false;notice=choice.outcome==='accepted'?'Đã gửi yêu cầu cài. Trình duyệt có thể cần thêm thời gian tạo icon. Kiểm tra danh sách ứng dụng hoặc mở ứng dụng ngay.':'Đã hủy cài đặt.';if(choice.outcome!=='accepted')requested=false;render();}catch(_){clearTimeout(timer);if(installed)return;prompting=false;requested=false;notice=manual;render();}
+   if(failed){location.reload();return;}if(!ready||prompting||requested||installed)return;
+   if(!prompt){notice=manual+' '+checkIcon;render();return;}
+   const e=prompt;prompt=null;prompting=true;requested=false;notice='';render();const my=++attempt;
+   timer=setTimeout(()=>{if(installed||my!==attempt)return;pending('Chưa nhận được phản hồi từ hộp cài đặt.');},15000);
+   try{
+     await e.prompt();const choice=await e.userChoice;if(installed||my!==attempt)return;
+     clearTimeout(timer);prompting=false;
+     if(choice.outcome==='accepted')pending('Đã gửi yêu cầu cài đặt.');
+     else{requested=false;notice='Đã hủy cài đặt.';render();}
+   }catch(_){if(installed||my!==attempt)return;clearTimeout(timer);prompting=false;requested=false;notice=manual+' '+checkIcon;render();}
  });
  const workerURL=new URL('./sw.js',location.href).href;
- const scope=new URL('./',location.href);
+ // Scope of installed app is the actual capture page. Worker scope stays in installer.
+ const scope=new URL(target.href);scope.search='';scope.hash='';
  const expectedId=new URL('./app-id/'+project,location.href).href;
  const expectedManifestId=project==='ND'?new URL('../cai-app-nuoc-test/nd-v1',location.href).href:expectedId;
  function controlled(){return navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL===workerURL;}
@@ -46,12 +73,12 @@ if(launching)location.replace(target.href);
  async function setup(){try{
    if(!('serviceWorker' in navigator))throw Error('NO_SW');
    const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});reg.update().catch(()=>{});
-   const url=new URL('./manifest-r2.webmanifest',location.href);url.searchParams.set('project',project);
-   // R1 worker never serves this endpoint. Wait for R2 instead of installing a stale manifest.
+   const url=new URL('./manifest-r2e.webmanifest',location.href);url.searchParams.set('project',project);
+   // Require R2E direct entry and navigation scope before allowing install.
    const until=Date.now()+18000;let verified=false;
    while(Date.now()<until){if(controlled()){try{
      const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(3000)});if(!res.ok)throw Error('MANIFEST_HTTP');const m=await res.json();
-     if(new URL(m.start_url,location.origin).href!==launchURL.href||new URL(m.id,location.origin).href!==expectedManifestId||new URL(m.scope,location.origin).href!==scope.href||m.display!=='standalone')throw Error('MANIFEST_MISMATCH');verified=true;break;
+     if(new URL(m.start_url,location.origin).href!==target.href||new URL(m.id,location.origin).href!==expectedManifestId||new URL(m.scope,location.origin).href!==scope.href||m.display!=='standalone')throw Error('MANIFEST_MISMATCH');verified=true;break;
    }catch(_){} }await pause(350);}
    if(!verified)throw Error('MANIFEST_TIMEOUT');
    const link=document.createElement('link');link.rel='manifest';link.href=url.href;ready=true;document.head.appendChild(link);render();
