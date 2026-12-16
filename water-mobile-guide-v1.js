@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const BUILD='20261216-mobile-guide-r10a2-v6-fix1';
+const BUILD='20261216-mobile-guide-r10a2-v6-fix2-login';
 const GUIDE_URL='./water-mobile-guide-content-v6.html?v=20261216-docs-v6';
 let guideDocHtml=null,guideDocRequest=null;
 const BUTTON_ID='waterMobileGuideOpenV1', DIALOG_ID='waterMobileGuideDialogV1';
@@ -473,7 +473,47 @@ const css=[
  '#'+DIALOG_ID+' .wmgV1Foot{flex:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid #dae4eb;background:#fff;text-align:center;color:#526574;font-size:11px;}'
 ].join('\n');
 let panel=null, panelObserver=null, appObserver=null, discovery=null, returnFocus=null;
-function ensureStyle(){if(document.getElementById('waterMobileGuideStyleV1'))return;const s=node('style',css);s.id='waterMobileGuideStyleV1';document.head.append(s);}
+const LOGIN_BUTTON_ID='waterMobileGuideLoginV1', LOGIN_FOOTER_ID='waterMobileLoginFooterV1';
+const loginCss=`
+html.waterAuthPending body>#waterMobileGuideDialogV1[open]{visibility:visible!important;z-index:2147483647!important;}
+#waterAuthGate.wmgLoginEnhanced{flex-direction:column!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important;padding:max(10px,env(safe-area-inset-top,0px)) 10px 0!important;overflow-y:auto!important;}
+#waterAuthGate.wmgLoginEnhanced>.wa-card{flex:0 0 auto!important;margin:auto 0 0!important;}
+#waterAuthGate>#waterMobileGuideLoginV1{display:block!important;flex:0 0 auto;box-sizing:border-box;width:min(520px,100%);min-height:44px;margin:0 0 auto!important;padding:10px 7px;border:1px solid #23679d;border-radius:9px;background:#fff;color:#23679d;font:700 13px/1.3 "Segoe UI",Tahoma,Arial,sans-serif;text-align:center;white-space:normal;cursor:pointer;}
+#waterAuthGate>#waterMobileLoginFooterV1{display:flex!important;flex:0 0 auto;box-sizing:border-box;align-items:center;justify-content:space-between;gap:7px;width:calc(100% + 20px);margin:0;padding:3px 18px calc(3px + env(safe-area-inset-bottom,0px)) 8px;border-top:1px solid #e0e7ed;background:#fff;color:#62717c;font:11px/1.2 "Segoe UI",Tahoma,Arial,sans-serif;}
+#waterMobileLoginFooterV1 .wsfCredit{flex:1 1 auto;min-width:0;text-align:center;font-size:clamp(10px,3.4vw,15px);line-height:1.25;letter-spacing:-.2px;overflow-wrap:anywhere;}
+#waterMobileLoginFooterV1 .wsfCredit strong{color:#173d59;font-weight:700;}
+#waterMobileLoginFooterV1 .wsfLinks{display:flex;flex:0 0 auto;align-items:center;gap:8px;}
+#waterMobileLoginFooterV1 .wsfLinks>a{box-sizing:border-box;display:flex;flex:0 0 32px;width:32px;height:32px;align-items:center;justify-content:center;padding:0;border:1px solid #23679d;border-radius:6px;background:#fff;color:#23679d;font:700 10px/1 "Segoe UI",Tahoma,Arial,sans-serif;text-decoration:none;text-align:center;}
+#waterMobileLoginFooterV1 .wsfLinks>a.wsfZalo{border-color:#0068ff;color:#0068ff;}
+#waterMobileLoginFooterV1 .wsfLinks svg{display:block;width:17px;height:17px;pointer-events:none;}
+#waterMobileLoginFooterV1 .wsfLinks>a:focus-visible,#waterMobileGuideLoginV1:focus-visible{outline:2px solid #174a7e;outline-offset:1px;}
+@media(max-width:600px){#waterAuthGate>#waterMobileGuideLoginV1{width:min(360px,100%);}}
+@media(max-width:340px){#waterAuthGate>#waterMobileLoginFooterV1{gap:5px;padding-left:5px;padding-right:14px;}}
+`;
+let loginGate=null,loginGateObserver=null,loginBodyObserver=null;
+function makeLoginFooter(){
+ const f=node('div');f.id=LOGIN_FOOTER_ID;f.setAttribute('role','contentinfo');
+ const credit=node('div',null,'wsfCredit'),label=node('span','Designed by Mr.Hoa – ');label.append(node('strong','Hỗ trợ: 0934568699'));credit.append(label);
+ const links=node('div',null,'wsfLinks'),call=node('a'),zalo=node('a','Zalo','wsfZalo');
+ call.href='tel:0934568699';call.setAttribute('aria-label','Gọi hỗ trợ: 0934568699');call.title='Gọi hỗ trợ: 0934568699';
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ for(const [k,v] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
+ path.setAttribute('d','M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.68 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.68A2 2 0 0 1 22 16.92z');svg.append(path);call.append(svg);
+ zalo.href='https://zalo.me/0934568699';zalo.target='_blank';zalo.rel='noopener noreferrer';zalo.title='Zalo hỗ trợ: 0934568699';zalo.setAttribute('aria-label',zalo.title);
+ links.append(call,zalo);f.append(credit,links);return f;
+}
+function mountLogin(){
+ const gate=document.getElementById('waterAuthGate');
+ if(loginGate!==gate){if(loginGateObserver)loginGateObserver.disconnect();loginGate=gate;if(gate){loginGateObserver=new MutationObserver(mountLogin);loginGateObserver.observe(gate,{childList:true});}}
+ if(!gate||!gate.querySelector('.wa-card'))return;
+ ensureStyle();gate.classList.add('wmgLoginEnhanced');
+ let b=gate.querySelector('#'+LOGIN_BUTTON_ID);if(!b){b=node('button','GIỚI THIỆU & HƯỚNG DẪN SỬ DỤNG');b.id=LOGIN_BUTTON_ID;b.type='button';b.setAttribute('aria-haspopup','dialog');b.addEventListener('click',openGuide);gate.append(b);}
+ let f=gate.querySelector('#'+LOGIN_FOOTER_ID);if(!f){f=makeLoginFooter();gate.append(f);}
+ if(f!==gate.lastElementChild)gate.append(f);
+ if(b.nextElementSibling!==f)gate.insertBefore(b,f);
+}
+function initLogin(){if(document.body&&!loginBodyObserver){loginBodyObserver=new MutationObserver(mountLogin);loginBodyObserver.observe(document.body,{childList:true});}mountLogin();}
+function ensureStyle(){if(document.getElementById('waterMobileGuideStyleV1'))return;const s=node('style',css+'\n'+loginCss);s.id='waterMobileGuideStyleV1';document.head.append(s);}
 function createDialog(){
  const d=node('dialog');d.id=DIALOG_ID;d.setAttribute('aria-labelledby','waterMobileGuideTitleV1');
  const header=node('header',null,'wmgV1Head'),title=node('h2','GIỚI THIỆU & HƯỚNG DẪN SỬ DỤNG');title.id='waterMobileGuideTitleV1';
@@ -510,7 +550,7 @@ function readGuideDoc(d){
  }
  guideDocRequest.then(mountDoc).catch(()=>{if(body.classList.contains('wmgV6Ready'))return;status.textContent='Chưa tải được bản đầy đủ. Đang hiển thị hướng dẫn tóm tắt có sẵn; mở lại khi có mạng để xem tài liệu và hình ảnh.';});
 }
-function openGuide(){returnFocus=document.getElementById(BUTTON_ID);const d=document.getElementById(DIALOG_ID)||createDialog();if(d.open)return;const all=d.querySelectorAll('details');all.forEach((x,i)=>{x.open=i===0;});d.querySelector('.wmgV1Body').scrollTop=0;if(typeof d.showModal==='function'){try{d.showModal();}catch(e){d.setAttribute('open','');}}else d.setAttribute('open','');d.querySelector('.wmgV1Close').focus();readGuideDoc(d);}
+function openGuide(event){returnFocus=(event&&event.currentTarget)||document.getElementById(BUTTON_ID);const d=document.getElementById(DIALOG_ID)||createDialog();if(d.open)return;const all=d.querySelectorAll('details');all.forEach((x,i)=>{x.open=i===0;});d.querySelector('.wmgV1Body').scrollTop=0;if(typeof d.showModal==='function'){try{d.showModal();}catch(e){d.setAttribute('open','');}}else d.setAttribute('open','');d.querySelector('.wmgV1Close').focus();readGuideDoc(d);}
 function mount(){
  const p=document.getElementById('waterProjectPanel');if(!p)return;
  if(panel!==p){if(panelObserver)panelObserver.disconnect();panel=p;panelObserver=new MutationObserver(mount);panelObserver.observe(panel,{childList:true});}
@@ -518,6 +558,7 @@ function mount(){
  ensureStyle();const b=node('button','GIỚI THIỆU & HƯỚNG DẪN SỬ DỤNG');b.type='button';b.id=BUTTON_ID;b.setAttribute('aria-haspopup','dialog');b.addEventListener('click',openGuide);p.append(b);
 }
 function init(){
+ initLogin();
  const app=document.getElementById('app');if(!app){if(!discovery){discovery=new MutationObserver(()=>{if(document.getElementById('app')){discovery.disconnect();discovery=null;init();}});discovery.observe(document.documentElement,{childList:true,subtree:true});}return;}
  if(!appObserver){appObserver=new MutationObserver(mount);appObserver.observe(app,{childList:true});}
  mount();
