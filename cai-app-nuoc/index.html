@@ -11,7 +11,7 @@ if(valid){target.searchParams.set('project',project);launchURL.searchParams.set(
 const launching=valid&&(params.get('launch')==='1'||(true&&navigator.standalone===true));
 if(launching)location.replace(target.href);
 </script><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;background:#edf6ff;color:#123b65;font:15px/1.5 system-ui,Arial,sans-serif}.card{width:min(100%,440px);background:white;border:1px solid #d4e5f4;border-radius:22px;padding:22px;text-align:center;box-shadow:0 12px 36px #123b651c}img{width:120px;height:120px;border-radius:22px}h1{font-size:21px;margin:12px 0 2px}p{margin:5px 0}.status{background:#f0f7ff;border-radius:12px;padding:12px;text-align:left;margin:16px 0}button,a{display:block;width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #23679d;font:700 15px system-ui;text-decoration:none}button{background:#23679d;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}a{color:#23679d}.guide{text-align:left;font-size:13px;color:#405a72;margin-top:16px}.foot{font-size:12px;color:#64748b;margin-top:15px}[hidden]{display:none!important}</style></head>
-<body><main class="card"><img src="../icon-module-v2/pwa-icon-512.png" alt="Ghi chỉ số nước"><h1>GHI CHỈ SỐ NƯỚC</h1><p id="projectLabel"></p><div id="status" class="status" role="status" aria-live="polite">Đang chuẩn bị bộ cài…</div><button id="install" type="button" disabled>CÀI ICON</button><a id="open" class="action" hidden>MỞ APP</a><div class="guide"><p><b>Android:</b> dùng Chrome, bấm CÀI ICON khi hiện thông báo sẵn sàng. Nếu đã gửi yêu cầu, kiểm tra cả danh sách ứng dụng và màn hình chính.</p><p><b>iPhone/iPad:</b> mở Safari → Chia sẻ → Thêm vào Màn hình chính. Không cài từ trình duyệt trong Zalo.</p><p>Nếu chưa thấy icon, hãy kiểm tra danh sách ứng dụng trước khi cài lại. Không cài từ trang nghiệp vụ đã mở.</p></div><div class="foot">Bộ cài · ICON-R2C</div></main>
+<body><main class="card"><img src="../icon-module-v2/pwa-icon-512.png" alt="Ghi chỉ số nước"><h1>GHI CHỈ SỐ NƯỚC</h1><p id="projectLabel"></p><div id="status" class="status" role="status" aria-live="polite">Đang chuẩn bị bộ cài…</div><button id="install" type="button" disabled>CÀI ICON</button><a id="open" class="action" hidden>MỞ APP</a><div class="guide"><p><b>Android:</b> dùng Chrome, bấm CÀI ICON khi hiện thông báo sẵn sàng. Nếu đã gửi yêu cầu, kiểm tra cả danh sách ứng dụng và màn hình chính.</p><p><b>iPhone/iPad:</b> mở Safari → Chia sẻ → Thêm vào Màn hình chính. Không cài từ trình duyệt trong Zalo.</p><p>Nếu chưa thấy icon, hãy kiểm tra danh sách ứng dụng trước khi cài lại. Không cài từ trang nghiệp vụ đã mở.</p></div><div class="foot">Bộ cài · ICON-R2F</div></main>
 <script>
 (()=>{'use strict';
  const status=document.getElementById('status'),btn=document.getElementById('install'),open=document.getElementById('open');
@@ -19,36 +19,45 @@ if(launching)location.replace(target.href);
  if(!valid){status.textContent='Link cài chưa có mã dự án hợp lệ.';return;}
  open.href=target.href;open.hidden=false;
  if(launching){status.textContent='Đang mở ứng dụng…';return;}
- let ready=false,failed=false,prompt=null,prompting=false,requested=false,installed=false,notice='',timer,exitTimer;
+ let ready=false,failed=false,prompt=null,prompting=false,requested=false,installed=false,notice='',exitTimer;
+ const lockKey='water-install-mobile:'+project;
+ function remember(value){try{sessionStorage.setItem(lockKey,value);}catch(_){}}
+ function recall(){try{return sessionStorage.getItem(lockKey)||'';}catch(_){return '';}}
+ function unlock(){try{sessionStorage.removeItem(lockKey);}catch(_){}}
+ function finished(confirmed,closePage){installed=confirmed;requested=!confirmed;prompting=false;prompt=null;remember(confirmed?'installed':'accepted');
+   notice=confirmed?'Đã cài đặt Icon thành công. Hãy quay lại màn hình chính và chọn Icon NƯỚC '+project+' để mở ứng dụng.':'Đã xác nhận yêu cầu cài đặt. Hãy quay lại màn hình chính hoặc danh sách ứng dụng và kiểm tra Icon NƯỚC '+project+'. Không cài lại trong trang này.';
+   status.style.background=confirmed?'#e9f7ee':'#f0f7ff';status.style.color=confirmed?'#17643a':'#123b65';
+   render();
+   if(closePage){clearTimeout(exitTimer);exitTimer=setTimeout(()=>{try{window.close();}catch(_){} setTimeout(()=>{if(!window.closed){notice+=' Nếu trang chưa tự đóng, hãy đóng tab cài đặt này.';render();}},700);},3500);}
+ }
  const manual=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(/Macintosh/i.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1)?'Safari: Chia sẻ → Thêm vào Màn hình chính → Thêm. Sau khi thấy icon NƯỚC '+project+', đóng tab này và mở icon. Safari có thể không gửi thông báo cài xong.':'Không thấy hộp cài? Kiểm tra ứng dụng đã cài. Nếu chưa có, sử dụng menu trình duyệt theo hướng dẫn.';
  function render(){
    btn.disabled=(!ready&&!failed)||prompting||requested||installed;
+   btn.hidden=requested||installed;
+   open.hidden=requested||installed;
+   document.querySelector('.guide').hidden=requested||installed;
    btn.textContent=installed?'ĐÃ CÀI ĐẶT XONG':failed?'THỬ LẠI BỘ CÀI':prompting?'ĐANG MỞ HỘP CÀI…':requested?'CHỜ XÁC NHẬN CÀI…':'CÀI ICON';
    status.textContent=notice|| (failed?'Chưa tải được bộ cài đúng phiên bản. Bấm thử lại hoặc mở ứng dụng.':!ready?'Đang chuẩn bị bộ cài…':prompt?'Sẵn sàng cài icon '+project+'.':manual);
  }
  // Only accept a prompt from this page after our manifest is verified.
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(!ready||installed)return;prompt=e;if(!prompting&&!requested)notice='';render();});
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(!ready||installed||requested||prompting)return;prompt=e;if(!prompting&&!requested)notice='';render();});
  // Confirmation also covers installation through the browser menu (without clicking our button).
  window.addEventListener('appinstalled',()=>{
-   if(!ready||installed||launching)return;
-   installed=true;prompting=false;requested=false;prompt=null;clearTimeout(timer);
-   notice='Đã cài đặt Icon thành công. Hãy quay lại màn hình và chọn Icon '+'NƯỚC '+project+' để mở ứng dụng.';
-   status.style.background='#e9f7ee';status.style.color='#17643a';
-   document.querySelector('.guide').hidden=true;
-   open.hidden=true;render();btn.hidden=true;
-   // Allow the confirmation to be read, then request a normal browser close.
-   // Browsers may refuse to close tabs not opened by script; do not navigate to the app.
-   exitTimer=setTimeout(()=>{
-     try{window.close();}catch(_){}
-     setTimeout(()=>{if(!window.closed){notice+=' Nếu trang chưa tự đóng, hãy đóng tab cài đặt này.';render();}},700);
-   },5000);
+   if(installed||launching)return;
+   finished(true,true);
  });
  btn.addEventListener('click',async()=>{
-   if(failed){location.reload();return;}if(!ready||prompting||requested||installed)return;
+   if(prompting||requested||installed)return;
+   if(failed){location.reload();return;}if(!ready)return;
    if(!prompt){notice=manual;render();return;}
-   const e=prompt;prompt=null;prompting=true;requested=true;notice='';render();
-   timer=setTimeout(()=>{if(installed)return;prompting=false;requested=false;notice='Chưa nhận được xác nhận cài đặt. Kiểm tra hộp thoại và danh sách ứng dụng; vẫn có thể mở ứng dụng.';render();},60000);
-   try{await e.prompt();const choice=await e.userChoice;if(installed)return;prompting=false;clearTimeout(timer);if(choice.outcome==='accepted'){requested=true;notice='Đã gửi yêu cầu cài, đang chờ trình duyệt xác nhận. Trở về màn hình chính hoặc danh sách ứng dụng, tìm biểu tượng NƯỚC '+project+'. Có thể mở ứng dụng ngay hoặc đóng tab nếu đã thấy icon.';timer=setTimeout(()=>{if(installed)return;requested=false;notice='Chưa nhận được xác nhận cài đặt từ trình duyệt. Hãy kiểm tra icon NƯỚC '+project+' trước khi thử lại; có thể mở ứng dụng hoặc đóng tab.';render();},60000);}else{requested=false;notice='Đã hủy cài đặt.';}render();}catch(_){clearTimeout(timer);if(installed)return;prompting=false;requested=false;notice=manual;render();}
+   const e=prompt;prompt=null;prompting=true;notice='';render();
+   try{
+     await e.prompt();const choice=await e.userChoice;
+     if(installed)return;
+     prompting=false;
+     if(choice.outcome==='accepted'){finished(false,false);}
+     else{requested=false;unlock();notice='Đã hủy cài đặt.';render();}
+   }catch(_){if(installed)return;prompting=false;requested=false;notice=manual;render();}
  });
  const workerURL=new URL('./sw.js',location.href).href;
  const scope=new URL('./',location.href);
@@ -69,6 +78,8 @@ if(launching)location.replace(target.href);
    if(!verified)throw Error('MANIFEST_TIMEOUT');
    const link=document.createElement('link');link.rel='manifest';link.href=url.href;ready=true;document.head.appendChild(link);render();
  }catch(_){failed=true;render();}}
- render();setup();
+ const saved=recall();
+ if(saved==='installed'||saved==='accepted'){finished(saved==='installed',false);}else{render();}
+ setup();
 })();
 </script></body></html>
