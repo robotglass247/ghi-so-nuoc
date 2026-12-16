@@ -1,7 +1,7 @@
 (function(){
 'use strict';
-const BUILD='20261216-mobile-guide-r10a2-v6-fix2-login';
-const GUIDE_URL='./water-mobile-guide-content-v6.html?v=20261216-docs-v6';
+const BUILD='20261216-mobile-guide-r10a2-v6-fix2-login-title1';
+const GUIDE_URL='./water-mobile-guide-content-v6.html?v=20261216-docs-v6-title1';
 let guideDocHtml=null,guideDocRequest=null;
 const BUTTON_ID='waterMobileGuideOpenV1', DIALOG_ID='waterMobileGuideDialogV1';
 const sections=[
