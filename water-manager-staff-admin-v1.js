@@ -34,7 +34,7 @@ function postAction(action,extra,timeoutMs){
   return new Promise(function(resolve,reject){
     const s=session();
     if(!s||!s.sessionToken){reject(new Error('Phiên đăng nhập không hợp lệ.'));return;}
-    if(!isManager()){reject(new Error('Chỉ tài khoản QUẢN LÝ mới được quản lý nhân sự.'));return;}
+    if(!isManager()&&!(window.WATER_WEB_READ_ONLY&&action==='stafflist')){reject(new Error('Nhân viên chỉ được xem danh sách nhân sự.'));return;}
 
     const id=rid();
     const fr=document.createElement('iframe');
@@ -202,6 +202,7 @@ function createModal(){
 function openModal(){
   createModal();
   byId('waterStaffAdminModal').classList.add('show');
+  if(!isManager()){byId('waterStaffEditor').classList.remove('show');const b=byId('waterStaffAdd');if(b)b.hidden=true;}
   loadStaff();
 }
 function closeModal(){
@@ -214,6 +215,7 @@ function hideEditor(){
   if(e)e.classList.remove('show');
 }
 function showEditor(row){
+  if(!isManager())return;
   const isNew=!row;
   byId('waterStaffCode').value=isNew?'':txt(row.code);
   byId('waterStaffName').value=isNew?'':txt(row.name);
@@ -258,6 +260,7 @@ async function loadStaff(){
 }
 
 async function saveEditor(){
+  if(!isManager())return;
   const mode=byId('waterStaffEditor').dataset.mode||'new';
   const code=txt(byId('waterStaffCode').value).toUpperCase();
   const name=txt(byId('waterStaffName').value);
@@ -275,12 +278,18 @@ async function saveEditor(){
     const d=await postAction('staffsave',{staffCode:code,name:name,position:position,shift:shift,email:email,status:status,role:role,initialPassword:mode==='new'?initialPassword:''},20000);
     hideEditor();
     setStatus(d.message||'Đã lưu nhân sự.','ok');
-    await loadStaff();
+    if(d.projectId!==PROJECT||!d.staff||!txt(d.staff.code))throw Error('Đã nhận phản hồi lưu nhưng chưa xác minh được nhân sự; bấm Làm mới.');
+    const code=txt(d.staff.code).toUpperCase(),prior=staffRows.find(r=>txt(r.code).toUpperCase()===code);
+    staffRows=staffRows.filter(r=>txt(r.code).toUpperCase()!==code);
+    staffRows.push({...prior,...d.staff});
+    staffRows.sort((a,b)=>txt(a.code).localeCompare(txt(b.code),'vi',{numeric:true,sensitivity:'base'}));
+    renderStaff();
   }catch(err){setStatus(txt(err&&err.message)||'Không lưu được nhân sự.','err');}
   finally{btn.disabled=false;}
 }
 
 async function resetPassword(row){
+  if(!isManager())return;
   const p=window.prompt('Nhập mật khẩu mới cho '+txt(row.name)+' (từ 4 đến 64 ký tự):','');
   if(p===null)return;
   if(String(p).length<4||String(p).length>64){alert('Mật khẩu mới phải từ 4 đến 64 ký tự.');return;}
@@ -294,7 +303,7 @@ async function resetPassword(row){
 
 function init(){
   if(initialized)return;
-  if(!isManager())return;
+  if(!isManager()&&!window.WATER_WEB_READ_ONLY)return;
   const summary=document.querySelector('.summary');
   if(!summary)return;
   initialized=true;
