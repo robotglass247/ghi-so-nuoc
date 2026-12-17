@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 
-const BUILD='water-manager-staff-admin-v1';
+const BUILD='water-manager-staff-admin-r2c-admin-lock';
 const BACKEND='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
 const qs=new URLSearchParams(location.search);
 const PROJECT=String(qs.get('project')||qs.get('projectId')||'').trim().toUpperCase();
@@ -27,6 +27,9 @@ function isManager(){
   const s=session(),st=currentStaff();
   return !!(s&&s.sessionToken&&isManagerRole(st&&(st.quyen||st.role||st.phanQuyen||st.permission)));
 }
+function isRootAdmin(){const st=currentStaff();return isManager()&&txt(st&&(st.ma||st.code||st.staffCode)).toUpperCase()==='ADMIN';}
+function protectedAdmin(row){return !!row&&(txt(row.code).toUpperCase()==='ADMIN'||['admin','quan tri','administrator'].includes(norm(row.role)));}
+function canManageTarget(row){return isManager()&&(!protectedAdmin(row)||isRootAdmin());}
 function rid(){return 'staffadm_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
@@ -215,7 +218,7 @@ function hideEditor(){
   if(e)e.classList.remove('show');
 }
 function showEditor(row){
-  if(!isManager())return;
+  if(!canManageTarget(row))return;
   const isNew=!row;
   byId('waterStaffCode').value=isNew?'':txt(row.code);
   byId('waterStaffName').value=isNew?'':txt(row.name);
@@ -223,7 +226,9 @@ function showEditor(row){
   byId('waterStaffShift').value=isNew?'':txt(row.shift);
   byId('waterStaffEmail').value=isNew?'':txt(row.email);
   byId('waterStaffStatus').value=isNew?'Đang làm việc':(txt(row.status)||'Đang làm việc');
-  byId('waterStaffRole').value=isNew?'NHÂN VIÊN':(txt(row.role)||'NHÂN VIÊN');
+  const roleSelect=byId('waterStaffRole');for(const opt of [...roleSelect.options])if(opt.dataset.protectedRole==='1')opt.remove();
+  if(!isNew&&protectedAdmin(row)&&![...roleSelect.options].some(o=>o.value===txt(row.role))){const opt=new Option(txt(row.role),txt(row.role));opt.dataset.protectedRole='1';roleSelect.add(opt);}
+  roleSelect.value=isNew?'NHÂN VIÊN':(txt(row.role)||'NHÂN VIÊN');roleSelect.disabled=!isNew&&protectedAdmin(row);
   byId('waterStaffPassword').value='';
   byId('waterStaffPasswordField').style.display=isNew?'block':'none';
   byId('waterStaffEditor').dataset.mode=isNew?'new':'edit';
@@ -238,8 +243,9 @@ function renderStaff(){
   staffRows.forEach(function(r){
     const tr=document.createElement('tr');
     tr.innerHTML='<td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.position)+'</td><td>'+esc(r.shift)+'</td><td>'+esc(r.email)+'</td><td>'+esc(r.status)+'</td><td><b>'+esc(r.role)+'</b></td><td><button class="waterStaffAct" data-act="edit" type="button">Sửa</button><button class="waterStaffAct reset" data-act="reset" type="button">Đặt lại MK</button></td>';
-    tr.querySelector('[data-act="edit"]').addEventListener('click',function(){showEditor(r);});
-    tr.querySelector('[data-act="reset"]').addEventListener('click',function(){resetPassword(r);});
+    const edit=tr.querySelector('[data-act="edit"]'),reset=tr.querySelector('[data-act="reset"]');
+    if(!canManageTarget(r)){edit.remove();reset.remove();if(isManager()&&protectedAdmin(r)){const label=document.createElement('span');label.textContent='Chỉ ADMIN';label.title='Tài khoản ADMIN được bảo vệ';tr.lastElementChild.append(label);}}
+    else{edit.addEventListener('click',function(){showEditor(r);});reset.addEventListener('click',function(){resetPassword(r);});}
     body.appendChild(tr);
   });
   if(empty)empty.hidden=staffRows.length>0;
@@ -263,6 +269,7 @@ async function saveEditor(){
   if(!isManager())return;
   const mode=byId('waterStaffEditor').dataset.mode||'new';
   const code=txt(byId('waterStaffCode').value).toUpperCase();
+  const target=staffRows.find(r=>txt(r.code).toUpperCase()===code);if(mode==='edit'&&(!target||!canManageTarget(target))){setStatus('Không có quyền sửa tài khoản này.','err');return;}
   const name=txt(byId('waterStaffName').value);
   const position=txt(byId('waterStaffPosition').value);
   const shift=txt(byId('waterStaffShift').value);
@@ -289,7 +296,7 @@ async function saveEditor(){
 }
 
 async function resetPassword(row){
-  if(!isManager())return;
+  if(!canManageTarget(row)){setStatus('Chỉ ADMIN được đặt lại mật khẩu ADMIN.','err');return;}
   const p=window.prompt('Nhập mật khẩu mới cho '+txt(row.name)+' (từ 4 đến 64 ký tự):','');
   if(p===null)return;
   if(String(p).length<4||String(p).length>64){alert('Mật khẩu mới phải từ 4 đến 64 ký tự.');return;}
