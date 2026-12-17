@@ -207,7 +207,15 @@
 
   function hidden(form,name,value){const i=document.createElement('input');i.type='hidden';i.name=name;i.value=String(value==null?'':value);form.appendChild(i);}
 
+  let lastProjectStateAt=0;
   function requestProjectState(force){
+    if(typeof window.WATER_REQUEST_SHARED_UI_STATE==='function'){
+      if(!window.WATER_AUTH_OK)return;
+      const shared=typeof window.WATER_GET_SHARED_UI_STATE==='function'?window.WATER_GET_SHARED_UI_STATE():null;
+      if(!force&&shared){receiveProjectState(shared);return;}
+      if(!force&&currentData&&Date.now()-lastProjectStateAt<60000)return;
+      window.WATER_REQUEST_SHARED_UI_STATE(force===true);return;
+    }
     const project=pid();
     if(!project||navigator.onLine===false)return;
     if(busy&&!force)return;
@@ -233,9 +241,8 @@
     },10000);
   }
 
-  window.addEventListener('message',function(ev){
-    const d=ev&&ev.data;
-    if(!d||typeof d!=='object'||d.type!=='WATER_UI_STATE')return;
+  function receiveProjectState(d){
+    if(!d||typeof d!=='object'||d.type!=='WATER_UI_STATE'||!window.WATER_AUTH_OK)return;
     if(typeof d.project!=='string'||!txt(d.project))return;
 
     const parsed=parseProject(d.project);
@@ -251,12 +258,19 @@
       return;
     }
 
-    currentData=parsed;
+    currentData=parsed;lastProjectStateAt=Date.now();
     lastError='';
     if(typeof d.projectImage==='string'&&txt(d.projectImage))currentData.image=txt(d.projectImage);
     if(typeof d.projectNote==='string'&&txt(d.projectNote)&&!currentData.note)currentData.note=txt(d.projectNote);
     saveCache(currentData);
     schedule();
+  }
+  window.addEventListener('WATER_SHARED_UI_STATE',function(ev){receiveProjectState(ev.detail);});
+  window.addEventListener('message',function(ev){
+    if(typeof window.WATER_REQUEST_SHARED_UI_STATE==='function')return;
+    const d=ev&&ev.data;if(!d||d.requestId!==ownRequestId)return;
+    try{const u=new URL(ev.origin);if(u.protocol!=='https:'||(u.hostname!=='script.google.com'&&!u.hostname.endsWith('-script.googleusercontent.com')))return;}catch(e){return;}
+    receiveProjectState(d);
   });
 
   function install(){
@@ -264,7 +278,7 @@
     const tab=el('waterTabProject');
     if(tab&&!tab.dataset.wpdBackend){
       tab.dataset.wpdBackend='1';
-      tab.addEventListener('click',function(){schedule();setTimeout(function(){requestProjectState(true);},20);});
+      tab.addEventListener('click',function(){schedule();setTimeout(function(){requestProjectState(false);},20);});
     }
     const panel=el('waterProjectPanel');
     if(panel&&panel.classList.contains('active')){schedule();setTimeout(function(){requestProjectState(false);},120);}
