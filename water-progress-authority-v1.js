@@ -12,6 +12,8 @@
   let lastStaffSignature='';
   let busy=false;
   let requestId='';
+  let requestToken='';
+  let sharedUiLatest=null,sharedUiToken='',sharedUiAt=0;
 
   function pid(){
     try{return String(window.WATER_PROJECT_ID||new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();}
@@ -84,6 +86,8 @@
     if(!project||busy||navigator.onLine===false||document.hidden||!document.body)return;
     if(!force && Date.now()-lastRequest<Math.min(120000,POLL_MS*Math.max(1,failures)))return;
     if(!window.WATER_AUTH_OK)return;
+    requestToken=typeof window.WATER_AUTH_SESSION_TOKEN==='function'?window.WATER_AUTH_SESSION_TOKEN():'';
+    if(!requestToken)return;
     busy=true;lastRequest=Date.now();
     const id='auth_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
     requestId=id;
@@ -100,11 +104,14 @@
     const d=ev&&ev.data;
     if(!d||typeof d!=='object'||d.type!=='WATER_UI_STATE'||d.requestId!==requestId)return;
     try{const u=new URL(ev.origin);if(u.protocol!=='https:'||(u.hostname!=='script.google.com'&&!u.hostname.endsWith('-script.googleusercontent.com')))return;}catch(e){return;}
+    if(!window.WATER_AUTH_OK||typeof window.WATER_AUTH_SESSION_TOKEN!=='function'||window.WATER_AUTH_SESSION_TOKEN()!==requestToken){if(cleanupRequest)cleanupRequest();return;}
     snapshot=d.progress||null;
     staffSnapshot=Array.isArray(d.staff)?d.staff:null;
     failures=0;if(cleanupRequest)cleanupRequest();
     applyProgress();
     applyStaff(false);
+    sharedUiLatest=d;sharedUiToken=requestToken;sharedUiAt=Date.now();
+    window.dispatchEvent(new CustomEvent('WATER_SHARED_UI_STATE',{detail:d}));
   });
 
   function installProjectStaffLoader(){
@@ -138,5 +145,7 @@
   window.addEventListener('online',function(){setTimeout(request,100);});
   window.addEventListener('pageshow',function(){setTimeout(request,100);});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(request,100);});
+  window.WATER_GET_SHARED_UI_STATE=function(){return window.WATER_AUTH_OK&&typeof window.WATER_AUTH_SESSION_TOKEN==='function'&&window.WATER_AUTH_SESSION_TOKEN()===sharedUiToken&&Date.now()-sharedUiAt<60000?sharedUiLatest:null;};
+  window.WATER_REQUEST_SHARED_UI_STATE=function(force){request(force===true);};
   window.WATER_PROGRESS_AUTHORITY_BUILD=BUILD;
 })();
