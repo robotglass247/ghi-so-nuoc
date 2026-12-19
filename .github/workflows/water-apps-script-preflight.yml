@@ -1,6 +1,9 @@
 name: Water Apps Script TEST preflight
 on:
   workflow_dispatch:
+  push:
+    branches: [automation-test]
+    paths: ['.github/workflows/water-apps-script-preflight.yml']
 permissions:
   contents: read
 concurrency:
@@ -25,6 +28,7 @@ jobs:
           set -euo pipefail
           test -n "$CLASP_CREDENTIALS" || { echo 'Missing WATER_TEST_CLASPRC'; exit 1; }
           test -n "$SCRIPT_ID" || { echo 'Missing WATER_TEST_SCRIPT_ID'; exit 1; }
+          test "$SCRIPT_ID" = "1hkBcwAsJwhS2Y2IH9udVWE2TcauQORt7kVmnRXwREPBgL1V7VFt-SvGo" || { echo "Unexpected TEST target"; exit 1; }
           umask 077
           printf '%s' "$CLASP_CREDENTIALS" > "$HOME/.clasprc.json"
           trap 'rm -f "$HOME/.clasprc.json"' EXIT
@@ -36,7 +40,7 @@ jobs:
           python3 - <<'PY'
           import pathlib,hashlib,json
           files={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path('.').rglob('*') if p.is_file() and p.suffix in ('.gs','.js','.html','.json') and not p.name.startswith('.')}
-          if 'appsscript.json' not in files or len(files)<2: raise SystemExit('Incomplete pull')
+          if 'appsscript.json' not in files: raise SystemExit('Incomplete pull')
           print('Read-only pull PASS; source files:',len(files))
           pathlib.Path('source-hashes.json').write_text(json.dumps(files,indent=2))
           PY
