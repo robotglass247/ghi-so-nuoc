@@ -1,0 +1,9 @@
+{
+  "environment": "TEST",
+  "scriptId": "1hkBcwAsJwhS2Y2IH9udVWE2TcauQORt7kVmnRXwREPBgL1V7VFt-SvGo",
+  "deniedScriptIds": [
+    "1hRJnS8Q7eKfuz-_Dn_X9K2iZRyP1OCkqn19THfccSUOR9mscg8aDME-A"
+  ],
+  "allowPush": false,
+  "allowDeploy": false
+}
