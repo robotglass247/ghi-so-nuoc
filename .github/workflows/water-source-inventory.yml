@@ -1,0 +1,22 @@
+name: Water source inventory
+on:
+  push:
+    branches: [automation-test]
+    paths: ['.github/workflows/water-source-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Identify backend source candidates
+        run: |
+          python3 - <<'PY'
+          import subprocess, pathlib, collections
+          paths=[pathlib.PurePosixPath(x) for x in subprocess.check_output(['git','ls-files','-z']).decode().split('\0') if x]
+          groups=collections.Counter(str(p.parent) for p in paths if p.suffix in ('.gs','.js'))
+          for d,n in groups.most_common(): print(n,d)
+          for p in paths:
+              if p.name in ('appsscript.json','10_Backend_Core.gs','10_Backend_Core.js','42_Web_Period_V301.gs','42_Web_Period_V301.js'): print('Candidate:',p)
+          PY
