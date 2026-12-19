@@ -1,0 +1,47 @@
+name: Water Apps Script TEST preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: water-apps-script-test
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/automation-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: water-test
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pull TEST source without writing or deploying
+        env:
+          CLASP_CREDENTIALS: ${{ secrets.WATER_TEST_CLASPRC }}
+          SCRIPT_ID: ${{ vars.WATER_TEST_SCRIPT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLASP_CREDENTIALS" || { echo 'Missing WATER_TEST_CLASPRC'; exit 1; }
+          test -n "$SCRIPT_ID" || { echo 'Missing WATER_TEST_SCRIPT_ID'; exit 1; }
+          umask 077
+          printf '%s' "$CLASP_CREDENTIALS" > "$HOME/.clasprc.json"
+          trap 'rm -f "$HOME/.clasprc.json"' EXIT
+          npm install -g @google/clasp@2.4.2
+          mkdir -p "$RUNNER_TEMP/water-test-source"
+          cd "$RUNNER_TEMP/water-test-source"
+          node -e 'require("fs").writeFileSync(".clasp.json",JSON.stringify({scriptId:process.env.SCRIPT_ID}))'
+          clasp pull
+          python3 - <<'PY'
+          import pathlib,hashlib,json
+          files={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path('.').rglob('*') if p.is_file() and p.suffix in ('.gs','.js','.html','.json') and not p.name.startswith('.')}
+          if 'appsscript.json' not in files or len(files)<2: raise SystemExit('Incomplete pull')
+          print('Read-only pull PASS; source files:',len(files))
+          pathlib.Path('source-hashes.json').write_text(json.dumps(files,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: water-test-source-hashes-${{ github.run_id }}
+          path: ${{ runner.temp }}/water-test-source/source-hashes.json
+          retention-days: 7
