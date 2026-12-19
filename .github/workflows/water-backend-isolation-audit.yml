@@ -1,0 +1,57 @@
+name: Water backend isolation audit
+on:
+  push:
+    branches: [automation-test]
+    paths: ['.github/workflows/water-backend-isolation-audit.yml']
+permissions:
+  contents: read
+concurrency:
+  group: water-apps-script-test
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/automation-test'
+    environment: water-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @google/clasp@3.1.3
+      - name: Audit source only; never execute Apps Script functions
+        env:
+          CLASP_CREDENTIALS: ${{ secrets.WATER_TEST_CLASPRC }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$CLASP_CREDENTIALS" > "$HOME/.clasprc.json"
+          trap 'rm -f "$HOME/.clasprc.json"; rm -rf "$RUNNER_TEMP/water-audit"' EXIT
+          mkdir -p "$RUNNER_TEMP/water-audit"
+          cd "$RUNNER_TEMP/water-audit"
+          printf '%s' '{"scriptId":"1hRJnS8Q7eKfuz-_Dn_X9K2iZRyP1OCkqn19THfccSUOR9mscg8aDME-A"}' > .clasp.json
+          clasp pull
+          python3 - <<'PY'
+          import pathlib,re,collections,json
+          patterns={
+            'spreadsheet':r'SpreadsheetApp\s*\.\s*(?:openById|openByUrl|getActiveSpreadsheet|create)',
+            'drive':r'DriveApp\s*\.|Drive\s*\.\s*Files',
+            'properties':r'PropertiesService\s*\.',
+            'triggers':r'ScriptApp\s*\.\s*(?:newTrigger|deleteTrigger|getProjectTriggers)',
+            'external_http':r'UrlFetchApp\s*\.',
+            'notifications':r'(?:MailApp|GmailApp)\s*\.',
+            'literal_resource_id':r'["\x27][A-Za-z0-9_-]{28,}["\x27]',
+            'possible_secret_literal':r'(?i)(?:api[_ ]?key|secret|password|token)\s*[:=]\s*["\x27][^"\x27\n]{8,}["\x27]'
+          }
+          totals=collections.Counter()
+          funcs=collections.defaultdict(list)
+          for p in sorted(pathlib.Path('.').glob('*.js')):
+              s=p.read_text(encoding='utf-8-sig')
+              counts={k:len(re.findall(v,s)) for k,v in patterns.items()}
+              totals.update(counts)
+              if any(counts.values()): print(p.name,json.dumps({k:v for k,v in counts.items() if v}))
+              for m in re.finditer(r'^function\s+([\w$]+)\s*\(',s,re.M): funcs[m.group(1)].append(p.name)
+          print('Audit totals:',json.dumps(totals))
+          print('Repeated top-level function names:',sum(len(v)>1 for v in funcs.values()))
+          print('Manifest present:',pathlib.Path('appsscript.json').is_file())
+          PY
