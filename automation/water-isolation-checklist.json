@@ -1,0 +1,35 @@
+{
+  "source": {
+    "kind": "Apps Script HEAD",
+    "files": 81,
+    "matched": 4,
+    "different": 13,
+    "missing": 64,
+    "inventoryRun": 50443488681,
+    "auditRun": 50443553338
+  },
+  "audit": {
+    "spreadsheet": 74,
+    "drive": 35,
+    "properties": 31,
+    "triggers": 68,
+    "externalHttp": 12,
+    "resourceLikeLiterals": 155,
+    "possibleSecretLiterals": 3,
+    "repeatedFunctionNames": 17
+  },
+  "gates": {
+    "sourceReviewed": false,
+    "secretsReviewed": false,
+    "privateSourceStorageVerified": false,
+    "testSpreadsheetVerified": false,
+    "testDriveVerified": false,
+    "testPropertiesVerified": false,
+    "testTriggersVerified": false,
+    "testEndpointsVerified": false,
+    "duplicateFunctionsReviewed": false,
+    "allowPush": false,
+    "allowDeploy": false
+  },
+  "policy": "No source publication or TEST execution until relevant gates are verified. Never write production from TEST workflow."
+}
