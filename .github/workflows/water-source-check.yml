@@ -1,0 +1,51 @@
+name: Water source validation
+on:
+  push:
+    branches: [automation-test]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: water-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate tracked source
+        run: |
+          python3 - <<'PY'
+          import subprocess, pathlib, tempfile, json, hashlib
+          files=subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
+          manifest={}
+          count=0
+          for name in filter(None,files):
+              p=pathlib.Path(name)
+              if not p.is_file() or p.is_symlink(): continue
+              if p.suffix.lower() not in ('.gs','.js','.mjs','.cjs','.html','.json'): continue
+              data=p.read_bytes()
+              manifest[name]=hashlib.sha256(data).hexdigest()
+              if p.suffix in ('.gs','.js','.mjs','.cjs'):
+                  with tempfile.NamedTemporaryFile(suffix='.js' if p.suffix=='.gs' else p.suffix) as f:
+                      f.write(data); f.flush()
+                      subprocess.run(['node','--check',f.name],check=True)
+                  count+=1
+              if p.name=='appsscript.json': json.loads(data)
+          if not manifest: raise SystemExit('No source found')
+          pathlib.Path('source-manifest.json').write_text(json.dumps(manifest,indent=2))
+          print('Syntax checked JS/GS:',count,'Source hashes:',len(manifest))
+          PY
+      - name: Snapshot tracked repository
+        run: git archive --format=zip --output=source-snapshot.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: water-source-${{ github.sha }}
+          path: |
+            source-manifest.json
+            source-snapshot.zip
+          retention-days: 30
