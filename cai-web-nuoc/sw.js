@@ -7,7 +7,7 @@ self.addEventListener('install',e=>{if(!allowed){e.waitUntil(Promise.reject(new 
 self.addEventListener('activate',e=>{if(allowed)e.waitUntil(self.clients.claim());});
 function manifest(project,scoped){const entry=ROOT+(project==='ND'?'quan-tri-web-v403b-test.html':'quan-tri-web-v2.html');return {
  id:SCOPE+'app-id/'+project,
- name:'Quản trị ghi chỉ số nước - '+project,
+ name:'QUẢN TRỊ GHI CHỈ SỐ NƯỚC – '+project,
  short_name:'QL NƯỚC '+project,
  description:'WEB QUẢN TRỊ GHI CHỈ SỐ NƯỚC – '+project,
  start_url:scoped?SCOPE+'index.html?project='+encodeURIComponent(project)+'&launch=1':entry+'?project='+encodeURIComponent(project),
