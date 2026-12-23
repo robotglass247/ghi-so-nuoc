@@ -286,8 +286,8 @@ async function saveEditor(){
     hideEditor();
     setStatus(d.message||'Đã lưu nhân sự.','ok');
     if(d.projectId!==PROJECT||!d.staff||!txt(d.staff.code))throw Error('Đã nhận phản hồi lưu nhưng chưa xác minh được nhân sự; bấm Làm mới.');
-    const code=txt(d.staff.code).toUpperCase(),prior=staffRows.find(r=>txt(r.code).toUpperCase()===code);
-    staffRows=staffRows.filter(r=>txt(r.code).toUpperCase()!==code);
+    const savedCode=txt(d.staff.code).toUpperCase(),prior=staffRows.find(r=>txt(r.code).toUpperCase()===savedCode);
+    staffRows=staffRows.filter(r=>txt(r.code).toUpperCase()!==savedCode);
     staffRows.push({...prior,...d.staff});
     staffRows.sort((a,b)=>txt(a.code).localeCompare(txt(b.code),'vi',{numeric:true,sensitivity:'base'}));
     renderStaff();
