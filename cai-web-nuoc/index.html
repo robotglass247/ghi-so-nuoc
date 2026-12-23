@@ -8,14 +8,17 @@ const launchURL=new URL('./index.html',location.href);
 if(valid){target.searchParams.set('project',project);launchURL.searchParams.set('project',project);launchURL.searchParams.set('launch','1');document.title='QL NƯỚC '+project;document.querySelector('meta[name="apple-mobile-web-app-title"]').content=document.title;}
 // Never infer the target from the device on launch. The mode is fixed by this directory.
 // The explicit launch marker is in the manifest. iOS home-screen fallback can retain the install URL.
-const launching=valid&&(params.get('launch')==='1'||(false&&navigator.standalone===true));
+const mobile=!!navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+if(mobile){const u=new URL('../cai-app-nuoc/index.html',location.href);if(valid)u.searchParams.set('project',project);location.replace(u.href);}
+const launching=!mobile&&valid&&(params.get('launch')==='1'||(false&&navigator.standalone===true));
 if(launching)location.replace(target.href);
 </script><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;background:#edf6ff;color:#123b65;font:15px/1.5 system-ui,Arial,sans-serif}.card{width:min(100%,460px);background:white;border:1px solid #d4e5f4;border-radius:22px;padding:24px;text-align:center;box-shadow:0 12px 36px #123b651c}img{width:112px;height:112px;border-radius:20px}h1{font-size:21px;margin:10px 0 2px}p{margin:6px 0}.status{background:#f0f7ff;border-radius:12px;padding:12px;text-align:left;margin:16px 0}button,a.action{display:block;width:100%;padding:13px;margin-top:10px;border-radius:12px;border:1px solid #23679d;font:700 15px system-ui;text-decoration:none}button{background:#23679d;color:white;cursor:pointer}button:disabled{opacity:.55;cursor:default}a{color:#23679d}.guide{text-align:left;font-size:13px;color:#405a72;margin-top:16px}.foot{font-size:12px;color:#64748b;margin-top:14px}[hidden]{display:none!important}.install-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(16,34,52,.46);overflow:auto}.install-dialog{width:min(100%,430px);max-height:100%;overflow:auto;background:#fff;color:#123b65;border:1px solid #d4e5f4;border-radius:20px;padding:24px 22px;text-align:center;box-shadow:0 16px 48px #10223440}.install-symbol{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:#edf5ff;color:#23679d;font-size:28px;font-weight:700}.install-dialog[data-confirmed="true"] .install-symbol{background:#e9f7ee;color:#17643a}.install-dialog h2{font-size:19px;line-height:1.35;margin:0 0 12px}.install-dialog[data-confirmed="true"] h2{color:#17643a}.install-dialog p{font-size:15px;line-height:1.55;margin:0;overflow-wrap:anywhere}.install-dialog button{margin-top:18px}</style></head>
-<body><main class="card"><img src="../icon-module-v2/pwa-icon-512.png" alt="Ghi chỉ số nước"><h1>WEB QUẢN TRỊ GHI CHỈ SỐ NƯỚC</h1><p id="projectLabel"></p><div id="status" class="status" role="status" aria-live="polite">Đang chuẩn bị bộ cài…</div><button id="install" type="button" disabled>CÀI ICON WEB</button><button id="finish" type="button" hidden>ĐÃ THẤY ICON – KẾT THÚC</button><a id="open" class="action" hidden>MỞ WEB QUẢN TRỊ</a><div class="guide"><p><b>Chrome/Edge:</b> bấm CÀI ICON WEB khi sẵn sàng. Kiểm tra danh sách ứng dụng/Start, có thể ghim vào thanh tác vụ hoặc tạo lối tắt Desktop.</p><p><b>Safari macOS:</b> Tệp → Thêm vào Dock nếu được hỗ trợ.</p><p>Nếu chưa thấy icon, hãy kiểm tra danh sách ứng dụng trước khi cài lại. Không cài từ trang nghiệp vụ đã mở.</p></div><div class="foot">Bộ cài · ICON-R2G</div></main><div id="installOverlay" class="install-overlay" hidden><section id="installDialog" class="install-dialog" role="dialog" aria-modal="true" aria-labelledby="installDialogTitle" aria-describedby="installDialogText" tabindex="-1"><div id="installSymbol" class="install-symbol" aria-hidden="true">…</div><h2 id="installDialogTitle">XÁC NHẬN CÀI ĐẶT</h2><p id="installDialogText" role="status" aria-live="polite"></p><div id="installDialogActions"></div></section></div>
+<body><main class="card"><img src="../icon-module-v2/pwa-icon-512.png" alt="Ghi chỉ số nước"><h1>WEB QUẢN TRỊ GHI CHỈ SỐ NƯỚC</h1><p id="projectLabel"></p><div id="status" class="status" role="status" aria-live="polite">Đang chuẩn bị bộ cài…</div><button id="install" type="button" disabled>CÀI ICON WEB</button><button id="finish" type="button" hidden>ĐÃ THẤY ICON – KẾT THÚC</button><a id="open" class="action" hidden>MỞ WEB QUẢN TRỊ</a><div class="guide"><p><b>Chrome/Edge:</b> bấm CÀI ICON WEB khi sẵn sàng. Kiểm tra danh sách ứng dụng/Start, có thể ghim vào thanh tác vụ hoặc tạo lối tắt Desktop.</p><p><b>Safari macOS:</b> Tệp → Thêm vào Dock nếu được hỗ trợ.</p><p>Nếu chưa thấy icon, hãy kiểm tra danh sách ứng dụng trước khi cài lại. Không cài từ trang nghiệp vụ đã mở.</p></div><div class="foot">Bộ cài · ICON-R3</div></main><div id="installOverlay" class="install-overlay" hidden><section id="installDialog" class="install-dialog" role="dialog" aria-modal="true" aria-labelledby="installDialogTitle" aria-describedby="installDialogText" tabindex="-1"><div id="installSymbol" class="install-symbol" aria-hidden="true">…</div><h2 id="installDialogTitle">XÁC NHẬN CÀI ĐẶT</h2><p id="installDialogText" role="status" aria-live="polite"></p><div id="installDialogActions"></div></section></div>
 <script>
 (()=>{'use strict';
  const status=document.getElementById('status'),btn=document.getElementById('install'),open=document.getElementById('open'),finish=document.getElementById('finish');
  document.getElementById('projectLabel').textContent=valid?'Dự án: '+project+(project==='ND'?' · TEST':''):'Chưa xác định dự án';
+ if(mobile)return;
  if(!valid){status.textContent='Link cài chưa có mã dự án hợp lệ.';return;}
  open.href=target.href;open.hidden=false;
  if(launching){status.textContent='Đang mở ứng dụng…';return;}
@@ -44,7 +47,7 @@ if(launching)location.replace(target.href);
    status.textContent=notice||(failed?'Chưa tải được bộ cài đúng phiên bản. Bấm thử lại hoặc mở ứng dụng.':!ready?'Đang chuẩn bị bộ cài…':prompt?'Sẵn sàng cài icon '+project+'.':manual+' '+checkIcon);
    syncDialog();
  }
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(!ready||installed||requested||prompting)return;prompt=e;if(!prompting&&!requested)notice='';render();});
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(installed||requested||prompting)return;prompt=e;if(!prompting&&!requested)notice='';render();});
  function complete(){
    if(installed||!ready||launching)return;
    installed=true;prompting=false;requested=false;prompt=null;attempt++;clearTimeout(timer);
@@ -78,7 +81,7 @@ if(launching)location.replace(target.href);
  });
  const workerURL=new URL('./sw.js',location.href).href;
  // PWA navigation scope is the actual management entry, not the installer directory.
- const scope=new URL(target.href);scope.search='';scope.hash='';
+ const scope=new URL('../',location.href);
  const expectedId=new URL('./app-id/'+project,location.href).href;
  const expectedManifestId=expectedId;
  function controlled(){return navigator.serviceWorker.controller&&navigator.serviceWorker.controller.scriptURL===workerURL;}
@@ -86,7 +89,7 @@ if(launching)location.replace(target.href);
  async function setup(){try{
    if(!('serviceWorker' in navigator))throw Error('NO_SW');
    const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});reg.update().catch(()=>{});
-   const url=new URL('./manifest-r2e.webmanifest',location.href);url.searchParams.set('project',project);
+   const url=new URL('./manifest-r3.webmanifest',location.href);url.searchParams.set('project',project);
    // Require the new endpoint and verified start URL/scope; reject stale R2 manifests.
    const until=Date.now()+18000;let verified=false;
    while(Date.now()<until){if(controlled()){try{
