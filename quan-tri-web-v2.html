@@ -9,7 +9,11 @@
 <script>
 (function(){
   const p=String(new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
-  document.title='QUẢN TRỊ GHI CHỈ SỐ NƯỚC'+(/^[A-Z0-9_-]{2,40}$/.test(p)?' – '+p:'');
+  const title='QUẢN TRỊ GHI CHỈ SỐ NƯỚC'+(/^[A-Z0-9_-]{2,40}$/.test(p)?' – '+p:'');
+  const mode=matchMedia('(display-mode: standalone)');
+  const updateTitle=()=>{document.title=(mode.matches||navigator.standalone===true)?'':title;};
+  updateTitle();
+  if(mode.addEventListener)mode.addEventListener('change',updateTitle);
 })();
 </script>
 <style>
