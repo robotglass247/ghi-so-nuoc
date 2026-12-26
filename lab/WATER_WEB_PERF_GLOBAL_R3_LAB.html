@@ -1,0 +1,48 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>WATER – TEST tải nhân sự và điều phối tải</title><style>body{font:16px Arial,sans-serif;margin:2rem}button{margin:.5rem;padding:.6rem}table{border-collapse:collapse}td{padding:.4rem;border:1px solid #aaa}</style><h1>WATER – LAB PERF R3</h1><p>Dữ liệu giả lập 4 nhân sự. Không gọi Apps Script thật.</p><p>Số request: <b id="rpc">0</b> · tải nền được phép: <b id="auto">Có</b></p><button id="open">Mở nhân sự</button><button id="close">Đóng</button><button id="refresh">Làm mới</button><button id="change">Giả lập lưu thay đổi</button><button id="session">Đổi phiên</button><p id="status"></p><table><tbody id="waterStaffBody"></tbody></table><script>
+const PROJECT='SYN_TEST';let staffRows=[],loading=false,staffScopeR3='',staffAtR3=0,staffGenR3=0,staffReadyR3=false;const STAFF_CACHE_MAX_MS_R3=120000;
+let token='SYN-1',calls=0,rev=0,visible=false;window.WATER_BQL_AUTH_OK=true;window.WATER_WEB_READ_ONLY=false;
+function session(){return {sessionToken:token,expiresAt:Date.now()+3600000,staff:{quyen:'QUẢN LÝ'}};} 
+// Stable expiry just like actual auth session.
+let expiry=Date.now()+3600000;session=()=>({sessionToken:token,expiresAt:expiry,staff:{quyen:'QUẢN LÝ'}});
+const norm=v=>String(v??'').toLowerCase(),txt=v=>String(v??''),isManager=()=>true,byId=id=>document.getElementById(id);
+function renderStaff(){const body=byId('waterStaffBody');body.replaceChildren(...staffRows.map(r=>{let tr=document.createElement('tr');let a=document.createElement('td');a.textContent=r.code;tr.append(a);return tr;}));body.hidden=!visible;}
+function setStatus(s){byId('status').textContent=s;}
+function postAction(){calls++;byId('rpc').textContent=String(calls);return window.WATER_WEB_FOREGROUND_R3.track(new Promise(r=>{updateGate();setTimeout(()=>r({projectId:PROJECT,staff:Array.from({length:4},(_,i)=>({code:'SYN-'+(i+1),name:'Giả lập '+rev}))}),350)})).finally(updateGate)}
+function updateGate(){byId('auto').textContent=window.WATER_WEB_FOREGROUND_R3.busy()||visible?'Không':'Có';}
+window.WATER_WEB_FOREGROUND_R3=(()=>{let n=0;return Object.freeze({busy:()=>n>0,track:(promise)=>{n++;return Promise.resolve(promise).finally(()=>{n=Math.max(0,n-1);});}});})();
+function staffIdentityR3(){
+ const s=session(),st=s&&s.staff;
+ if(!window.WATER_BQL_AUTH_OK||!s?.sessionToken||!st)return '';
+ const expires=Number(s.expiresAt||0);if(expires>0&&expires<=Date.now())return '';
+ return JSON.stringify([PROJECT,s.sessionToken,Number(s.expiresAt),norm(st.quyen||st.role||st.phanQuyen||st.permission),window.WATER_WEB_READ_ONLY===true]);
+}
+function staffScopeCheckR3(){
+ const key=staffIdentityR3();
+ if(key!==staffScopeR3){staffScopeR3=key;staffGenR3++;staffRows=[];staffAtR3=0;staffReadyR3=false;if(byId('waterStaffBody'))renderStaff();}
+ return key;
+}
+function staffCachedR3(now=Date.now()){return !!(staffScopeCheckR3()&&Number(session()?.expiresAt)>now&&staffReadyR3&&staffAtR3>0&&now>=staffAtR3&&now-staffAtR3<=STAFF_CACHE_MAX_MS_R3);}
+function staffInvalidateR3(){staffGenR3++;staffAtR3=0;staffReadyR3=false;}
+function staffWriteAllowedR3(){return !!(staffScopeCheckR3()&&staffReadyR3&&!loading&&isManager());}
+async function loadStaff(force=true){
+  const key=staffScopeCheckR3();
+  if(!key){staffRows=[];renderStaff();setStatus('Phiên đăng nhập đã hết hạn.','err');return;}
+  if(loading)return;
+  if(!force&&staffCachedR3()){renderStaff();setStatus('Đã tải '+staffRows.length+' nhân sự · dữ liệu trong phiên.','ok');return;}
+  loading=true;const gen=staffGenR3;staffReadyR3=false;
+  setStatus('Đang tải danh sách nhân sự...');
+  try{
+    const d=await postAction('stafflist',{},18000);
+    if(staffScopeCheckR3()!==key||gen!==staffGenR3)throw Error('Phiên hoặc dữ liệu nhân sự đã thay đổi. Bấm Làm mới.');
+    if(d.projectId!==PROJECT||!Array.isArray(d.staff))throw Error('Phản hồi nhân sự không đúng dự án.');
+    staffRows=d.staff;staffReadyR3=true;staffAtR3=Date.now();
+    renderStaff();setStatus('Đã tải '+staffRows.length+' nhân sự.','ok');
+  }catch(err){
+    staffInvalidateR3();staffRows=[];renderStaff();setStatus(txt(err&&err.message)||'Không tải được nhân sự.','err');
+  }finally{loading=false;}
+}
+
+
+byId('open').onclick=async()=>{visible=true;updateGate();await loadStaff(false);renderStaff();};byId('close').onclick=()=>{visible=false;renderStaff();updateGate();};
+byId('refresh').onclick=async()=>{await loadStaff(true);};byId('change').onclick=()=>{rev++;staffInvalidateR3();setStatus('Dữ liệu đã thay đổi.');};byId('session').onclick=()=>{token+='X';expiry=Date.now()+3600000;staffScopeCheckR3();setStatus('Đã đổi phiên.');};
+</script></html>
