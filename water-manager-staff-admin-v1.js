@@ -1,13 +1,15 @@
 (function(){
 'use strict';
 
-const BUILD='water-manager-staff-admin-r2c-admin-lock';
+const BUILD='water-manager-staff-admin-r3-session-cache';
 const BACKEND='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
 const qs=new URLSearchParams(location.search);
 const PROJECT=String(qs.get('project')||qs.get('projectId')||'').trim().toUpperCase();
 let staffRows=[];
 let initialized=false;
 let loading=false;
+let staffScopeR3='',staffAtR3=0,staffGenR3=0,staffReadyR3=false;
+const STAFF_CACHE_MAX_MS_R3=120000;
 
 function txt(v){return String(v==null?'':v).replace(/\s+/g,' ').trim();}
 function byId(id){return document.getElementById(id);}
@@ -19,6 +21,21 @@ function session(){
     return window.WATER_BQL_SESSION||null;
   }catch(e){return null;}
 }
+/** Memory only, bound to project, active session, expiry and role. No cross-user cache or cached write authorization. */
+function staffIdentityR3(){
+ const s=session(),st=s&&s.staff;
+ if(!window.WATER_BQL_AUTH_OK||!s?.sessionToken||!st)return '';
+ const expires=Number(s.expiresAt||0);if(expires>0&&expires<=Date.now())return '';
+ return JSON.stringify([PROJECT,s.sessionToken,Number(s.expiresAt),norm(st.quyen||st.role||st.phanQuyen||st.permission),window.WATER_WEB_READ_ONLY===true]);
+}
+function staffScopeCheckR3(){
+ const key=staffIdentityR3();
+ if(key!==staffScopeR3){staffScopeR3=key;staffGenR3++;staffRows=[];staffAtR3=0;staffReadyR3=false;if(byId('waterStaffBody'))renderStaff();}
+ return key;
+}
+function staffCachedR3(now=Date.now()){return !!(staffScopeCheckR3()&&Number(session()?.expiresAt)>now&&staffReadyR3&&staffAtR3>0&&now>=staffAtR3&&now-staffAtR3<=STAFF_CACHE_MAX_MS_R3);}
+function staffInvalidateR3(){staffGenR3++;staffAtR3=0;staffReadyR3=false;}
+function staffWriteAllowedR3(){const now=Date.now();const ok=!!(staffScopeCheckR3()&&staffReadyR3&&staffAtR3>0&&now>=staffAtR3&&now-staffAtR3<=STAFF_CACHE_MAX_MS_R3&&!loading&&isManager());if(!ok&&isManager()&&!loading)setStatus('Danh sách cần cập nhật. Bấm Làm mới trước khi lưu.','err');return ok;}
 function currentStaff(){
   const s=session();
   return s&&s.staff?s.staff:(window.WATER_BQL_AUTH_STAFF||null);
@@ -33,7 +50,8 @@ function canManageTarget(row){return isManager()&&(!protectedAdmin(row)||isRootA
 function rid(){return 'staffadm_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
-function postAction(action,extra,timeoutMs){
+function postAction(action,extra,timeoutMs){const pending=postActionRawR3(action,extra,timeoutMs);return window.WATER_WEB_FOREGROUND_R3?.track?.(pending)||pending;}
+function postActionRawR3(action,extra,timeoutMs){
   return new Promise(function(resolve,reject){
     const s=session();
     if(!s||!s.sessionToken){reject(new Error('Phiên đăng nhập không hợp lệ.'));return;}
@@ -195,7 +213,7 @@ function createModal(){
 
   byId('waterStaffAdminClose').addEventListener('click',closeModal);
   byId('waterStaffAdd').addEventListener('click',function(){showEditor(null);});
-  byId('waterStaffReload').addEventListener('click',loadStaff);
+  byId('waterStaffReload').addEventListener('click',()=>loadStaff(true));
   byId('waterStaffCancel').addEventListener('click',hideEditor);
   byId('waterStaffSave').addEventListener('click',saveEditor);
   modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
@@ -205,8 +223,8 @@ function createModal(){
 function openModal(){
   createModal();
   byId('waterStaffAdminModal').classList.add('show');
-  if(!isManager()){byId('waterStaffEditor').classList.remove('show');const b=byId('waterStaffAdd');if(b)b.hidden=true;}
-  loadStaff();
+  const b=byId('waterStaffAdd');if(b)b.hidden=!isManager();if(!isManager())byId('waterStaffEditor').classList.remove('show');
+  loadStaff(false);
 }
 function closeModal(){
   const m=byId('waterStaffAdminModal');
@@ -218,7 +236,7 @@ function hideEditor(){
   if(e)e.classList.remove('show');
 }
 function showEditor(row){
-  if(!canManageTarget(row))return;
+  if(!staffWriteAllowedR3()||!canManageTarget(row))return;
   const isNew=!row;
   byId('waterStaffCode').value=isNew?'':txt(row.code);
   byId('waterStaffName').value=isNew?'':txt(row.name);
@@ -251,22 +269,26 @@ function renderStaff(){
   if(empty)empty.hidden=staffRows.length>0;
 }
 
-async function loadStaff(){
+async function loadStaff(force=true){
+  const key=staffScopeCheckR3();
+  if(!key){staffRows=[];renderStaff();setStatus('Phiên đăng nhập đã hết hạn.','err');return;}
   if(loading)return;
-  loading=true;
+  if(!force&&staffCachedR3()){renderStaff();setStatus('Đã tải '+staffRows.length+' nhân sự · dữ liệu trong phiên.','ok');return;}
+  loading=true;const gen=staffGenR3;staffReadyR3=false;
   setStatus('Đang tải danh sách nhân sự...');
   try{
     const d=await postAction('stafflist',{},18000);
-    staffRows=Array.isArray(d.staff)?d.staff:[];
-    renderStaff();
-    setStatus('Đã tải '+staffRows.length+' nhân sự.','ok');
+    if(staffScopeCheckR3()!==key||gen!==staffGenR3)throw Error('Phiên hoặc dữ liệu nhân sự đã thay đổi. Bấm Làm mới.');
+    if(d.projectId!==PROJECT||!Array.isArray(d.staff))throw Error('Phản hồi nhân sự không đúng dự án.');
+    staffRows=d.staff;staffReadyR3=true;staffAtR3=Date.now();
+    renderStaff();setStatus('Đã tải '+staffRows.length+' nhân sự.','ok');
   }catch(err){
-    setStatus(txt(err&&err.message)||'Không tải được nhân sự.','err');
+    staffInvalidateR3();staffRows=[];renderStaff();setStatus(txt(err&&err.message)||'Không tải được nhân sự.','err');
   }finally{loading=false;}
 }
 
 async function saveEditor(){
-  if(!isManager())return;
+  if(!staffWriteAllowedR3())return;
   const mode=byId('waterStaffEditor').dataset.mode||'new';
   const code=txt(byId('waterStaffCode').value).toUpperCase();
   const target=staffRows.find(r=>txt(r.code).toUpperCase()===code);if(mode==='edit'&&(!target||!canManageTarget(target))){setStatus('Không có quyền sửa tài khoản này.','err');return;}
@@ -279,10 +301,11 @@ async function saveEditor(){
   const initialPassword=String(byId('waterStaffPassword').value||'');
   if(!name){alert('Vui lòng nhập Họ và tên.');byId('waterStaffName').focus();return;}
   if(mode==='new'&&initialPassword.length<4){alert('Mật khẩu tạm phải từ 4 ký tự.');byId('waterStaffPassword').focus();return;}
-  const btn=byId('waterStaffSave');btn.disabled=true;
+  const btn=byId('waterStaffSave');btn.disabled=true;const key=staffScopeCheckR3(),priorFresh=staffCachedR3(),priorAt=staffAtR3;staffInvalidateR3();const gen=staffGenR3;
   setStatus('Đang lưu nhân sự...');
   try{
     const d=await postAction('staffsave',{staffCode:code,name:name,position:position,shift:shift,email:email,status:status,role:role,initialPassword:mode==='new'?initialPassword:''},20000);
+    if(staffScopeCheckR3()!==key||gen!==staffGenR3)throw Error('Phiên hoặc dữ liệu đã thay đổi; làm mới để kiểm tra kết quả lưu.');
     hideEditor();
     setStatus(d.message||'Đã lưu nhân sự.','ok');
     if(d.projectId!==PROJECT||!d.staff||!txt(d.staff.code))throw Error('Đã nhận phản hồi lưu nhưng chưa xác minh được nhân sự; bấm Làm mới.');
@@ -290,18 +313,18 @@ async function saveEditor(){
     staffRows=staffRows.filter(r=>txt(r.code).toUpperCase()!==savedCode);
     staffRows.push({...prior,...d.staff});
     staffRows.sort((a,b)=>txt(a.code).localeCompare(txt(b.code),'vi',{numeric:true,sensitivity:'base'}));
-    renderStaff();
-  }catch(err){setStatus(txt(err&&err.message)||'Không lưu được nhân sự.','err');}
+    staffReadyR3=true;staffAtR3=priorFresh?priorAt:0;renderStaff();
+  }catch(err){staffInvalidateR3();setStatus(txt(err&&err.message)||'Không lưu được nhân sự.','err');}
   finally{btn.disabled=false;}
 }
 
 async function resetPassword(row){
-  if(!canManageTarget(row)){setStatus('Chỉ ADMIN được đặt lại mật khẩu ADMIN.','err');return;}
+  if(!staffWriteAllowedR3()||!canManageTarget(row)){setStatus('Cần danh sách mới và quyền phù hợp. Bấm Làm mới.','err');return;}
   const p=window.prompt('Nhập mật khẩu mới cho '+txt(row.name)+' (từ 4 đến 64 ký tự):','');
   if(p===null)return;
   if(String(p).length<4||String(p).length>64){alert('Mật khẩu mới phải từ 4 đến 64 ký tự.');return;}
   if(!window.confirm('Xác nhận đặt lại mật khẩu cho '+txt(row.name)+'?'))return;
-  setStatus('Đang đặt lại mật khẩu cho '+txt(row.name)+'...');
+  staffInvalidateR3();setStatus('Đang đặt lại mật khẩu cho '+txt(row.name)+'...');
   try{
     const d=await postAction('staffresetpassword',{staffCode:txt(row.code),newPassword:String(p)},20000);
     setStatus(d.message||'Đã đặt lại mật khẩu.','ok');
@@ -322,6 +345,6 @@ function init(){
 
 function schedule(){[0,100,250,500,900,1500,2500].forEach(function(ms){setTimeout(init,ms);});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
-window.addEventListener('WATER_BQL_AUTH_OK',schedule);
-window.addEventListener('pageshow',schedule);
+window.addEventListener('WATER_BQL_AUTH_OK',()=>{staffScopeCheckR3();schedule();});
+window.addEventListener('pageshow',()=>{staffScopeCheckR3();schedule();});
 })();
