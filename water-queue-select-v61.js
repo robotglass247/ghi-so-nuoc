@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  const BUILD='water-queue-select-v63-speed-r8f-recovery';
+  const BUILD='water-queue-select-v64-clock-guard-r1';
   const project=String(window.WATER_PROJECT_ID||new URLSearchParams(location.search).get('project')||'').trim().toUpperCase();
   const storeKey='water_queue_reject_v4:'+project;
   const lockName='water_queue_review_v4:'+project;
@@ -25,6 +25,8 @@
     if(/Nhân sự không hợp lệ/i.test(s))return {kind:'STAFF',title:'Thông tin nhân sự không hợp lệ',help:'Kiểm tra tài khoản hoặc liên hệ quản lý; giữ ảnh để đồng bộ lại.',removable:false};
     if(/F24_PROTECTED_READING/i.test(s))return {kind:'PROTECTED',title:'Dữ liệu kỳ đang được bảo vệ',help:'Kiểm tra yêu cầu chụp lại; không xóa ảnh.',removable:false};
     if(/NO_SESSION|AUTH_REQUIRED|AUTH_SESSION_TIMEOUT|SESSION_EXPIRED|phiên đăng nhập|đăng nhập lại/i.test(s))return {kind:'AUTH',title:'Cần đăng nhập lại',help:'Đăng nhập lại rồi đồng bộ. Không cần xóa ảnh.',removable:false};
+    if(/Thời gian chụp nằm trong tương lai/i.test(s))return {kind:'CLOCK_FUTURE',title:'THÔNG BÁO! Ngày giờ chụp vượt giờ máy chủ',help:'Bật ngày giờ tự động trên điện thoại. Ảnh này giữ nguyên trong Chờ; không sửa ngày chụp hoặc xóa ảnh. Nếu đang giả lập kỳ khác, liên hệ quản lý để TEST trên bản cách ly.',removable:false};
+    if(/Thiếu thời gian chụp hợp lệ/i.test(s))return {kind:'CLOCK_INVALID',title:'THÔNG BÁO! Thời gian chụp không hợp lệ',help:'Kiểm tra ngày giờ điện thoại, giữ nguyên ảnh chờ và liên hệ quản lý.',removable:false};
     if(/chưa ACK|timeout|máy chủ đang|offline|network|failed to fetch|mất kết nối/i.test(s))return {kind:'RETRY',title:'Chưa xác nhận đồng bộ',help:'Kiểm tra mạng và thử lại. Giữ nguyên ảnh.',removable:false};
     return {kind:'UNKNOWN',title:'Hệ thống chưa tiếp nhận ảnh',help:'Thử đồng bộ lại; nếu vẫn lỗi, liên hệ quản lý.',removable:false};
   }
@@ -98,7 +100,11 @@
   }
   function matchingFailure(r){
     const f=failures.get(str(r.clientId));
-    if(f&&(!f.meter||f.meter===str(r.meter))&&(!f.capturedAt||f.capturedAt===str(r.capturedAt)))return f;
+    if(f&&(!f.meter||f.meter===str(r.meter))&&(!f.capturedAt||f.capturedAt===str(r.capturedAt))){
+      // Upgrade the display for an existing stored clock rejection without altering the queued image or retry count.
+      if(f.kind==='UNKNOWN'){const c=classify(f.detail,r.meter);if(c.kind==='CLOCK_FUTURE'||c.kind==='CLOCK_INVALID')return Object.assign({},f,c);}
+      return f;
+    }
     return null;
   }
   function localFailure(r){
