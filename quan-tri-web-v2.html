@@ -849,7 +849,8 @@ setInterval(()=>{if(page==='assignment'&&!document.hidden&&navigator.onLine&&all
 // V4.01 FIX03: read-only, session-scoped summary cache; lazy detail by visible towers.
 // V4.02: unified operational list. Close/lock and exception writes remain disabled.
 let u402Data=null,u402Busy=false,u402Opening=false,u402Stale=true,u402Session='',u402Cache=new Map(),u402Epoch=0,u402EntryTower='',u402EntryPeriod='',u402RefreshPending=false;
-const u402Fmt=v=>Number(v).toLocaleString('vi-VN',{maximumFractionDigits:4});
+const u402NumberFormatR11=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:4});
+const u402Fmt=v=>u402NumberFormatR11.format(Number(v));
 const u402Names={ALL:'Tổng đồng hồ',DONE:'Đã ghi',MISSING:'Chưa ghi',ISSUE:'Cần xử lý',PENDING:'Chưa đối chiếu',CHECKED:'Đã đối chiếu',READY:'Đủ điều kiện chốt',BLOCKED:'Chưa đủ điều kiện chốt',EXTRA:'Ngoài danh mục'};
 const u402Ids={ALL:'Total',DONE:'Done',MISSING:'Missing',ISSUE:'Issues',PENDING:'Pending',CHECKED:'Checked',READY:'Confirmed'};
 const u402Review=s=>['ISSUE','PENDING','CHECKED'].includes(s);
@@ -873,6 +874,8 @@ function u402RenderPerfR10Original_(){
  for(const id of ['c401Tower','u402Floor','u402Apt','u402Search','c401State','c401Clear'])$(id).disabled=!d;
  $('c401Reload').disabled=u402Busy||u402Opening;$('c401Period').disabled=u402Busy||u402Opening;
  const tb=$('c401Body'),wrap=tb.closest('.u402Table'),scrollTop=wrap?.scrollTop||0,fragment=document.createDocumentFragment();const val=v=>v==null||v===''?'—':u402Fmt(v);
+ // R11C: render is synchronous; session/role checks captured once per render, not once per row. Click handlers retain their own live authorization checks.
+ const renderReadOnly=window.WATER_WEB_READ_ONLY,renderCanWrite=canWrite(),renderReadAllowed=!!(renderReadOnly&&d&&allowed()&&session()?.sessionToken===u402Session&&!u402Opening),renderStatus=String(d?.config?.status||'').toUpperCase();
  entries.forEach(({group:r,rec:v,index},i)=>{
   const tr=document.createElement('tr');if(v?.issue)tr.className='reviewProblem';else if(v?.checked)tr.className='reviewConfirmed';
   const label=v?.label||'—',reason=r.ready?'':(r.reasons||[]).join('; '),s=state==='BLOCKED'||state==='EXTRA'?(reason||v?.state||'Chưa ghi'):(v?.state||r.reviewState||'Chưa ghi');
@@ -880,8 +883,8 @@ function u402RenderPerfR10Original_(){
   [i+1,u402Tower(r),r.floor,r.apartment,displayMeter,val(v?.previous??r.previous),val(v?.current??r.current),val(v?.consumption??r.used),s,label].forEach(x=>cell(tr,x));
   tr.cells[8].title=[s,reason].filter(Boolean).join(' · ');if(v?.checked)tr.cells[9].className='reviewResultOk';
   if(r.ready){tr.cells[9].title=label+' · Đủ điều kiện chốt';tr.cells[9].classList.add('u402Ready');}
-  const writable=canWrite()&&!!(v&&v.meter&&!r.duplicate&&r.inCatalog&&!['LOCKED','CLOSED','FINALIZED'].includes(String(d.config.status).toUpperCase()));
-  const button=a303Button(window.WATER_WEB_READ_ONLY?'Xem':writable?'Kiểm tra':r.duplicate?'Trùng bản ghi':r.inCatalog&&!r.has?'Chưa ghi':'Chỉ xem',()=>window.WATER_WEB_READ_ONLY?u402ViewR1(r,v):u402Open(r,v),window.WATER_WEB_READ_ONLY?(!d||!allowed()||session()?.sessionToken!==u402Session||u402Opening):(!writable||u402Stale||u402Busy||u402Opening));button.className='reviewOpen';button.title=writable?(u402Stale?'Làm mới để xác minh dữ liệu.':reason||'Kiểm tra đồng hồ'):reason||'Chưa hỗ trợ xử lý trường hợp này';cell(tr,button);fragment.append(tr);
+  const writable=renderCanWrite&&!!(v&&v.meter&&!r.duplicate&&r.inCatalog&&!['LOCKED','CLOSED','FINALIZED'].includes(renderStatus));
+  const button=a303Button(renderReadOnly?'Xem':writable?'Kiểm tra':r.duplicate?'Trùng bản ghi':r.inCatalog&&!r.has?'Chưa ghi':'Chỉ xem',()=>window.WATER_WEB_READ_ONLY?u402ViewR1(r,v):u402Open(r,v),renderReadOnly?!renderReadAllowed:(!writable||u402Stale||u402Busy||u402Opening));button.className='reviewOpen';button.title=writable?(u402Stale?'Làm mới để xác minh dữ liệu.':reason||'Kiểm tra đồng hồ'):reason||'Chưa hỗ trợ xử lý trường hợp này';cell(tr,button);fragment.append(tr);
  });
  if(!count){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=11;td.textContent=d?'Không có dữ liệu phù hợp bộ lọc.':u402Busy?'Đang tải dữ liệu kỳ…':'Chưa tải dữ liệu. Bấm Làm mới.';tr.append(td);fragment.append(tr);}
  tb.replaceChildren(fragment);if(wrap)wrap.scrollTop=scrollTop;
