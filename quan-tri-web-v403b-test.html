@@ -266,10 +266,18 @@ body[data-water-active-page="report"] #v13ReportTable td.v13ActorCell{min-width:
 body[data-water-active-page="report"] #v13ReportTable table{width:100%!important;table-layout:auto!important}
 </style>
 <style id="waterBC01BC06R1Styles">
-body[data-water-active-page="report"] #v13ReportTable .bcR1Scroll{width:100%;max-width:100%;max-height:min(58vh,650px);overflow:auto;position:relative;overscroll-behavior:contain;border:1px solid #c8dce8;margin:0 0 12px;box-sizing:border-box}
+/* R2 — only the report viewport scrolls, both axes; no nested scroll boxes. */
+body[data-water-active-page="report"] #v13ReportTable{position:relative;overflow:auto!important;max-height:clamp(200px,calc(100dvh - 270px),72vh)!important;min-width:0;max-width:100%;scrollbar-width:auto;scrollbar-color:#6d879a #e6edf2}
+body[data-water-active-page="report"] #v13ReportTable::-webkit-scrollbar{width:15px;height:15px}
+body[data-water-active-page="report"] #v13ReportTable::-webkit-scrollbar-thumb{background:#6d879a;border:2px solid #e6edf2;border-radius:8px}
+body[data-water-active-page="report"] #v13ReportTable::-webkit-scrollbar-track,body[data-water-active-page="report"] #v13ReportTable::-webkit-scrollbar-corner{background:#e6edf2}
+body:not([data-water-active-page="report"]) #bcR2Jump,#bcR2Jump[hidden]{display:none!important}
+#bcR2Jump{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+#bcR2Jump button{font:600 12px "Segoe UI",Tahoma,Arial,sans-serif;color:#145e89;background:#f2f7fb;border:1px solid #bfd2df;border-radius:5px;padding:5px 9px;cursor:pointer}
+#bcR2Jump button:focus-visible{outline:2px solid #176ca2}
 body[data-water-active-page="report"] #v13ReportTable table.bcR1Table{table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;margin:0!important;width:100%!important;max-width:none!important}
-body[data-water-active-page="report"] #v13ReportTable .bcR1IndexScroll{max-height:min(42vh,440px)}
-body[data-water-active-page="report"] #v13ReportTable .bcR1IndexScroll th{position:sticky!important;top:0;background:#dfedf6!important;z-index:2}
+body[data-water-active-page="report"] #v13ReportTable table.bcR1Index{min-width:1800px!important;width:100%!important}
+body[data-water-active-page="report"] #v13ReportTable .bcR1Index th{position:sticky!important;top:0;background:#dfedf6!important;z-index:2}
 body[data-water-active-page="report"] #v13ReportTable table.bcR1Month{min-width:650px!important}
 body[data-water-active-page="report"] #v13ReportTable table.bcR1Annual{width:var(--bcR1Width)!important;min-width:var(--bcR1Width)!important}
 body[data-water-active-page="report"] #v13ReportTable .bcR1Table :is(th,td){font:12px/1.3 "Segoe UI",Tahoma,Arial,sans-serif!important;box-sizing:border-box!important;padding:5px 6px!important;text-align:center!important;vertical-align:middle!important;white-space:nowrap!important;min-width:0!important;max-width:none!important;overflow:hidden;text-overflow:ellipsis;border:0;border-right:1px solid #d9e5ed;border-bottom:1px solid #d9e5ed}
@@ -282,7 +290,7 @@ body[data-water-active-page="report"] #v13ReportTable .bcR1Annual .bcR1Frozen{po
 body[data-water-active-page="report"] #v13ReportTable .bcR1Annual th.bcR1Frozen{z-index:5!important;height:64px!important}
 body[data-water-active-page="report"] #v13ReportTable .bcR1Total small{display:block;font-size:10px;color:#9a5c17;font-weight:600}
 body[data-water-active-page="report"] #v13ReportTable .bcR1Notice{margin:4px 6px 8px;color:#536b7b;font-size:12px}
-@media print{.bcR1Scroll{max-height:none!important;overflow:visible!important}.bcR1Frozen{position:static!important}}
+@media print{#v13ReportTable{max-height:none!important;overflow:visible!important}#bcR2Jump{display:none!important}.bcR1Frozen{position:static!important}}
 </style>
 <style id="r9b2Styles">
 #r9bReviewDialog{box-sizing:border-box;width:calc(100vw - 48px)!important;max-width:1600px!important;max-height:94vh!important;padding:0!important;border:1px solid #9cb5c2;border-radius:9px;background:#fff;color:#183344;font:14px/1.45 Arial,sans-serif;overflow:auto!important;}
@@ -1849,17 +1857,32 @@ function v13BCBuildStyledTable(doc,host,name,data){
   }
  }
  if(annual){const note=doc.createElement('p');note.className='bcR1Notice';note.textContent='Đơn vị: m³. —: chưa đủ điều kiện; 0 là số liệu hợp lệ. Tổng cộng kỳ đủ điều kiện; x/12 kỳ: chưa đủ dữ liệu năm.';host.append(note);}
- const wrap=doc.createElement('div');wrap.className='bcR1Scroll';wrap.tabIndex=0;wrap.setAttribute('aria-label',annual?'Cuộn báo cáo chỉ số và tiêu thụ':'Cuộn báo cáo chỉ số tháng');wrap.append(table);host.append(wrap);
+ table.setAttribute('aria-label',annual?'Bảng chỉ số và tiêu thụ':'Bảng chỉ số tháng');host.append(table);
 }
 
+function v13BCScrollNav(doc,host,code){
+ if(host.id!=='v13ReportTable')return;
+ host.tabIndex=0;host.setAttribute('aria-label','Cuộn báo cáo ngang và dọc');
+ let nav=doc.getElementById('bcR2Jump');
+ if(!nav){nav=doc.createElement('div');nav.id='bcR2Jump';nav.setAttribute('aria-label','Chuyển nhanh giữa hai bảng');host.before(nav);}
+ nav.replaceChildren();nav.hidden=code!=='BC06';
+ if(nav.hidden)return;
+ for(const [selector,label] of [['.bcR1Index','Bảng chỉ số'],['.bcR1Annual','Bảng chỉ số và tiêu thụ']]){
+  const target=host.querySelector(selector);if(!target)continue;
+  const btn=doc.createElement('button');btn.type='button';btn.textContent=label;
+  btn.addEventListener('click',()=>{host.scrollLeft=0;host.scrollTop+=target.getBoundingClientRect().top-host.getBoundingClientRect().top-host.clientTop;});
+  nav.append(btn);
+ }
+}
 function v13BuildTables(doc,host,sheets,code,period){
  const title=doc.createElement('h3');title.textContent=v13Title(code,period);host.append(title);
  for(const [name,data] of v13VisibleSheets(sheets,code)){
   if(name!==code){const h=doc.createElement('h3');h.textContent=v13SubTitles[name]||name;host.append(h);}
   if(name==='BC01'||name===v13BC06CombinedName){v13BCBuildStyledTable(doc,host,name,data);continue;}
   const t=doc.createElement('table'),head=t.createTHead().insertRow();for(const x of data[0]){const th=doc.createElement('th');th.textContent=x;head.append(th);}
-  const body=t.createTBody();for(const row of data.slice(1)){const tr=body.insertRow();for(let i=0;i<row.length;i++){const x=row[i],td=tr.insertCell();td.textContent=v13DisplayValue(x);if(typeof x==='number')td.className='v13Numeric';if(data[0][i]==='Người chụp')td.classList.add('v13ActorCell');}}if(code==='BC06'&&name==='01_CHI_SO_NAM'){const wrap=doc.createElement('div');wrap.className='bcR1Scroll bcR1IndexScroll';wrap.tabIndex=0;wrap.setAttribute('aria-label','Cuộn bảng chỉ số đồng hồ theo tháng');wrap.append(t);host.append(wrap);}else host.append(t);
+  const body=t.createTBody();for(const row of data.slice(1)){const tr=body.insertRow();for(let i=0;i<row.length;i++){const x=row[i],td=tr.insertCell();td.textContent=v13DisplayValue(x);if(typeof x==='number')td.className='v13Numeric';if(data[0][i]==='Người chụp')td.classList.add('v13ActorCell');}}if(code==='BC06'&&name==='01_CHI_SO_NAM'){t.classList.add('bcR1Index');t.setAttribute('aria-label','Bảng chỉ số đồng hồ theo tháng');}host.append(t);
  }
+ v13BCScrollNav(doc,host,code);
 }
 function v13Render(){const host=$('v13ReportTable');host.replaceChildren();if(!allowed()||window.WATER_WEB_DM_ONLY||!v13DataPeriod)return;const q=$('v13Search').value,code=$('v13Code').value;if(page==='history13'){v14Render();return;}
  const sheets=v13ReportSheets(code,v13DataPeriod,v13Snapshots,q,v13LocationSelection());v13BuildTables(document,host,sheets,code,v13DataPeriod);$('v13Export').disabled=!Object.keys(sheets).length;v13ExportState();
