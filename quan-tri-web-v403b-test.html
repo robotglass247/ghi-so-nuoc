@@ -253,6 +253,17 @@ body[data-water-active-page="report"] #v13Year,body[data-water-active-page="repo
 body[data-water-active-page="report"] #webPageHeader{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
 #v13HeaderTools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;position:relative;margin-left:auto;z-index:6}
 #v13HeaderTools .btn{width:auto!important;white-space:nowrap;min-height:32px;padding:6px 12px!important;font-size:13px!important}
+/* R5 layout: same-row status and highlighted BC06 table selector. */
+body[data-water-active-page="report"] #v13HeaderTools{flex:1 1 auto;min-width:0}
+body[data-water-active-page="report"] #v13HeaderTools #v13Status{flex:1 1 auto;min-width:0;margin:0!important;padding:0 4px;text-align:right;font:400 12px/1.35 "Segoe UI",Tahoma,Arial,sans-serif;color:#31566d;white-space:normal;overflow-wrap:anywhere}
+body[data-water-active-page="report"] #v13HeaderTools #v13Load,body[data-water-active-page="report"] #v13ExportMenuHost{flex:none}
+body[data-water-active-page="report"] #v13ReportTools #bcR2Jump{display:inline-flex;align-items:center;flex:none!important;flex-wrap:nowrap!important;min-width:max-content;margin:0;gap:4px;padding:0 5px;border:1px solid #e3b76c;background:#fff0ce;border-radius:5px;height:33px;color:#70480b}
+body[data-water-active-page="report"] #v13ReportTools{flex-wrap:wrap!important;overflow:visible!important}
+body[data-water-active-page="report"] #v13ReportTools #bcR2Jump[hidden]{display:none!important}
+body[data-water-active-page="report"] #v13ReportTools #bcR2Jump label{color:#70480b;font-weight:700;margin:0}
+body[data-water-active-page="report"] #v13ReportTools #bcR4Table{width:clamp(205px,16vw,300px)!important;max-width:100%;min-width:0;background:#fff0ce!important;color:#70480b!important;border:0!important;padding:4px 6px;font-weight:600}
+@media(max-width:760px){body[data-water-active-page="report"] #webPageHeader{flex-wrap:wrap!important}body[data-water-active-page="report"] #v13HeaderTools{width:100%;flex-basis:100%}body[data-water-active-page="report"] #v13HeaderTools #v13Status{text-align:left}}
+
 #v13ExportMenu{background:#146995;color:#fff;border-color:#146995}
 #v13ExportMenuHost{position:relative}
 #v13ExportChoices{position:absolute;right:0;top:calc(100% + 5px);background:#fff;border:1px solid #c8d2da;border-radius:6px;padding:4px;min-width:110px;box-shadow:0 4px 14px #173d5922;display:grid;gap:3px;z-index:20}
@@ -1887,7 +1898,7 @@ function v13CalendarSync(preferYear=false){
  m.replaceChildren(...c.months.map(x=>new Option(x,x)));m.value=c.month;
  p.value=c.period;y.disabled=!c.years.length;m.disabled=!c.months.length;
 }
-function v13SyncReportMode(){const reportMode=page==='report',annual=$('v13Code').value==='BC06';$('v13YearLabel').hidden=!reportMode;$('v13MonthLabel').hidden=!reportMode||annual;$('v13PeriodLabel').hidden=reportMode;}
+function v13SyncReportMode(){const reportMode=page==='report',annual=$('v13Code').value==='BC06';$('v13YearLabel').hidden=!reportMode;$('v13MonthLabel').hidden=!reportMode||annual;$('v13PeriodLabel').hidden=reportMode;const nav=$('bcR2Jump');if(nav&&(!reportMode||!annual))nav.hidden=true;}
 function v13CloseExportMenu(){const el=$('v13ExportChoices');el.hidden=true;$('v13ExportMenu').setAttribute('aria-expanded','false');}
 function v13ExportState(){const disabled=$('v13Export').disabled;$('v13ExportMenu').disabled=disabled;$('v13Print').disabled=disabled;if(disabled)v13CloseExportMenu();}
 function v13VisibleSheets(sheets,code){return Object.entries(sheets).filter(([name,data])=>data.length>1||name===code||code==='BC06'&&['01_CHI_SO_NAM',v13BC06CombinedName,'02_TIEU_THU_NAM','03_TONG_HOP_TOA'].includes(name));}
@@ -1925,7 +1936,7 @@ function v13BCScrollNav(doc,host,code,available){
  if(host.id!=='v13ReportTable')return;
  host.tabIndex=0;host.setAttribute('aria-label','Cuộn báo cáo ngang và dọc');
  let nav=doc.getElementById('bcR2Jump');
- if(!nav){nav=doc.createElement('div');nav.id='bcR2Jump';nav.setAttribute('aria-label','Lọc bảng báo cáo');host.before(nav);}
+ if(!nav){nav=doc.createElement('div');nav.id='bcR2Jump';nav.setAttribute('aria-label','Lọc bảng báo cáo');doc.getElementById('v13CodeLabel').after(nav);}
  const prev=nav.querySelector('select')?.value??'01_CHI_SO_NAM';
  nav.replaceChildren();nav.hidden=code!=='BC06';if(nav.hidden)return;
  const label=doc.createElement('label');label.htmlFor='bcR4Table';label.textContent='Bảng:';
@@ -1954,10 +1965,10 @@ function v13Render(){const host=$('v13ReportTable');host.replaceChildren();if(!a
 }
 // FIX14 — replacement-only page; all report functions remain separate.
 function v14Layout(active){
- const tools=$('v13ReportTools'),period=$('v13PeriodLabel'),load=$('v13Load'),search=$('v13Search');
+ const tools=$('v13ReportTools'),period=$('v13PeriodLabel'),load=$('v13Load'),search=$('v13Search'),status=$('v13Status');
  $('v14ReplacementControls').hidden=!active;tools.hidden=active;v14Close();
- if(active){$('v14PeriodTools').append(period,load);$('v14SearchHost').append(search);search.placeholder='Mã đồng hồ, căn hộ…';}
- else{tools.insertBefore(period,$('v13YearLabel'));tools.append(search);$('v13HeaderTools').prepend(load);search.placeholder='Mã đồng hồ…';}
+ if(active){$('v14PeriodTools').append(period,load);$('v14SearchHost').append(search);$('v13ReportPanel').insertBefore(status,$('v13ReportTable'));search.placeholder='Mã đồng hồ, căn hộ…';}
+ else{tools.insertBefore(period,$('v13YearLabel'));tools.append(search);$('v13HeaderTools').prepend(status,load);search.placeholder='Mã đồng hồ…';}
  $('v13CodeLabel').hidden=active;v13SyncReportMode();$('v13Export').hidden=active;v13CloseExportMenu();
 }
 function v14ResetStats(){for(const id of ['v14Total','v14Pair','v14Wait','v14Issue'])$(id).textContent='—';}
