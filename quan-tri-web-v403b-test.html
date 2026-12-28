@@ -273,8 +273,9 @@ body[data-water-active-page="report"] #v13ReportTable::-webkit-scrollbar-thumb{b
 body[data-water-active-page="report"] #v13ReportTable::-webkit-scrollbar-track,body[data-water-active-page="report"] #v13ReportTable::-webkit-scrollbar-corner{background:#e6edf2}
 body:not([data-water-active-page="report"]) #bcR2Jump,#bcR2Jump[hidden]{display:none!important}
 #bcR2Jump{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
-#bcR2Jump button{font:600 12px "Segoe UI",Tahoma,Arial,sans-serif;color:#145e89;background:#f2f7fb;border:1px solid #bfd2df;border-radius:5px;padding:5px 9px;cursor:pointer}
-#bcR2Jump button:focus-visible{outline:2px solid #176ca2}
+#bcR2Jump label{font:600 12px "Segoe UI",Tahoma,Arial,sans-serif;color:#145e89}
+#bcR2Jump select{font:400 13px "Segoe UI",Tahoma,Arial,sans-serif;color:#173d59;background:#fff;border:1px solid #bfd2df;border-radius:5px;padding:5px 9px;max-width:100%;min-height:31px}
+body[data-water-active-page="report"] #v13ReportTable>[data-bc-section][hidden]{display:none!important}
 body[data-water-active-page="report"] #v13ReportTable table.bcR1Table{table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;margin:0!important;width:100%!important;max-width:none!important}
 body[data-water-active-page="report"] #v13ReportTable table.bcR1Index{min-width:1800px!important;width:100%!important}
 body[data-water-active-page="report"] #v13ReportTable .bcR1Index th{position:sticky!important;top:0;background:#dfedf6!important;z-index:2}
@@ -1601,24 +1602,84 @@ function v13BC06Combined(yearText,snapshots,filter='',location={}){
 }
 function v13BC06ValidCount(row){let n=0;for(let c=7;c<30;c+=2)if(typeof row[c]==='number')n++;return n;}
 function v13BC06Merges(){return [...[0,1,2,3,4,30].map(c=>({s:{r:0,c},e:{r:1,c}})),...Array.from({length:12},(_,i)=>({s:{r:0,c:6+i*2},e:{r:0,c:7+i*2}}))];}
-function v13BCWorkbookSheet(XLSX,name,data){
- const combined=name===v13BC06CombinedName;
- const ws=XLSX.utils.aoa_to_sheet(data.map((row,ri)=>row.map((x,c)=>combined&&ri>=2&&c>=5&&x===null?'—':typeof x==='string'&&/^[=+@-]/.test(x)?"'"+x:x)));
- if(combined){
-  ws['!merges']=v13BC06Merges();ws['!cols']=[{wch:5},{wch:10},{wch:9},{wch:12},{wch:19},{wch:13},...Array.from({length:24},()=>({wch:14})),{wch:25}];
-  for(let i=2;i<data.length;i++){
-   const row=data[i],valid=v13BC06ValidCount(row),addr=XLSX.utils.encode_cell({r:i,c:30}),cell=ws[addr];
-   if(!cell)continue;
-   if(valid<12){
-    const note='Chưa đủ dữ liệu năm: '+valid+'/12 kỳ';
-    if(typeof row[30]==='number')cell.z='#,##0.####" ('+valid+'/12 kỳ)"';
-    else cell.v='— ('+valid+'/12 kỳ)';
-    cell.c=[{a:'WATER',t:note}];
-   }
+function v13BCWorkbookSheet(XLSX,name,data,ctx){
+ const combined=name===v13BC06CombinedName, headers=combined?2:1, prep=4;
+ const width=Math.max(1,...data.map(row=>row.length));
+ const safe=x=>typeof x==='string'&&/^[=+@-]/.test(x)?"'"+x:x;
+ const rows=[
+ ['Dự án: '+ctx.project+' · Tòa/KV: '+(ctx.location.tower||'TẤT CẢ')+' · Tầng: '+(ctx.location.floor||'TẤT CẢ')+' · Căn hộ: '+(ctx.location.apartment||'TẤT CẢ')+(ctx.search?' · Tìm kiếm: '+ctx.search:'')],
+ ['DỮ LIỆU TEST – CHƯA PHÁT HÀNH CHÍNH THỨC, KHÔNG DÙNG TÍNH PHÍ.'],
+ [v13Title(ctx.code,ctx.period)],
+ [name===ctx.code?'Đơn vị: m³; —: chưa đủ dữ liệu':(v13SubTitles[name]||name)+(combined?' · Đơn vị: m³':'')]
+ ].map(row=>Array.from({length:width},(_,c)=>c? '':safe(row[0])));
+ for(let ri=0;ri<data.length;ri++)rows.push(Array.from({length:width},(_,c)=>data[ri][c]==null?(ri<headers?'':'—'):safe(data[ri][c])));
+ const ws=XLSX.utils.aoa_to_sheet(rows);
+ ws['!merges']=Array.from({length:prep},(_,r)=>({s:{r,c:0},e:{r,c:width-1}})).filter(m=>m.e.c>0);
+ if(combined)ws['!merges'].push(...v13BC06Merges().map(m=>({s:{r:m.s.r+prep,c:m.s.c},e:{r:m.e.r+prep,c:m.e.c}})));
+ const meter=name==='BC01'||name==='BC02'||name==='01_CHI_SO_NAM'||combined||name==='02_TIEU_THU_NAM';
+ const colWidths=meter?[5,9,8,10,17]:[];
+ ws['!cols']=Array.from({length:width},(_,c)=>({wch:colWidths[c]||(
+   combined&&c===30?25:meter?14:Math.max(10,Math.min(42,Math.max(String(data[0]?.[c]??'').length+3,...data.slice(headers,headers+150).map(r=>Math.min(42,String(r[c]??'').length+2))))))}));
+ ws['!rows']=rows.map((_,r)=>({hpt:r===2?25:r===3?21:r<prep?17:r<prep+headers?24:18}));
+ for(let ri=headers;ri<data.length;ri++)for(let c=0;c<width;c++){
+  const cell=ws[XLSX.utils.encode_cell({r:ri+prep,c})];if(!cell)continue;
+  if(typeof cell.v==='number')cell.z=Number.isInteger(cell.v)?'#,##0':'#,##0.####';
+  if(combined&&c===30){
+   const valid=v13BC06ValidCount(data[ri]);
+   if(valid<12){const note='Chưa đủ dữ liệu năm: '+valid+'/12 kỳ';if(typeof cell.v==='number')cell.z=(Number.isInteger(cell.v)?'#,##0':'#,##0.####')+'" ('+valid+'/12 kỳ)"';else cell.v='— ('+valid+'/12 kỳ)';cell.c=[{a:'WATER',t:note}];}
   }
  }
- if(name==='BC01')ws['!cols']=[{wch:5},{wch:10},{wch:9},{wch:12},{wch:19},{wch:18},{wch:18},{wch:17}];
+ ws._waterReport={headerRows:prep+headers,prep,freezeCols:meter?5:0,width};
  return ws;
+}
+// Format the standard SheetJS-generated XLSX using its included ZIP utilities;
+// no new library/API, no workbook data mutation and no formula generation.
+function v13StyledExportBytes(XLSX,wb){
+ const enc=new TextEncoder(),dec=new TextDecoder(),esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+ if(!XLSX.CFB||!XLSX.CFB.read||!XLSX.CFB.write)throw Error('Không hỗ trợ định dạng Excel.');
+ const zip=XLSX.CFB.read(new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true})),{type:'buffer'});
+ function file(path){const i=zip.FullPaths.indexOf(zip.FullPaths[0]+path);if(i<0)throw Error('Thiếu cấu trúc Excel: '+path);return zip.FileIndex[i];}
+ function get(path){return dec.decode(file(path).content);}
+ function set(path,xml){const entry=file(path);entry.content=enc.encode(xml);entry.size=entry.content.length;}
+ const numFmts=[],fmtMap=new Map(),xfs=[],styleMap=new Map();
+ const fmtId=fmt=>{if(!fmt)return 0;if(!fmtMap.has(fmt)){const id=164+numFmts.length;fmtMap.set(fmt,id);numFmts.push('<numFmt numFmtId="'+id+'" formatCode="'+esc(fmt)+'"/>');}return fmtMap.get(fmt);};
+ function style(font,fill,border,align,fmt,wrap=false){const id=fmtId(fmt),key=[font,fill,border,align,id,wrap].join('/');if(!styleMap.has(key)){styleMap.set(key,xfs.length);xfs.push('<xf numFmtId="'+id+'" fontId="'+font+'" fillId="'+fill+'" borderId="'+border+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1" applyNumberFormat="1"><alignment horizontal="'+align+'" vertical="center"'+(wrap?' wrapText="1"':'')+'/></xf>');}return styleMap.get(key);}
+ style(0,0,0,'left',null);
+ const printTitles=[];
+ for(let i=0;i<wb.SheetNames.length;i++){
+  const name=wb.SheetNames[i],ws=wb.Sheets[name],m=ws._waterReport,path='xl/worksheets/sheet'+(i+1)+'.xml';
+  let xml=get(path);
+  if(m){
+   xml=xml.replace(/<c\b([^>]*\br="([A-Z]+[0-9]+)"[^>]*)>/g,(whole,attrs,addr)=>{
+    const {r,c}=XLSX.utils.decode_cell(addr),cell=ws[addr]||{},numeric=typeof cell.v==='number',header=r>=m.prep&&r<m.headerRows;
+    let id=r===2?style(2,0,0,'center',null):r===3?style(1,0,0,'center',null):r<m.prep?style(0,0,0,'left',null):header?style(1,2,1,'center',null,true):style(0,0,1,numeric&&!(c===0&&m.freezeCols)?'right':m.freezeCols&&c<5?'center':'left',numeric?cell.z:null);
+    return '<c'+attrs.replace(/\s+s="[^"]*"/g,'')+' s="'+id+'">';
+   });
+   const top=XLSX.utils.encode_cell({r:m.headerRows,c:m.freezeCols}),pane=m.freezeCols?'bottomRight':'bottomLeft';
+   const view='<sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane '+(m.freezeCols?'xSplit="'+m.freezeCols+'" ':'')+'ySplit="'+m.headerRows+'" topLeftCell="'+top+'" activePane="'+pane+'" state="frozen"/><selection pane="'+pane+'" activeCell="'+top+'" sqref="'+top+'"/></sheetView></sheetViews>';
+   xml=xml.replace(/<sheetViews>[\s\S]*?<\/sheetViews>/,view);
+   xml=xml.replace(/<dimension\b/,'<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension');
+   xml=xml.replace(/<pageMargins\b[^>]*\/>/g,'').replace(/<pageSetup\b[^>]*\/>/g,'');
+   const page='<pageMargins left="0.39" right="0.39" top="0.39" bottom="0.39" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>';
+   const marker=/<(?:ignoredErrors|drawing|legacyDrawing|extLst)\b|<\/worksheet>/;
+   xml=xml.replace(marker,x=>page+x);
+   printTitles.push('<definedName name="_xlnm.Print_Titles" localSheetId="'+i+'">'+esc("'"+name.replace(/'/g,"''")+"'!$1:$"+m.headerRows)+'</definedName>');
+  }else{
+   // The existing TEST status sheet remains a plain readable worksheet.
+   xml=xml.replace(/\s+s="\d+"/g,'');
+  }
+  set(path,xml);
+ }
+ const font=(size,bold=false)=>'<font>'+(bold?'<b/>':'')+'<sz val="'+size+'"/><color rgb="FF111111"/><name val="Arial"/><family val="2"/></font>';
+ const line=['left','right','top','bottom'].map(x=>'<'+x+' style="thin"><color rgb="FF999999"/></'+x+'>').join('');
+ const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="'+numFmts.length+'">'+numFmts.join('')+'</numFmts><fonts count="3">'+font(10)+font(10,true)+font(14,true)+'</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEEEEE"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>'+line+'<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+xfs.length+'">'+xfs.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ set('xl/styles.xml',styles);
+ if(printTitles.length)set('xl/workbook.xml',get('xl/workbook.xml').replace('</sheets>','</sheets><definedNames>'+printTitles.join('')+'</definedNames>'));
+ return XLSX.CFB.write(zip,{type:'array',fileType:'zip',compression:true});
+}
+function v13DownloadStyledExcel(XLSX,wb,filename){
+ const data=v13StyledExportBytes(XLSX,wb),url=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+ const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
 // V1.3 read-only TEST report and history. Official export remains disabled until real close/lock.
@@ -1860,29 +1921,33 @@ function v13BCBuildStyledTable(doc,host,name,data){
  table.setAttribute('aria-label',annual?'Bảng chỉ số và tiêu thụ':'Bảng chỉ số tháng');host.append(table);
 }
 
-function v13BCScrollNav(doc,host,code){
+function v13BCScrollNav(doc,host,code,available){
  if(host.id!=='v13ReportTable')return;
  host.tabIndex=0;host.setAttribute('aria-label','Cuộn báo cáo ngang và dọc');
  let nav=doc.getElementById('bcR2Jump');
- if(!nav){nav=doc.createElement('div');nav.id='bcR2Jump';nav.setAttribute('aria-label','Chuyển nhanh giữa hai bảng');host.before(nav);}
- nav.replaceChildren();nav.hidden=code!=='BC06';
- if(nav.hidden)return;
- for(const [selector,label] of [['.bcR1Index','Bảng chỉ số'],['.bcR1Annual','Bảng chỉ số và tiêu thụ']]){
-  const target=host.querySelector(selector);if(!target)continue;
-  const btn=doc.createElement('button');btn.type='button';btn.textContent=label;
-  btn.addEventListener('click',()=>{host.scrollLeft=0;host.scrollTop+=target.getBoundingClientRect().top-host.getBoundingClientRect().top-host.clientTop;});
-  nav.append(btn);
- }
+ if(!nav){nav=doc.createElement('div');nav.id='bcR2Jump';nav.setAttribute('aria-label','Lọc bảng báo cáo');host.before(nav);}
+ const prev=nav.querySelector('select')?.value??'01_CHI_SO_NAM';
+ nav.replaceChildren();nav.hidden=code!=='BC06';if(nav.hidden)return;
+ const label=doc.createElement('label');label.htmlFor='bcR4Table';label.textContent='Bảng:';
+ const select=doc.createElement('select');select.id='bcR4Table';select.setAttribute('aria-label','Chọn bảng báo cáo');
+ const add=(value,text)=>{const o=doc.createElement('option');o.value=value;o.textContent=text;select.append(o);};
+ add('','TẤT CẢ CÁC BẢNG');
+ for(const [name] of available)add(name,v13SubTitles[name]||name);
+ select.value=available.some(([name])=>name===prev)?prev:'';
+ function apply(reset){for(const section of host.querySelectorAll('[data-bc-section]'))section.hidden=!!select.value&&section.dataset.bcSection!==select.value;if(reset){host.scrollTop=0;host.scrollLeft=0;}}
+ select.addEventListener('change',()=>apply(true));nav.append(label,select);apply(false);
 }
 function v13BuildTables(doc,host,sheets,code,period){
  const title=doc.createElement('h3');title.textContent=v13Title(code,period);host.append(title);
- for(const [name,data] of v13VisibleSheets(sheets,code)){
+ const available=v13VisibleSheets(sheets,code);
+ for(const [name,data] of available){
+  const first=host.children.length;const tag=()=>{if(code==='BC06'&&host.id==='v13ReportTable')for(let i=first;i<host.children.length;i++)host.children[i].dataset.bcSection=name;};
   if(name!==code){const h=doc.createElement('h3');h.textContent=v13SubTitles[name]||name;host.append(h);}
-  if(name==='BC01'||name===v13BC06CombinedName){v13BCBuildStyledTable(doc,host,name,data);continue;}
+  if(name==='BC01'||name===v13BC06CombinedName){v13BCBuildStyledTable(doc,host,name,data);tag();continue;}
   const t=doc.createElement('table'),head=t.createTHead().insertRow();for(const x of data[0]){const th=doc.createElement('th');th.textContent=x;head.append(th);}
-  const body=t.createTBody();for(const row of data.slice(1)){const tr=body.insertRow();for(let i=0;i<row.length;i++){const x=row[i],td=tr.insertCell();td.textContent=v13DisplayValue(x);if(typeof x==='number')td.className='v13Numeric';if(data[0][i]==='Người chụp')td.classList.add('v13ActorCell');}}if(code==='BC06'&&name==='01_CHI_SO_NAM'){t.classList.add('bcR1Index');t.setAttribute('aria-label','Bảng chỉ số đồng hồ theo tháng');}host.append(t);
+  const body=t.createTBody();for(const row of data.slice(1)){const tr=body.insertRow();for(let i=0;i<row.length;i++){const x=row[i],td=tr.insertCell();td.textContent=v13DisplayValue(x);if(typeof x==='number')td.className='v13Numeric';if(data[0][i]==='Người chụp')td.classList.add('v13ActorCell');}}if(code==='BC06'&&name==='01_CHI_SO_NAM'){t.classList.add('bcR1Index');t.setAttribute('aria-label','Bảng chỉ số đồng hồ theo tháng');}host.append(t);tag();
  }
- v13BCScrollNav(doc,host,code);
+ v13BCScrollNav(doc,host,code,available);
 }
 function v13Render(){const host=$('v13ReportTable');host.replaceChildren();if(!allowed()||window.WATER_WEB_DM_ONLY||!v13DataPeriod)return;const q=$('v13Search').value,code=$('v13Code').value;if(page==='history13'){v14Render();return;}
  const sheets=v13ReportSheets(code,v13DataPeriod,v13Snapshots,q,v13LocationSelection());v13BuildTables(document,host,sheets,code,v13DataPeriod);$('v13Export').disabled=!Object.keys(sheets).length;v13ExportState();
@@ -1969,7 +2034,7 @@ for(const [id] of v13LocationFields)$(id).onchange=()=>{if(page!=='report'||v13B
 $('v13ClearFilters').onclick=()=>{if(page!=='report')return;v13ClearLocationFilters();$('v13Search').value='';if(!v13Busy&&v13DataPeriod){v13FillLocationFilters();v13Render();}};
 $('v13Load').onclick=()=>{if(page==='report')r10Invalidate();v13Load(page==='report');};$('v13Period').onchange=()=>{if(page==='history13'){v21PeriodChanged();return;}v13ResetSelection();v13Load();};$('v13Code').onchange=()=>{v13SyncReportMode();v13ResetSelection();v13Load();};$('v13Year').onchange=()=>{if(page!=='report')return;v13CalendarSync(true);v13ResetSelection();v13Load();};$('v13Month').onchange=()=>{if(page!=='report')return;v13CalendarSync(true);v13ResetSelection();v13Load();};$('v13Search').oninput=()=>{if(!v13Busy||page==='history13'&&v13DataPeriod)v13Render();};
 function v13ResetSelection(){v14Close();v13Epoch++;v13Busy=false;v13Snapshots={};v13DataPeriod='';$('v13Export').disabled=true;}
-$('v13Export').onclick=async()=>{if(v13Busy||!allowed()||page!=='report'||session()?.sessionToken!==v13Token)return;v13CloseExportMenu();const epoch=v13Epoch,token=v13Token,code=$('v13Code').value,period=v13DataPeriod,location=v13LocationSelection(),search=$('v13Search').value,sheets=v13ReportSheets(code,period,v13Snapshots,search,location);try{const XLSX=await window.WATER_WEB_LOAD_XLSX();if(!v13Alive(epoch,token)||page!=='report')return;const wb=XLSX.utils.book_new();for(const [name,data] of v13VisibleSheets(sheets,code)){const ws=v13BCWorkbookSheet(XLSX,name,data);XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31));}XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['BÁO CÁO TEST - KHÔNG DÙNG TÍNH PHÍ'],[v13Title(code,period)],['Nguồn: danh mục hiện tại; sản lượng chỉ có khi đủ điều kiện'],['Kỳ/năm',period],['Tòa/KV',location.tower||'TẤT CẢ'],['Tầng',location.floor||'TẤT CẢ'],['Căn hộ',location.apartment||'TẤT CẢ'],['Tìm kiếm',search]]),'TRANG_THAI_TEST');XLSX.writeFile(wb,project+'_'+code+'_TEST_'+period.replace('/','-')+'.xlsx');}catch(e){$('v13Status').textContent='Chưa xuất được Excel: '+e.message;}};
+$('v13Export').onclick=async()=>{if(v13Busy||!allowed()||page!=='report'||session()?.sessionToken!==v13Token)return;v13CloseExportMenu();const epoch=v13Epoch,token=v13Token,code=$('v13Code').value,period=v13DataPeriod,location=v13LocationSelection(),search=$('v13Search').value,sheets=v13ReportSheets(code,period,v13Snapshots,search,location);try{const XLSX=await window.WATER_WEB_LOAD_XLSX();if(!v13Alive(epoch,token)||page!=='report')return;const wb=XLSX.utils.book_new();for(const [name,data] of v13VisibleSheets(sheets,code)){const ws=v13BCWorkbookSheet(XLSX,name,data,{code,period,project,location,search});XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31));}XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['BÁO CÁO TEST - KHÔNG DÙNG TÍNH PHÍ'],[v13Title(code,period)],['Nguồn: danh mục hiện tại; sản lượng chỉ có khi đủ điều kiện'],['Kỳ/năm',period],['Tòa/KV',location.tower||'TẤT CẢ'],['Tầng',location.floor||'TẤT CẢ'],['Căn hộ',location.apartment||'TẤT CẢ'],['Tìm kiếm',search]]),'TRANG_THAI_TEST');v13DownloadStyledExcel(XLSX,wb,project+'_'+code+'_TEST_'+period.replace('/','-')+'.xlsx');}catch(e){$('v13Status').textContent='Chưa xuất được Excel: '+e.message;}};
 
 $('v13ExportMenu').onclick=()=>{if($('v13Export').disabled)return;const choices=$('v13ExportChoices');choices.hidden=!choices.hidden;$('v13ExportMenu').setAttribute('aria-expanded',String(!choices.hidden));};
 new MutationObserver(v13ExportState).observe($('v13Export'),{attributes:true,attributeFilter:['disabled']});v13ExportState();
