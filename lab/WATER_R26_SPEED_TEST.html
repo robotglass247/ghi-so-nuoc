@@ -1,0 +1,65 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WATER R26 – TEST BỘ NHỚ VÀ TẢI SONG SONG</title><style>body{font:16px system-ui;background:#eff6ff;color:#123b60;margin:24px}main{max-width:960px;margin:auto;background:white;border:1px solid #cfe0ef;border-radius:10px;padding:24px}button{background:#075a9b;color:white;font-weight:700;border:0;border-radius:6px;padding:12px 18px}pre{white-space:pre-wrap;background:#eaf4fb;padding:16px}strong{color:#b91c1c}</style><main><h1>WATER R26 – kiểm thử tăng tốc</h1><p><strong>TEST GIẢ LẬP, không dữ liệu thật, không backend LIVE.</strong> Mô phỏng độ trễ dịch vụ 200ms/mỗi lượt. R25/R26 dùng cùng bộ 13 kỳ; lưu chỉ số chỉ kiểm chứng phản hồi đã xác minh.</p><button id="run">Chạy kiểm thử R26</button><pre id="out" role="status">Chưa chạy</pre></main><script>
+let project='SYN', token='T1', generation=0, calls=0, inflight=0, max=0, fail='', cache=new Map(), activeFlag=true;
+const periods=['12/2026',...Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')+'/2027')];
+const response=p=>({projectId:project,period:p,ok:true,reportVersion:'V13_TEST_1',rows:[{meter:'SYN01',reading:0}]});
+function v15ResponseCheck(d,p){if(!d||d.projectId!==project||d.period!==p||d.reportVersion!=='V13_TEST_1')throw Error('scope');}
+function r25FreshPeriod(p){return cache.get(p)||null;}
+async function r10ReportRequest(a,x){calls++;inflight++;max=Math.max(max,inflight);try{await new Promise(r=>setTimeout(r,200));let ps=a==='v13reportread'?[x.period]:JSON.parse(x.periods);if(ps.includes(fail))throw Error('TEST_FAIL');let ds=ps.map(response);ds.forEach(d=>cache.set(d.period,d));return a==='v13reportread'?ds[0]:{reportBatch59:true,projectId:project,data:ds};}finally{inflight--;}}
+async function r26ReadPeriods(wanted,annual,fresh,active,status){
+ const groups=[],width=annual?2:1;
+ for(let i=0;i<wanted.length;i+=width)groups.push(wanted.slice(i,i+width));
+ const result=new Map();
+ const verify=()=>{if(!active())throw Error('Phiên hoặc dữ liệu đã thay đổi. Bấm Làm mới.');};
+ async function group(chunk){
+  verify();const missing=[];
+  for(const p of chunk){const cached=!fresh?r25FreshPeriod(p):null;if(cached){v15ResponseCheck(cached,p,false);result.set(p,cached);}else missing.push(p);}
+  if(missing.length===1){const d=await r10ReportRequest('v13reportread',{period:missing[0]},fresh);verify();v15ResponseCheck(d,missing[0],false);result.set(missing[0],d);}
+  else if(missing.length===2){const d=await r10ReportRequest('v13reportbatch',{periods:JSON.stringify(missing)},fresh);verify();
+   if(d.reportBatch59!==true||d.projectId!==project||!Array.isArray(d.data)||d.data.length!==missing.length)throw Error('Phản hồi báo cáo theo lô không hợp lệ.');
+   missing.forEach((p,i)=>{v15ResponseCheck(d.data[i],p,false);result.set(p,d.data[i]);});}
+ }
+ for(let start=0;start<groups.length;start+=2){verify();const pair=groups.slice(start,start+2),periods=pair.flat();status('Đang đọc kỳ '+periods.join(', ')+' ('+Math.min(start*width+1,wanted.length)+'–'+Math.min((start+pair.length)*width,wanted.length)+'/'+wanted.length+')');
+  // allSettled waits for both already started reads; no partial export or new groups after failure.
+  const replies=await Promise.allSettled(pair.map(group));verify();const error=replies.find(r=>r.status==='rejected');if(error)throw error.reason;
+ }
+ verify();if(result.size!==wanted.length||wanted.some(p=>!result.has(p)))throw Error('Thiếu kỳ báo cáo.');
+ return Object.fromEntries(wanted.map(p=>[p,result.get(p)]));
+}
+function seedCommitPatchR15(model,proposal,result){
+ if(!model?.writable||!proposal?.plan?.ok||!Array.isArray(model.rows)||!Array.isArray(proposal.plan.changes)||
+   !proposal.version||model.version!==proposal.version||result?.ok!==true||result.deltaAckR15!=='1'||
+   result.digest!==proposal.digest||! /^[a-f0-9]{64}$/.test(proposal.digest||'')||
+   result.version!==proposal.version||result.projectId!==model.projectId||result.period!==model.period||
+   result.applied!==proposal.plan.changes.length||!result.applied||!Array.isArray(result.delta)||
+   result.delta.length!==result.applied||! /^[a-f0-9]{64}$/.test(result.postVersion||''))return null;
+ const changes=new Map();for(const c of proposal.plan.changes){
+   if(!c||changes.has(c.meter)||typeof c.meter!=='string'||typeof c.reading!=='number'||!Number.isFinite(c.reading)||c.reading<0||typeof c.note!=='string')return null;
+   changes.set(c.meter,c);
+ }
+ const seen=new Set();for(const d of result.delta){
+   const c=d&&changes.get(d.meter);
+   if(!c||seen.has(d.meter)||d.reading!==c.reading||d.note!==c.note)return null;seen.add(d.meter);
+ }
+ let invalid=false;const matched=new Set();
+ const rows=model.rows.map(r=>{const c=changes.get(r.meter);if(!c)return r;
+   if(matched.has(r.meter)||r.reason||r.previous!==c.old||String(r.note??'').trim()!==c.oldNote){invalid=true;return r;}
+   matched.add(r.meter);return {...r,previous:c.reading,note:c.note};
+ });
+ return invalid||matched.size!==changes.size?null:{...model,rows,version:result.postVersion,build:result.build};
+}
+
+async function oldLoad(){let out={};for(let i=0;i<periods.length;i+=2){let ps=periods.slice(i,i+2);let d=await r10ReportRequest(ps.length===2?'v13reportbatch':'v13reportread',ps.length===2?{periods:JSON.stringify(ps)}:{period:ps[0]});ps.forEach((p,k)=>out[p]=ps.length===1?d:d.data[k]);}return out;}
+const out=document.getElementById('out'),btn=document.getElementById('run');btn.onclick=async()=>{btn.disabled=true;let results=[],checks=0;function check(name,ok){if(!ok)throw Error('FAIL '+name);checks++;results.push('PASS '+name)}
+try{
+cache.clear();calls=0;max=0;let t=performance.now(),a=await oldLoad(),aMs=performance.now()-t,aCalls=calls;
+cache.clear();calls=0;max=0;t=performance.now();let b=await r26ReadPeriods(periods,true,false,()=>activeFlag,()=>{}),bMs=performance.now()-t,bCalls=calls;
+check('Dữ liệu 13 kỳ giống tuyệt đối',JSON.stringify(a)===JSON.stringify(b));check('Không tăng RPC và giới hạn 2 đồng thời',aCalls===bCalls&&max===2);
+calls=0;t=performance.now();await r26ReadPeriods(['01/2027'],false,false,()=>true,()=>{});let revisit=performance.now()-t;
+check('Chuyển kỳ đã tải: không gọi server',calls===0);
+calls=0;await r26ReadPeriods(['01/2027'],false,true,()=>true,()=>{});check('Làm mới buộc đọc lại',calls===1);
+cache.clear();calls=0;fail='02/2027';let stopped=false;try{await r26ReadPeriods(periods,true,false,()=>true,()=>{})}catch(e){stopped=true}finally{fail=''}check('Lỗi lô: không bắt đầu lô sau',stopped&&calls===2);
+const hash='a'.repeat(64),post='b'.repeat(64),m={writable:true,projectId:'SYN',period:'01/2027',version:hash,rows:[{meter:'SYN01',previous:10,note:''},{meter:'SYN02',previous:0,note:''}]},p={version:hash,digest:hash,plan:{ok:true,changes:[{meter:'SYN01',old:10,oldNote:'',reading:0,note:'TEST'}]}},r={ok:true,deltaAckR15:'1',digest:hash,version:hash,postVersion:post,projectId:'SYN',period:m.period,applied:1,delta:[{meter:'SYN01',reading:0,note:'TEST'}]};
+let patched=seedCommitPatchR15(m,p,r);check('Chỉ cập nhật dòng đã xác minh, 0 giữ đúng',patched.rows[0].previous===0&&patched.rows[1].previous===0&&patched.version===post);check('Sai kỳ không được cập nhật',seedCommitPatchR15(m,p,{...r,period:'02/2027'})===null);
+results.push('','R25: '+aMs.toFixed(1)+' ms / '+aCalls+' RPC giả lập','R26: '+bMs.toFixed(1)+' ms / '+bCalls+' RPC giả lập','Mở lại: '+revisit.toFixed(2)+' ms / 0 RPC','TOTAL '+checks+'/7 – PASS TEST GIẢ LẬP');
+out.textContent=results.join('\n');
+}catch(e){out.textContent='FAIL '+e.message;}finally{btn.disabled=false;}};</script></html>
