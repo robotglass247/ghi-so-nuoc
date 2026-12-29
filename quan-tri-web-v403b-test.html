@@ -1239,12 +1239,12 @@ async function nd78Read(period='',fresh=false){
  const cache=nd78Cache.get(period||'@current');if(!fresh&&waterReadFreshR30(cache))return cache.d;
  const response=await request('closecheck401',{period,closeMode:'exception403',knownVersion:''});
  if(token!==nd78Scope()||rev!==nd78Rev)throw Error('Phiên hoặc dữ liệu đã thay đổi.');
- const d=nd78Period(response,period);r31CheckH1Change(d);const entry={d,at:Date.now()};nd78Cache.set(d.period,entry);if(!period)nd78Cache.set('@current',entry);while(nd78Cache.size>14)nd78Cache.delete(nd78Cache.keys().next().value);return d;
+ const d=nd78Period(response,period);r31CheckH1Change(d);r32PairFromH1(d);const entry={d,at:Date.now()};nd78Cache.set(d.period,entry);if(!period)nd78Cache.set('@current',entry);while(nd78Cache.size>14)nd78Cache.delete(nd78Cache.keys().next().value);return d;
 }
 // Only full, verified H1 read from the existing management-reading route may seed ND archive/report metadata.
 function nd78RememberH1R30(d,makeDefault=false){
  try{if(!bc78TestMode||!nd78Scope())return;nd78Period(d,d.period);
-  r31CheckH1Change(d);const entry={d,at:Date.now()};nd78Cache.set(d.period,entry);if(makeDefault){nd78LastPeriod=d.period;nd78Cache.set('@current',entry);}
+  r31CheckH1Change(d);r32PairFromH1(d);const entry={d,at:Date.now()};nd78Cache.set(d.period,entry);if(makeDefault){nd78LastPeriod=d.period;nd78Cache.set('@current',entry);}
   while(nd78Cache.size>14)nd78Cache.delete(nd78Cache.keys().next().value);
  }catch(e){/* Never promote unverified response. */}
 }
@@ -2133,13 +2133,38 @@ function v13ReportSheets(code,period,snapshots,filter='',location={}){
  return result;
 }
 // SPEED R10A: report-only, session-scoped response cache; never shared with replacement history.
+function r32ReportNum(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0;}
+function r32ReportProject(r){
+ const num=v=>r32ReportNum(v)?v:null;
+ const replacement=r.replacement||null, typed=!!replacement||!!r.replacementPending;
+ const valid=!r.duplicate&&r.has===true&&r.inCatalog===true&&r.ready===true&&num(r.previous)!==null&&num(r.current)!==null&&num(r.consumption)!==null&&(!typed||(replacement&&replacement.status==='OK'&&r.replacementPersisted===true&&r.replacementConfirmed===true&&num(replacement.consumption)===num(r.consumption)));
+ return {key:String(r.key||''),meter:String(r.meter||''),tower:String(r.tower||''),floor:String(r.floor||''),apartment:String(r.apartment||''),inCatalog:!!r.inCatalog,has:!!r.has,pending:!!r.pending,duplicate:!!r.duplicate,ready:!!valid,previous:r.duplicate?null:num(r.previous),current:r.duplicate?null:num(r.current),consumption:valid?num(r.consumption):null,priorFileId:String(r.priorFileId||''),currentFileId:r.reviewRows?.length===1?String(r.reviewRows[0].fileId||''):'',staffName:String(r.staffName||''),timestamp:String(r.timestamp||''),codes:Array.isArray(r.codes)?r.codes:[],reasons:Array.isArray(r.reasons)?r.reasons:[],replacement:typed?{status:replacement?.status||'CAN_XU_LY',reason:replacement?.reason||'',persisted:r.replacementPersisted===true,confirmed:r.replacementConfirmed===true,segments:replacement?.segments||[],photos:(replacement?.photos||[]).map(x=>({kind:x.kind,reading:num(x.reading),capturedAt:x.capturedAt,staffName:x.staffName,fileId:x.fileId,clientId:x.clientId}))}:null};
+}
+
+const r32Proof={scope:'',verified:false,blocked:false};
+function r32Scope(){return r31SessionCacheAllowed()&&bc78CanEnter()?JSON.stringify([project,session()?.sessionToken||'']):'';}
+function r32State(){const scope=r32Scope();if(scope!==r32Proof.scope){r32Proof.scope=scope;r32Proof.verified=false;r32Proof.blocked=false;}return r32Proof;}
+function r32ProjectPeriod(d){
+ nd78Period(d,d.period);
+ return {ok:true,projectId:'ND',reportVersion:'V13_TEST_1',readOnly:true,period:d.period,version:d.version,config:d.config,scope:'CURRENT_CATALOG',official:false,rows:d.rows.map(r32ReportProject)};
+}
+function r32Stable(v){if(Array.isArray(v))return v.map(r32Stable);if(v&&typeof v==='object')return Object.fromEntries(Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>[k,r32Stable(v[k])]));return v;}
+function r32ReportEqual(d,server){return d.projectId===server.projectId&&d.period===server.period&&server.scope==='CURRENT_CATALOG'&&server.official===false&&JSON.stringify(r32Stable([d.rows,d.config]))===JSON.stringify(r32Stable([server.rows,server.config]));}
+function r32CheckPair(d,server){
+ const state=r32State();if(!state.scope||state.blocked||!d||!server||server.r32Shared===true)return;
+ try{const p=r32ProjectPeriod(d);v15ResponseCheck(server,d.period,false);if(!r32ReportEqual(p,server)){state.blocked=true;state.verified=false;console.warn('[COMMON R32] PARITY_FAIL',d.period);return;}state.verified=true;console.info('[COMMON R32] PARITY_OK',d.period,p.rows.length);}
+ catch(e){state.verified=false;state.blocked=true;console.warn('[COMMON R32] PARITY_FAIL',d.period);}
+}
+function r32PairFromH1(d){if(project!=='ND')return;const k=JSON.stringify(['v13reportread',{period:d.period}]),old=r10ReportCache.get(k);if(old&&waterReadFreshR30(old))r32CheckPair(d,old.data);}
+function r32PairFromReport(d){if(project!=='ND')return;const h=nd78Cache.get(d.period);if(h&&waterReadFreshR30(h))r32CheckPair(h.d,d);}
+function r32GetShared(period){const state=r32State();if(!state.scope||!state.verified||state.blocked)return null;const h=nd78Cache.get(period);if(!waterReadFreshR30(h))return null;try{const d=r32ProjectPeriod(h.d);v15ResponseCheck(d,period,false);return {data:{...d,r32Shared:true},at:h.at};}catch(e){state.blocked=true;state.verified=false;return null;}}
 const r10ReportCache=new Map();let r10Scope='',r10Generation=0;let r10StaleShown=false,r30NetworkReads=0,r30DisplayedGen=-1,r30ReportPrefs=null,r30RestorePrefs=null;
 function r31InvalidateReports(){r10Generation++;r10ReportCache.clear();r30DisplayedGen=-1;if(page==='report'&&$('v13Export')){$('v13Export').disabled=true;v13ExportState();}}
 function r10Invalidate(){r31InvalidateReports();if(bc78TestMode)nd78ClearCache();}
-function r31CheckH1Change(d){const old=nd78Cache.get(d.period);if(project==='ND'&&old&&old.d.version!==d.version)r31InvalidateReports();}
+function r31CheckH1Change(d){const old=nd78Cache.get(d.period);if(project==='ND'&&old&&old.d.version!==d.version){r31InvalidateReports();r32Proof.verified=false;}}
 let r31Identity='',r31Observed=new Map();
 function r31IdentityKey(){const s=session();return allowed()?JSON.stringify([project,s?.sessionToken||'',s?.staff?.ma||'',s?.staff?.quyen||s?.staff?.role||'']):'';}
-function r31AuthChanged(){const next=r31IdentityKey();if(project!=='ND'||next!==r31Identity){r31Identity=next;r31Observed.clear();r10Invalidate();r30ReportPrefs=null;r30RestorePrefs=null;}}
+function r31AuthChanged(){const next=r31IdentityKey();if(project!=='ND'||next!==r31Identity){r31Identity=next;r31Observed.clear();r32Proof.scope='';r32Proof.verified=false;r32Proof.blocked=false;r10Invalidate();r30ReportPrefs=null;r30RestorePrefs=null;}}
 function r31ObservedPeriod(e){
  if(project!=='ND'||!r31SessionCacheAllowed()||e.detail?.projectId!==project||e.detail?.preview||!e.detail?.period||!Array.isArray(e.detail.rows))return;
  const p=e.detail.period,sig=JSON.stringify(e.detail.rows.map(r=>[r.meter,r.tower,r.floor,r.apartment,r.previous,r.current,r.consumption,r.fileId,r.checked,r.needsReview,r.waiting]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))));
@@ -2154,10 +2179,16 @@ function r30EnsureReportScope(){
  return scope;
 }
 function r25Remember(key,data,at){r10ReportCache.set(key,{at,data});while(r10ReportCache.size>40)r10ReportCache.delete(r10ReportCache.keys().next().value);}
-function r25FreshPeriod(period){r30EnsureReportScope();const hit=r10ReportCache.get(JSON.stringify(['v13reportread',{period}]));return waterReadFreshR30(hit)?hit.data:null;}
+function r25FreshPeriod(period){r30EnsureReportScope();const key=JSON.stringify(['v13reportread',{period}]),hit=r10ReportCache.get(key);if(waterReadFreshR30(hit))return hit.data;const shared=r32GetShared(period);if(shared){r25Remember(key,shared.data,shared.at);console.info('[COMMON R32] REUSE',period);return shared.data;}return null;}
 async function r10ReportRequest(action,extra={},fresh=false){
  const scope=r30EnsureReportScope(),key=JSON.stringify([action,extra]),hit=r10ReportCache.get(key);
  if(!fresh&&waterReadFreshR30(hit)){console.info('[REPORT R30] HIT',action);return hit.data;}
+ if(!fresh&&action==='v13reportread'&&r32State().verified&&!r32State().blocked&&r32Scope()){
+  const old=r32GetShared(extra.period);if(old){r25Remember(key,old.data,old.at);return old.data;}
+  // Read exact required period into the common store once, only for confirmed ND contract.
+  const existing=nd78Cache.get(extra.period);if(!waterReadFreshR30(existing))r30NetworkReads++;const source=await nd78Read(extra.period);const projected=r32GetShared(extra.period);
+  if(projected){r25Remember(key,projected.data,projected.at);console.info('[COMMON R32] REUSE',source.period);return projected.data;}
+ }
  if(!fresh&&action==='v13reportperiods'){
   const meta=r30NdPeriodMeta();if(meta){v15ResponseCheck(meta.data,'',false,true);r25Remember(key,meta.data,meta.at);console.info('[REPORT R30] META_H1');return meta.data;}
  }
@@ -2168,7 +2199,8 @@ async function r10ReportRequest(action,extra={},fresh=false){
  else if(action==='v13reportread')v15ResponseCheck(d,extra.period,false);
  else if(action==='v13reportbatch'){const periods=JSON.parse(extra.periods);if(d.reportBatch59!==true||!Array.isArray(d.data)||d.data.length!==periods.length)throw Error('Phản hồi báo cáo theo lô không hợp lệ.');periods.forEach((p,i)=>{if(d.data[i]?.projectId!==project)throw Error('Sai dự án báo cáo');v15ResponseCheck(d.data[i],p,false)});}
  const at=Date.now();r25Remember(key,d,at);
- if(action==='v13reportbatch'){const periods=JSON.parse(extra.periods);periods.forEach((p,i)=>r25Remember(JSON.stringify(['v13reportread',{period:p}]),d.data[i],at));}
+ if(action==='v13reportread')r32PairFromReport(d);
+ if(action==='v13reportbatch'){const periods=JSON.parse(extra.periods);periods.forEach((p,i)=>{r25Remember(JSON.stringify(['v13reportread',{period:p}]),d.data[i],at);r32PairFromReport(d.data[i]);});}
  return d;
 }
 function r30RememberReportPrefs(){if(page==='report'&&allowed())r30ReportPrefs={scope:JSON.stringify([project,session()?.sessionToken||'']),code:$('v13Code').value,period:$('v13Period').value,search:$('v13Search').value,filters:v13LocationSelection()};}
