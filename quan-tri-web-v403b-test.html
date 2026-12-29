@@ -1069,6 +1069,25 @@ function meterPhotoSource(raw,fileId){
 }
 // Read-only historical lookup; reuses existing authenticated BQL API without changing current period.
 window.WATER_WEB_READ_PHOTO_PERIOD=async(p)=>{const requested=canon(p),s=session();if(!requested||!s||!s.sessionToken||!window.WATER_BQL_AUTH_OK||window.WATER_WEB_DM_ONLY)throw Error('Không có quyền đọc ảnh kỳ ghi.');const token=s.sessionToken;const d=await postApi('bqldata',{period:requested},'WATER_BQL_DATA_RESULT',25000);const now=session();if(!now||now.sessionToken!==token||!window.WATER_BQL_AUTH_OK||d.projectId!==project||canon(d.period)!==requested||!Array.isArray(d.rows))throw Error('Phiên hoặc kỳ dữ liệu đã thay đổi.');return d.rows};
+// ND photo read — reuse existing authenticated server's one-meter route.
+window.WATER_WEB_ND_PHOTO_METER_R1=async(period,meter)=>{
+ const requested=canon(period),id=txt(meter),s=session(),token=s?.sessionToken;
+ if(project!=='ND'||!requested||!id||!token||!window.WATER_BQL_AUTH_OK||window.WATER_WEB_DM_ONLY||window.WATER_WEB_READ_ONLY||!window.WATER_WEB_DM_CAN_WRITE?.())throw Error('Không có quyền đọc ảnh ND.');
+ const d=await postApi('bqldata',{period:requested,meterRead59:id},'WATER_BQL_DATA_RESULT',25000);
+ if(token!==session()?.sessionToken||!window.WATER_BQL_AUTH_OK||!window.WATER_WEB_DM_CAN_WRITE?.()||document.body.dataset.waterActivePage!=='bc78photos'||d?.ok!==true||d.projectId!==project||canon(d.period)!==requested||d.meterRead59!==true||!Array.isArray(d.rows)||d.rows.length!==1)throw Error('Chưa xác minh được bản ghi ảnh hiện tại.');
+ const row=d.rows[0];if(!row||canon(row.period)!==requested||txt(row.meter)!==id)throw Error('Sai mã đồng hồ hoặc kỳ ghi ảnh.');
+ return row;
+};
+// Use the existing hidden download frame instead of opening a popup after async verification.
+window.WATER_WEB_ND_DOWNLOAD_PHOTO_R1=(source,id)=>{
+ if(project!=='ND'||!window.WATER_BQL_AUTH_OK||!window.WATER_WEB_DM_CAN_WRITE?.()||!session()?.sessionToken||document.body.dataset.waterActivePage!=='bc78photos')throw Error('Phiên đăng nhập ND đã đổi.');
+ const u=new URL(source.download);
+ if(u.protocol!=='https:'||u.hostname!=='drive.usercontent.google.com'||u.pathname!=='/download'||u.searchParams.get('id')!==id||u.searchParams.get('export')!=='download')throw Error('Đường tải ảnh không hợp lệ.');
+ const frame=document.querySelector('iframe[name="waterImgDownloadFrame"]');
+ if(!frame)throw Error('Không tìm thấy khung tải ảnh.');
+ frame.referrerPolicy='no-referrer';frame.src=u.href;
+};
+
 window.WATER_WEB_METER_PHOTO_SOURCE=meterPhotoSource;
 function closeMeterPhoto(){
   $('imgModal').classList.remove('show');$('imgView').onload=null;$('imgView').onerror=null;$('imgView').removeAttribute('src');$('imgView').hidden=true;const dl=$('imgDownload');if(dl){dl.removeAttribute('href');dl.removeAttribute('download');dl.hidden=true;}
@@ -1210,6 +1229,14 @@ function nd78Table(host,headers,rows){
 function nd78Select(p,label,options){const l=nd78E('label',label+' ',p);l.className='nd78-filter';const s=nd78E('select',undefined,l);s.replaceChildren(...options.map(a=>new Option(a[1],a[0])));return s;}
 function nd78Stats(p,items){const line=nd78E('div',undefined,p);line.className='nd78-stat-row';line.style.setProperty('--nd78-stat-count',String(items.length));for(const [name,val] of items){const box=nd78E('div',undefined,line);box.className='nd78-stat';nd78E('div',name,box);nd78E('strong',nd78Fmt(val),box);}return line;}
 async function nd78Export(sheets,filename,guard){const X=await window.WATER_WEB_LOAD_XLSX();guard();const wb=X.utils.book_new();for(const [name,rows] of Object.entries(sheets)){const ws=X.utils.aoa_to_sheet(rows.map(row=>row.map(x=>typeof x==='string'&&/^[=+@\-]/.test(x)?'\''+x:x)));X.utils.book_append_sheet(wb,ws,name.slice(0,31));}const buf=X.write(wb,{type:'array',bookType:'xlsx',compression:true}),u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=nd78E('a',undefined,document.body);a.href=u;a.download=filename;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
+function nd78TargetMatchR1(row,item){
+ const norm=v=>{const t=String(v??'').trim().toUpperCase();return /^\d+$/.test(t)?t.replace(/^0+(?=\d)/,''):t;};
+ if(!row||!item||row.meter!==item.meter||!['tower','floor','apartment'].every(k=>norm(row[k])===norm(item[k])))return false;
+ if(item.kind==='NORMAL')return !row.replacement&&String(row.fileId||'')===item.id;
+ if(['OLD','NEW','START','END'].includes(item.kind))return (row.replacement?.photos||[]).some(p=>String(p.kind||'').toUpperCase()===item.kind&&String(p.fileId||'')===item.id);
+ return false;
+}
+
 async function nd78Open(key){
  bc78Close();const token=nd78Scope(),epoch=bc78Epoch,panel=$('bc78NdTestPanel'),host=$('bc78NdTestFrameHost'),status=$('bc78NdTestStatus');if(!token)return;
  panel.hidden=false;status.textContent='ND TEST – đang đọc dữ liệu hiện có, chỉ đọc.';
@@ -1231,17 +1258,46 @@ async function nd78Open(key){
   let selected=new Set(),activeReport='summary';
   function clearPhoto(){detail.querySelectorAll('img').forEach(e=>e.removeAttribute('src'));detail.replaceChildren();}
   nd78PhotoCleanup=clearPhoto;
-  async function viewPhoto(item,download){if(loading||item.inconsistent)return;clearPhoto();const rv=++revision;status.textContent='Đang xác minh lại quyền và ảnh từ dữ liệu ND…';try{
-   const fresh=await nd78Read(d.period,true);guard();if(rv!==revision)return;
-   if(fresh.version!==d.version)throw Error('Dữ liệu đã thay đổi; chọn Làm mới trước khi xem/tải.');
-   const actual=nd78PhotoModel(fresh).rows.find(x=>x.id===item.id&&x.key===item.key&&x.kind===item.kind&&!x.inconsistent);if(!actual)throw Error('Ảnh không còn thuộc bản ghi này.');
-   const src=window.WATER_WEB_METER_PHOTO_SOURCE('',actual.id);if(!src)throw Error('Không tìm được đường xem ảnh hiện có.');
-   const viewHead=nd78E('div',undefined,detail);viewHead.id='nd78PhotoHead';const title=nd78E('h3',actual.meter+' · '+labels[actual.kind],viewHead),viewActions=nd78E('div',undefined,viewHead);viewActions.className='nd78PhotoHeadActions';
-   const msg=nd78E('p',download?'Bấm liên kết tải; Google Drive kiểm tra quyền truy cập hiện có.':'Đang tải ảnh…',detail);
-   const a=nd78E('a','Tải ảnh',viewActions);a.title='Tải ảnh theo quyền Drive hiện có';a.href=src.download;a.rel='noopener noreferrer';a.target='_blank';a.download=actual.meter+'_'+actual.kind+'.jpg';
-   const closePhoto=nd78Btn(viewActions,'Đóng ảnh',()=>{revision++;clearPhoto();});closePhoto.id='nd78PhotoClose';closePhoto.setAttribute('aria-label','Đóng ảnh');if(download){a.click();}else{const im=nd78E('img',undefined,detail);im.alt=title.textContent;im.style.cssText='display:block;max-width:90%;max-height:490px;margin:8px auto';im.referrerPolicy='no-referrer';im.onload=()=>msg.textContent='Ảnh từ nguồn ND hiện có.';im.onerror=()=>msg.textContent='Không xem được ảnh; kiểm tra quyền Drive. Không mở quyền tự động.';im.src=src.src;}
-   detail.scrollIntoView({block:'nearest',behavior:'smooth'});status.textContent='ND TEST – đã xác minh bản ghi ảnh; dữ liệu gốc giữ nguyên.';
-  }catch(e){err(e)}}
+  let photoBusy=false;
+  async function verifyPhotoR1(item){
+   if(item.inconsistent)throw Error('Tham chiếu ảnh bị trùng; cần đối chiếu.');
+   const t=performance.now();let actual=item,route='meter';
+   if(['NORMAL','OLD','NEW','START','END'].includes(item.kind)){
+    const row=await window.WATER_WEB_ND_PHOTO_METER_R1(d.period,item.meter);guard();
+    if(!nd78TargetMatchR1(row,item))throw Error('Ảnh hoặc vị trí đồng hồ đã thay đổi; bấm Làm mới.');
+   }else{
+    // Other/recapture references can live only in the queue; preserve full proof for these cases.
+    route='period';const fresh=await nd78Read(d.period,true);guard();
+    if(fresh.version!==d.version)throw Error('Dữ liệu đã thay đổi; bấm Làm mới trước khi xem/tải.');
+    actual=nd78PhotoModel(fresh).rows.find(x=>x.id===item.id&&x.key===item.key&&x.kind===item.kind&&!x.inconsistent);
+    if(!actual)throw Error('Ảnh không còn thuộc bản ghi này.');
+   }
+   const source=window.WATER_WEB_METER_PHOTO_SOURCE('',actual.id);if(!source)throw Error('Không tìm được đường xem ảnh hiện có.');
+   return {actual,source,route,verifyMs:performance.now()-t};
+  }
+  async function viewPhoto(item,download=false){
+   if(loading||photoBusy||item.inconsistent)return;
+   if(!download)clearPhoto();const rv=++revision,started=performance.now();photoBusy=true;status.textContent='Đang xác minh đúng đồng hồ và ảnh được chọn…';
+   try{
+    const {actual,source,route,verifyMs}=await verifyPhotoR1(item);guard();if(rv!==revision)return;
+    const seconds=(verifyMs/1000).toFixed(1);console.info('[ND PHOTOREAD R1]',route,Math.round(verifyMs),'ms');
+    if(download){
+     window.WATER_WEB_ND_DOWNLOAD_PHOTO_R1(source,actual.id);
+     status.textContent='Đã gửi tải ảnh trực tiếp · xác minh '+seconds+' giây. Kiểm tra thư mục Tải xuống.';
+     return;
+    }
+    const viewHead=nd78E('div',undefined,detail);viewHead.id='nd78PhotoHead';
+    const title=nd78E('h3',actual.meter+' · '+labels[actual.kind],viewHead),viewActions=nd78E('div',undefined,viewHead);viewActions.className='nd78PhotoHeadActions';
+    const dl=nd78Btn(viewActions,'Tải ảnh',()=>viewPhoto(actual,true));dl.title='Tải trực tiếp theo quyền Drive hiện có';
+    const closePhoto=nd78Btn(viewActions,'Đóng ảnh',()=>{revision++;clearPhoto();});closePhoto.id='nd78PhotoClose';closePhoto.setAttribute('aria-label','Đóng ảnh');
+    const msg=nd78E('p','Đang tải ảnh…',detail),im=nd78E('img',undefined,detail);
+    im.alt=title.textContent;im.style.cssText='display:block;max-width:90%;max-height:490px;margin:8px auto';im.referrerPolicy='no-referrer';
+    im.onload=()=>{if(im.isConnected){msg.textContent='Ảnh từ nguồn ND hiện có.';status.textContent='Đã mở ảnh · '+((performance.now()-started)/1000).toFixed(1)+' giây (xác minh '+seconds+' giây).';}};
+    im.onerror=()=>{if(im.isConnected)msg.textContent='Không xem được ảnh; kiểm tra quyền Drive. Không mở quyền tự động.';};im.src=source.src;
+    detail.scrollIntoView({block:'nearest',behavior:'smooth'});
+    status.textContent='ND TEST – đã xác minh '+(route==='meter'?'đúng đồng hồ':'nguồn ảnh hàng đợi')+' · '+seconds+' giây.';
+   }catch(e){err(e)}finally{photoBusy=false;}
+  }
   const labels={NORMAL:'Ghi số',OLD:'Đồng hồ cũ',NEW:'Đồng hồ mới',START:'Mốc đầu',END:'Mốc cuối',RECAPTURE:'Chụp lại',OTHER:'Đối chiếu / khác'};
   function render(){guard();revision++;clearPhoto();content.replaceChildren();exportSheets={};exp.disabled=true;if(key==='bc78photos'){
    const m=nd78PhotoModel(d,{...f(),kind:kind.value});selected.clear();nd78Stats(content,[['Tổng đồng hồ',m.meters],['Có ảnh theo lọc',m.withPhoto],['Chưa có ảnh theo lọc',m.withoutPhoto],['Ảnh tham chiếu',m.photoCount]]);
