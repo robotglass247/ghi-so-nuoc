@@ -374,7 +374,98 @@ body[data-water-active-page="bc78photos"] .webLayout>.wrap,body[data-water-activ
 #bc78NdTestPanel .nd78-photo-detail img{max-width:100%;max-height:480px;object-fit:contain}
 .nd78-report-section{min-width:0;overflow:visible!important}
 @media(max-width:760px){.nd78-stat-row{grid-template-columns:repeat(2,minmax(110px,1fr))}.nd78-filters{gap:6px 8px}.nd78-filter select{min-width:70px;max-width:125px}.nd78-tabs button{min-width:auto}.nd78-table{min-width:650px}.nd78-photo-table{min-width:840px}}
-</style></head>
+</style><style id="waterStatsUnifiedR1">
+/* WATER UI STAT R1 — only presentation, no altered values, events, permissions or API. */
+body.webAdmin.webAdminV2.webCompact{
+ --water-stat-height:50px;--water-stat-label:12px;--water-stat-value:19px;
+ --water-stat-bg:#f2f7fa;--water-stat-border:#d0e0eb;--water-stat-ink:#24506b;
+ --water-stat-blue:#12618e;--water-stat-good:#217448;--water-stat-warn:#a36414;--water-stat-bad:#b42318;
+}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartTotal,
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartRow,
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button,
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>span,
+body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats>div:not(.reviewStatsTools),
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat{
+ box-sizing:border-box!important;min-width:0!important;height:var(--water-stat-height)!important;min-height:var(--water-stat-height)!important;
+ border:1px solid var(--water-stat-border)!important;border-radius:6px!important;background:var(--water-stat-bg)!important;
+ color:var(--water-stat-ink)!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:var(--water-stat-label)!important;
+ line-height:1.25!important;font-weight:600!important;letter-spacing:normal!important;padding:6px 9px!important;box-shadow:none!important;
+}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button,
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>span,
+body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats>div:not(.reviewStatsTools),
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;text-align:left!important;white-space:normal!important;
+}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartNumber,
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartTotal>div:first-child>b,
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat b,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons b,
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>span>b,
+body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats>div:not(.reviewStatsTools)>b,
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat strong{
+ color:var(--water-stat-blue)!important;font-size:var(--water-stat-value)!important;font-weight:750!important;line-height:1.1!important;
+ text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important;margin:0!important;flex:0 0 auto!important;
+}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats{gap:6px!important;align-items:stretch!important}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartTotal,body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartRow{height:58px!important;min-height:58px!important}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartLabel{font-size:var(--water-stat-label)!important;font-weight:600!important}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartOverall,body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartPct{font-size:10px!important;color:#688497!important}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartTrack{height:5px!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stats,body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats{
+ display:flex!important;align-items:stretch!important;flex-wrap:wrap!important;gap:6px!important;border:0!important;background:none!important;padding:0!important;overflow:visible!important;
+}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stats>div:has(>.c403Stat){
+ flex:1 1 94px!important;min-width:94px!important;padding:0!important;border:0!important;background:transparent!important;margin:0!important;border-radius:0!important;
+}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat{width:100%!important;cursor:pointer}
+body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats>div:not(.reviewStatsTools){flex:1 1 130px!important}
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14Stats{align-items:stretch!important;gap:6px!important;flex-wrap:wrap!important}
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons{flex:1 1 520px!important;display:flex!important;gap:6px!important;flex-wrap:wrap!important;align-items:stretch!important}
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button{flex:1 1 106px!important;min-width:106px!important;cursor:pointer}
+body.webAdmin.webAdminV2.webCompact .period301Toolbar{align-items:stretch!important;gap:6px!important}
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>span{flex:1 1 110px!important}
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>.period301Tools{align-self:center!important;flex:0 0 auto!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .reviewStatsTools,body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStatsTools,body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14PeriodTools{align-self:center!important;flex:0 0 auto!important}
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat-row{gap:6px!important}
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat{white-space:normal!important}
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat strong{display:block!important}
+body.webAdmin.webAdminV2.webCompact #catStatsPanel .catalogStatLine,body.webAdmin.webAdminV2.webCompact #dmStatsPanel .catalogStatLine{
+ min-height:30px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:6px!important;padding:5px 8px!important;
+ border:1px solid var(--water-stat-border)!important;background:var(--water-stat-bg)!important;border-radius:5px!important;font-size:12px!important;color:var(--water-stat-ink)!important;
+}
+body.webAdmin.webAdminV2.webCompact #catStatsPanel .catalogStatLine b,body.webAdmin.webAdminV2.webCompact #dmStatsPanel .catalogStatLine b{font-size:16px!important;color:var(--water-stat-blue)!important;font-variant-numeric:tabular-nums!important}
+body.webAdmin.webAdminV2.webCompact #seed701Count{padding:6px 9px!important;border:1px solid var(--water-stat-border)!important;background:var(--water-stat-bg)!important;border-radius:5px!important;color:var(--water-stat-blue)!important;font-size:12px!important;font-weight:700!important}
+/* Meaningful value colors only. Read-only counts are not given click behavior. */
+body.webAdmin.webAdminV2.webCompact :is(#sumNotShot,#sumWaiting,#c401Missing,#c401Unclosed,#v14Wait,#p301Draft,#a303Unassigned,#rvUnconfirmed){color:var(--water-stat-warn)!important}
+body.webAdmin.webAdminV2.webCompact :is(#sumIssues,#c401Issues,#v14Issue,#rvIssues){color:var(--water-stat-bad)!important}
+body.webAdmin.webAdminV2.webCompact :is(#webChecked,#c401Confirmed,#c401Closed,#v14Pair,#p301Locked,#a303Assigned,#rvConfirmed){color:var(--water-stat-good)!important}
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat-row .nd78-stat:nth-child(2) strong{color:var(--water-stat-good)!important}
+body.webAdmin.webAdminV2.webCompact[data-water-active-page="bc78photos"] #bc78NdTestPanel .nd78-stat-row .nd78-stat:nth-child(3) strong{color:var(--water-stat-warn)!important}
+/* The selected filter is always blue, independent of status color. */
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat[aria-pressed="true"],
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button[aria-pressed="true"]{
+ background:var(--water-stat-blue)!important;border-color:var(--water-stat-blue)!important;color:#fff!important;box-shadow:none!important;
+}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat[aria-pressed="true"] b,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button[aria-pressed="true"] b{color:#fff!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat:not(:disabled):not([aria-pressed="true"]):hover,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button:not(:disabled):not([aria-pressed="true"]):hover{border-color:#75a6c4!important;background:#e5f0f8!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat:focus-visible,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button:focus-visible{outline:2px solid #3294c4!important;outline-offset:2px}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat:disabled,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button:disabled{opacity:.55!important;cursor:not-allowed!important}
+@media(max-width:760px){
+ body.webAdmin.webAdminV2.webCompact .webOverviewStats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stats>div:has(>.c403Stat){flex-basis:calc(50% - 6px)!important}
+ body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button,body.webAdmin.webAdminV2.webCompact .period301Toolbar>span{flex-basis:calc(50% - 6px)!important}
+ body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
+</head>
 <body class="webAdmin webAdminV2 webCompact" data-water-active-page="overview">
 <div class="top"><div class="topin"><div class="brand"><img class="webLogo" src="./icon-module-v2/pwa-icon-192.png" alt=""><div><b>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</b><small id="projectName">Đang xác định dự án…</small></div></div></div></div>
 
