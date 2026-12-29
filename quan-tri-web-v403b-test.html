@@ -332,6 +332,48 @@ body[data-water-active-page="report"] #v13ReportTable .bcR1Notice{margin:4px 6px
 @media(max-width:760px){#r9bReviewDialog .r9bGrid,#r9bReviewDialog .r9bFields{grid-template-columns:minmax(0,1fr)}#r9bReviewDialog .r9bImg{height:250px}}
 </style>
 <style id="waterReadOnlyR1">html.waterWebReadOnly #v403Close,html.waterWebReadOnly #v403Lock,html.waterWebReadOnly #v13ServerLockButton,html.waterWebReadOnly .b403ReadActions,html.waterWebReadOnly #projectEditActions,html.waterWebReadOnly #projectPhotoChoose,html.waterWebReadOnly #projectPhotoCancel,html.waterWebReadOnly #p301New,html.waterWebReadOnly #p301Body td:last-child button,html.waterWebReadOnly #a303Body button:not([data-readonly-safe]),html.waterWebReadOnly #reviewCheckSave,html.waterWebReadOnly #waterStaffEditor,html.waterWebReadOnly .waterStaffAct{display:none!important}</style><style id="dmEditR1Style">.dmEditR1Dialog{width:min(1050px,95vw);border:1px solid #a8c1d0;border-radius:12px;padding:18px;color:#173e57;max-height:90vh;overflow:auto;background:white}.dmEditR1Dialog::backdrop{background:#122b4290}.dmEditR1Dialog h2{margin:0 0 8px}.dmEditR1Controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.dmEditR1Controls input{max-width:135px}.dmEditR1Dialog input{border:1px solid #a0b6c5;padding:7px;box-sizing:border-box;border-radius:4px}.dmEditR1Table input{width:100%;min-width:66px}.dmEditR1Scroll{max-height:46vh;overflow:auto}.dmEditR1Table{width:100%;border-collapse:collapse}.dmEditR1Table td,.dmEditR1Table th{border:1px solid #c1d3dd;padding:6px;text-align:left}.dmEditR1Table thead th{position:sticky;top:0;background:#e4f1f8}.dmEditR1Table tr[data-error=true]{background:#ffeded;color:#a40018}.dmEditR1Gate{margin:12px 0;font-weight:bold}.dmEditR1Msg{padding:10px;background:#e6f4fa;color:#064965;font-weight:bold;border-radius:4px}.dmEditR1Msg[data-error=true]{background:#ffeded;color:#b00020}.dmEditR1Dialog button{padding:8px 12px;border:1px solid #7699ae;border-radius:5px;cursor:pointer}.dmEditR1Dialog button:disabled{opacity:.55;cursor:not-allowed}#dmEditR1Save{background:#0c698d;color:white}
+</style><style id="nd78LayoutR2">/* ND BC07/08 layout R2: single main viewport vertical scroll. */
+body[data-water-active-page="bc78photos"] .webLayout>.wrap,body[data-water-active-page="bc78loss"] .webLayout>.wrap{overflow:auto!important;min-width:0!important;min-height:0!important}
+#bc78NdTestPanel{min-width:0!important;max-width:100%!important;padding:10px!important;overflow:visible!important}
+#bc78NdTestPanel[hidden],#bc78NdTestPanel [hidden]{display:none!important}
+#bc78NdTestTop{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #d8e4ed;padding:0 0 9px}
+#bc78NdTestStatus{font-size:12px;line-height:1.4;color:#315f7b;margin:0!important;flex:1 1 300px;font-weight:600}
+#bc78NdTestActions,.nd78-bulk,.nd78-tabs{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#bc78NdTestActions{justify-content:flex-end;margin-left:auto}
+#bc78NdTestPanel button.nd78-btn{font:600 12px Arial,sans-serif;line-height:1.3;min-height:31px;padding:6px 11px;border:1px solid #b5ccdc;border-radius:5px;background:#fff;color:#1a5c81;white-space:nowrap;cursor:pointer}
+#bc78NdTestPanel button.nd78-primary,#bc78NdTestPanel .nd78-tabs button[aria-pressed="true"]{background:#15658f;color:white;border-color:#15658f}
+#bc78NdTestPanel button.nd78-export{border-color:#70a186;color:#237449}
+#bc78NdTestPanel button.nd78-btn:disabled{opacity:.55;cursor:not-allowed;background:#edf2f5;color:#728390;border-color:#d1dce3}
+#bc78NdTestPanel button.nd78-btn:not(:disabled):hover{filter:brightness(.95)}
+.nd78-filters{display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px;background:#f4f8fb;border:1px solid #d9e5ee;border-radius:6px;padding:9px 10px;margin:10px 0}
+.nd78-filter{display:flex;align-items:center;gap:5px;color:#20485e;font-size:12px;font-weight:650;white-space:nowrap}
+.nd78-filter select{background:#fff;font:inherit;color:#183b53;height:30px;min-height:30px;border:1px solid #b6cddd;border-radius:5px;padding:4px 28px 4px 7px;min-width:90px;max-width:180px}
+.nd78-stat-row{display:grid;grid-template-columns:repeat(var(--nd78-stat-count,4),minmax(125px,1fr));gap:8px;margin:10px 0}
+.nd78-stat{background:#f4f8fb;border:1px solid #d8e5ed;border-radius:6px;text-align:center;padding:9px 5px;color:#234c63;font-size:12px;white-space:normal}
+.nd78-stat strong{display:block;color:#125d87;font-size:21px;font-weight:750;line-height:1.35;margin-top:4px}
+.nd78-table{width:100%;overflow:visible!important;max-height:none!important;min-height:0!important;border:1px solid #ccdde8;border-radius:6px;margin:8px 0 11px;box-sizing:border-box}
+#bc78NdTestPanel .nd78-table table{min-width:650px;width:100%;table-layout:auto;border-collapse:separate;border-spacing:0}
+#bc78NdTestPanel .nd78-table th,#bc78NdTestPanel .nd78-table td{font-size:12px;line-height:1.35;border-right:1px solid #d9e6ed;border-bottom:1px solid #d9e6ed;padding:6px 8px;text-align:center;vertical-align:middle;overflow-wrap:anywhere;white-space:normal}
+#bc78NdTestPanel .nd78-table th{background:#e1edf6;color:#19445e;font-weight:750;position:sticky;top:0;z-index:3}
+#bc78NdTestPanel .nd78-table tr:nth-child(even) td{background:#f3f8fb}
+#bc78NdTestPanel .nd78-table td.nd78-num{text-align:right;font-variant-numeric:tabular-nums}
+#bc78NdTestPanel .nd78-photo-table table{min-width:840px;table-layout:fixed}
+#bc78NdTestPanel .nd78-photo-table th:nth-child(1){width:56px}#bc78NdTestPanel .nd78-photo-table th:nth-child(2){width:45px}
+#bc78NdTestPanel .nd78-photo-table th:nth-child(3){width:90px}#bc78NdTestPanel .nd78-photo-table th:nth-child(4){width:60px}
+#bc78NdTestPanel .nd78-photo-table th:nth-child(5){width:75px}#bc78NdTestPanel .nd78-photo-table th:nth-child(6){width:140px}
+#bc78NdTestPanel .nd78-photo-table th:nth-child(8){width:92px}#bc78NdTestPanel .nd78-photo-table th:nth-child(9),#bc78NdTestPanel .nd78-photo-table th:nth-child(10){width:76px}
+#bc78NdTestPanel .nd78-photo-table td:nth-child(2){text-align:center}
+#bc78NdTestPanel .nd78-photo-table button{min-width:50px;min-height:26px!important;padding:4px 9px!important}
+.nd78-bulk{padding:7px 9px;border:1px solid #d6e3ec;border-radius:6px;background:#f8fafc}
+.nd78-bulk .nd78-selected{margin-right:auto;color:#175b82;font-size:12px;font-weight:650}
+.nd78-note{font-size:12px;color:#9c3a15;margin:6px 0;line-height:1.4}
+.nd78-tabs{margin:8px 0 12px;padding-bottom:8px;border-bottom:1px solid #d8e4ed}
+.nd78-tabs button{min-width:132px}
+.nd78-photo-detail:empty{display:none!important}
+.nd78-photo-detail{border:1px solid #c8dce9;background:#f5f9fc;border-radius:6px;padding:10px;margin:7px 0}
+#bc78NdTestPanel .nd78-photo-detail img{max-width:100%;max-height:480px;object-fit:contain}
+.nd78-report-section{min-width:0;overflow:visible!important}
+@media(max-width:760px){.nd78-stat-row{grid-template-columns:repeat(2,minmax(110px,1fr))}.nd78-filters{gap:6px 8px}.nd78-filter select{min-width:70px;max-width:125px}.nd78-tabs button{min-width:auto}.nd78-table{min-width:650px}.nd78-photo-table{min-width:840px}}
 </style></head>
 <body class="webAdmin webAdminV2 webCompact" data-water-active-page="overview">
 <div class="top"><div class="topin"><div class="brand"><img class="webLogo" src="./icon-module-v2/pwa-icon-192.png" alt=""><div><b>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</b><small id="projectName">Đang xác định dự án…</small></div></div></div></div>
@@ -349,7 +391,7 @@ body[data-water-active-page="report"] #v13ReportTable .bcR1Notice{margin:4px 6px
 <div class="wrap"><div class="webTitle webTitleWithPeriod" id="webPageHeader"><div class="webTitleCopy"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p><small id="webAutoStatus" role="status" style="font-size:11px;color:#52778b" hidden></small></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div><div id="a303HeaderTools" class="webPeriod" hidden><label for="a303Period">Kỳ ghi số</label><select id="a303Period" aria-label="Kỳ ghi số"></select><button type="button" id="a303Reload">Làm mới</button></div><div id="c401HeaderTools" hidden></div><div id="v13HeaderTools" hidden><div id="v13ExportMenuHost"><button type="button" class="btn" id="v13ExportMenu" aria-haspopup="true" aria-expanded="false" disabled>Xuất file ▾</button><div id="v13ExportChoices" hidden><button type="button" class="btn" id="v13Export" disabled>Excel</button><button type="button" class="btn" id="v13Print">In</button></div></div></div></div>
   <style>#v13ReportPanel[hidden]{display:none!important}#v13ReportPanel table{min-width:780px;table-layout:auto}#v13ReportPanel td,#v13ReportPanel th{width:auto!important;white-space:normal}#v13ReportPanel .tableWrap{max-height:60vh;overflow:auto}#v13ReportTools input,#v13ReportTools select{font:inherit;border:1px solid #c8d2da;border-radius:5px;padding:5px;min-height:30px}</style><section id="v13ReportPanel" class="box" hidden><div id="v13ReportTools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div id="v13PeriodLabel"><span>Kỳ:</span> <select id="v13Period"></select></div><label id="v13YearLabel" hidden>Năm: <select id="v13Year" aria-label="Năm báo cáo" style="min-width:76px"></select></label><label id="v13MonthLabel" hidden>Tháng: <select id="v13Month" aria-label="Tháng báo cáo" style="min-width:56px"></select></label><label id="v13CodeLabel">Báo cáo <select id="v13Code"><option value="BC01">BC01 – Chỉ số tháng</option><option value="BC02">BC02 – Chi tiết ghi số</option><option value="BC03">BC03 – Tiến độ ghi số</option><option value="BC04">BC04 – Cần xử lý</option><option value="BC05">BC05 – Tiêu thụ nước</option><option value="BC06">BC06 – Tổng hợp năm</option></select></label><span id="v13LocationFilters"><label class="v13Loc"><span>Tòa/KV:</span><select id="v13Tower" aria-label="Tòa/Khu vực"><option value="">TẤT CẢ</option></select></label><label class="v13Loc"><span>Tầng:</span><select id="v13Floor" aria-label="Tầng"><option value="">TẤT CẢ</option></select></label><label class="v13Loc"><span>Căn hộ:</span><select id="v13Apt" aria-label="Căn hộ"><option value="">TẤT CẢ</option></select></label><button type="button" class="btn" id="v13ClearFilters">Xóa lọc</button></span><input id="v13Search" placeholder="Mã đồng hồ…"><button type="button" class="btn" id="v13Load">Làm mới</button></div><div id="v14ReplacementControls" hidden>
 <div class="v14Stats"><div class="v14StatButtons"><button type="button" data-v14-state="ALL" aria-pressed="true">Tổng đồng hồ thay <b id="v14Total">—</b></button><button type="button" data-v14-state="PAIR" aria-pressed="false">Đủ ảnh Cũ/Mới <b id="v14Pair">—</b></button><button type="button" data-v14-state="WAIT" aria-pressed="false">Chờ xử lý <b id="v14Wait">—</b></button><button type="button" data-v14-state="ISSUE" aria-pressed="false">Cần xử lý <b id="v14Issue">—</b></button></div><div id="v14PeriodTools" class="v14PeriodTools"></div></div>
-<div class="v14Filters"><label style="--v19-prefix:34px"><span>Tòa:</span><select id="v14Tower" aria-label="Tòa"></select></label><label style="--v19-prefix:43px"><span>Tầng:</span><select id="v14Floor" aria-label="Tầng"></select></label><label style="--v19-prefix:57px"><span>Căn hộ:</span><select id="v14Apt" aria-label="Căn hộ"></select></label><label style="--v19-prefix:87px"><span>Người chụp:</span><select id="v14Staff" aria-label="Người chụp"></select></label><div id="v14SearchHost"></div><label style="--v19-prefix:78px"><span>Tình trạng:</span><select id="v14State" aria-label="Tình trạng"><option value="ALL">TẤT CẢ</option><option value="PAIR">ĐỦ ẢNH CŨ/MỚI</option><option value="WAIT">CHỜ XỬ LÝ</option><option value="WAIT_AI">CHỜ AI</option><option value="WAIT_END">CHỜ GHI KỲ NÀY</option><option value="WAIT_SYNC">CHỜ CẬP NHẬT</option><option value="ISSUE">CẦN XỬ LÝ</option><option value="DONE">ĐÃ TÍNH SẢN LƯỢNG</option></select></label><button id="v14Clear" type="button">Xóa lọc</button></div></div><div id="v14Detail" hidden></div><p id="v13Status" role="status">Chỉ đọc, báo cáo TEST.</p><div class="tableWrap" id="v13ReportTable"></div></section><section id="bc78NdTestPanel" class="box" hidden style="min-width:0"><p id="bc78NdTestStatus" role="status" style="font-weight:700;color:#9c2d14;margin:8px 0">TEST GIẢ LẬP – không phải dữ liệu ND thật.</p><div id="bc78NdTestFrameHost" style="min-width:0"></div></section><section id="staffPagePanel" aria-label="Quản lý nhân sự" hidden></section>
+<div class="v14Filters"><label style="--v19-prefix:34px"><span>Tòa:</span><select id="v14Tower" aria-label="Tòa"></select></label><label style="--v19-prefix:43px"><span>Tầng:</span><select id="v14Floor" aria-label="Tầng"></select></label><label style="--v19-prefix:57px"><span>Căn hộ:</span><select id="v14Apt" aria-label="Căn hộ"></select></label><label style="--v19-prefix:87px"><span>Người chụp:</span><select id="v14Staff" aria-label="Người chụp"></select></label><div id="v14SearchHost"></div><label style="--v19-prefix:78px"><span>Tình trạng:</span><select id="v14State" aria-label="Tình trạng"><option value="ALL">TẤT CẢ</option><option value="PAIR">ĐỦ ẢNH CŨ/MỚI</option><option value="WAIT">CHỜ XỬ LÝ</option><option value="WAIT_AI">CHỜ AI</option><option value="WAIT_END">CHỜ GHI KỲ NÀY</option><option value="WAIT_SYNC">CHỜ CẬP NHẬT</option><option value="ISSUE">CẦN XỬ LÝ</option><option value="DONE">ĐÃ TÍNH SẢN LƯỢNG</option></select></label><button id="v14Clear" type="button">Xóa lọc</button></div></div><div id="v14Detail" hidden></div><p id="v13Status" role="status">Chỉ đọc, báo cáo TEST.</p><div class="tableWrap" id="v13ReportTable"></div></section><section id="bc78NdTestPanel" class="box" hidden><div id="bc78NdTestTop"><p id="bc78NdTestStatus" role="status">ND TEST – dữ liệu hiện có, chỉ đọc.</p><div id="bc78NdTestActions"></div></div><div id="bc78NdTestFrameHost"></div></section><section id="staffPagePanel" aria-label="Quản lý nhân sự" hidden></section>
   <div class="summary">
     <section class="box overview" aria-label="Thống kê tổng quan">
       <div class="webOverviewStats"><div class="webChartTotal"><div>Tổng đồng hồ danh mục <b id="sumTotal">—</b></div><div class="webChartOverall">Tiến độ có chỉ số <b id="webPct">—</b><div class="webChartTrack"><div id="webProgress" class="webChartFill"></div></div></div></div>
@@ -954,7 +996,7 @@ const project=String(new URLSearchParams(location.search).get('project')||'').tr
 const BACKEND='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
 const pages={seed701:["Quản lý chỉ số đầu kỳ","Tải mẫu Excel, nhập và cập nhật chỉ số đầu kỳ theo dự án."],history13:['QUẢN LÝ THAY ĐỒNG HỒ','Theo dõi dữ liệu thay đồng hồ Cũ/Mới.'],staff:['Quản lý nhân sự','Thêm, sửa thông tin, phân quyền và đặt lại mật khẩu.'],closePeriod:['Quản lý ghi số','Kiểm tra, đối chiếu và điều kiện chốt kỳ.'],assignment:['Phân công ghi số','Quản lý phân công và theo dõi tiến độ ghi số.'],periodSetup:['Thiết lập kỳ ghi số','Quản lý kỳ ghi số tự động của dự án.'],overview:['Tổng quan','Theo dõi dữ liệu kỳ ghi số của dự án.'],review:['Kiểm tra – đối chiếu','Tra cứu ảnh, chỉ số và xử lý từng bản ghi.'],issues:['Cần xử lý','Các bản ghi cần đối chiếu hoặc có bất thường.'],report:['BÁO CÁO – XUẤT DỮ LIỆU','Tra cứu, tổng hợp và xuất báo cáo theo phạm vi lựa chọn.'],project:['Thiết lập dự án','Xem và cập nhật thông tin, cấu hình dự án.'],apartments:['Khởi tạo đồng hồ','Tạo tự động hoặc nhập Excel danh sách đồng hồ theo vị trí.'],meters:['Danh sách đồng hồ','Tra cứu mã đồng hồ theo vị trí.'],qr:['Xem / in tem QR','Mở và in tem QR đã được hệ thống cấp.']};
 const bc78TestMode = project==='ND';
-const bc78SyntheticMode = bc78TestMode&&new URLSearchParams(location.search).get('bc78test')==='1';
+const bc78SyntheticMode = false; // ND always uses its real TEST data; synthetic R3 remains a separate lab.
 if(bc78TestMode){
  pages.bc78photos=['TẢI VÀ LƯU TRỮ ẢNH – TEST',bc78SyntheticMode?'Dữ liệu giả lập R3.':'Dữ liệu hiện có của ND TEST, chỉ đọc.'];
  pages.bc78loss=['TIÊU THỤ / THẤT THOÁT – TEST',bc78SyntheticMode?'Dữ liệu giả lập R3.':'Sản lượng đã chốt TEST; thất thoát chỉ tính khi đủ cấu hình.'];
@@ -967,7 +1009,7 @@ function allowed(){const s=session();return !!(window.WATER_BQL_AUTH_OK&&s&&s.se
 // BC78 ND TEST preview only. No production API, token or data enters the sandbox.
 const bc78IsPage=k=>k==='bc78photos'||k==='bc78loss';
 const bc78CanEnter=()=>bc78TestMode&&canWrite()&&!window.WATER_WEB_READ_ONLY&&!window.WATER_WEB_DM_ONLY;
-let bc78Epoch=0,bc78Fixture=null;
+let bc78Epoch=0;
 function bc78RefreshMenu(){
  for(const [id,key,title] of [['bc78PhotoNdTest','bc78photos','Tải và lưu trữ ảnh'],['bc78LossNdTest','bc78loss','Tiêu thụ / thất thoát']]){
   const b=$(id),enabled=bc78CanEnter();b.disabled=!enabled;
@@ -977,32 +1019,9 @@ function bc78RefreshMenu(){
  if(!bc78CanEnter()&&bc78IsPage(page))bc78Close();
 }
 function bc78Close(){
- if(bc78TestMode)nd78CloseUI();bc78Epoch++;$('bc78NdTestPanel').hidden=true;$('bc78NdTestFrameHost').replaceChildren();
+ if(bc78TestMode)nd78CloseUI();bc78Epoch++;$('bc78NdTestPanel').hidden=true;$('bc78NdTestFrameHost').replaceChildren();$('bc78NdTestActions').replaceChildren();
 }
-async function bc78Open(key){
- if(!bc78SyntheticMode)return nd78Open(key);bc78Close();if(!bc78CanEnter())return;
- const epoch=bc78Epoch,panel=$('bc78NdTestPanel'),host=$('bc78NdTestFrameHost'),status=$('bc78NdTestStatus');
- panel.hidden=false;status.textContent='Đang mở TEST R3 cách ly – không phải dữ liệu ND thật.';
- try{
-  if(!bc78Fixture){
-   const r=await fetch('./lab/WATER_BC78_R3_TEST.html?v=15304a2',{credentials:'omit',referrerPolicy:'no-referrer',integrity:'sha256-785k/ClCN7HHfCwkGWsvKfWThy24NBHc6hjDoMno7T0='});
-   if(!r.ok)throw Error('Không tải được bộ TEST R3.');
-   bc78Fixture=await r.text();
-  }
-  if(epoch!==bc78Epoch||page!==key||!bc78CanEnter())return;
-  // Fixed literal mode only; no host session / params / payload into the frame.
-  const index=key==='bc78loss'?1:0;
-  const end='</bo'+'dy>';
-  const launch='<scr'+'ipt>document.querySelectorAll(".bc78-nav button")['+index+']?.click();</scr'+'ipt>';
-  if(!bc78Fixture.includes(end))throw Error('Bộ TEST không đúng cấu trúc.');
-  const frame=document.createElement('iframe');
-  frame.setAttribute('sandbox','allow-scripts allow-downloads');frame.referrerPolicy='no-referrer';
-  frame.title='WATER BC07/BC08 R3 – dữ liệu giả lập';
-  frame.style.cssText='width:100%;height:calc(100vh - 180px);min-height:500px;border:1px solid #c7d9e5;background:#f4f8fb;display:block';
-  frame.srcdoc=bc78Fixture.replace(end,launch+end);
-  host.replaceChildren(frame);status.textContent='TEST GIẢ LẬP R3 – không kết nối dữ liệu, ảnh Drive hoặc AI thật.';
- }catch(e){if(epoch===bc78Epoch){status.textContent='THÔNG BÁO! Không mở được TEST R3: '+String(e.message||e);}}
-}
+async function bc78Open(key){return nd78Open(key);}
 // ND TEST, read-only projections from authenticated existing H1 period response.
 const nd78Num=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0?x:null;
 const nd78Txt=x=>String(x??'').trim();
@@ -1076,11 +1095,16 @@ async function nd78Read(period='',fresh=false){
  const d=nd78Period(response,period);const entry={d,at:Date.now()};nd78Cache.set(d.period,entry);if(!period)nd78Cache.set('@current',entry);while(nd78Cache.size>14)nd78Cache.delete(nd78Cache.keys().next().value);return d;
 }
 const nd78E=(tag,text,parent)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(parent)parent.append(e);return e};
-function nd78Btn(p,t,fn){const b=nd78E('button',t,p);b.type='button';b.className='catPrint';b.onclick=fn;return b}
+function nd78Btn(p,t,fn){const b=nd78E('button',t,p);b.type='button';b.className='nd78-btn';b.onclick=fn;return b}
 const nd78Fmt=v=>v===null||v===undefined?'—':typeof v==='number'?v.toLocaleString('vi-VN',{maximumFractionDigits:4}):String(v);
-function nd78Table(host,headers,rows){const wrap=nd78E('div',undefined,host);wrap.className='tableWrap';wrap.style.cssText='max-height:54vh;overflow:auto;margin:8px 0';const table=nd78E('table',undefined,wrap);table.style.cssText='min-width:850px;width:100%;border-collapse:collapse';const head=table.createTHead().insertRow();for(const a of headers){const th=nd78E('th',a,head);th.style.cssText='position:sticky;top:0;background:#dcebf3;z-index:1;white-space:nowrap;padding:7px'}const tb=table.createTBody();for(const row of rows){const tr=tb.insertRow();for(const v of row){const td=tr.insertCell();td.style.cssText='white-space:nowrap;padding:6px;text-align:'+(typeof v==='number'?'right':'center');if(v instanceof Node)td.append(v);else td.textContent=nd78Fmt(v)}}return wrap;}
-function nd78Select(p,label,options){const l=nd78E('label',label+' ',p),s=nd78E('select',undefined,l);s.style.minWidth='95px';s.replaceChildren(...options.map(a=>new Option(a[1],a[0])));return s;}
-function nd78Stats(p,items){const line=nd78E('div',undefined,p);line.style.cssText='display:grid;grid-template-columns:repeat('+items.length+',minmax(110px,1fr));gap:8px;overflow-x:auto';for(const [name,val] of items){const box=nd78E('div',undefined,line);box.style.cssText='background:#f0f6fa;border:1px solid #cbdde8;border-radius:5px;text-align:center;padding:8px';nd78E('div',name,box);nd78E('strong',nd78Fmt(val),box).style.fontSize='20px';}return line;}
+function nd78Table(host,headers,rows){
+ const wrap=nd78E('div',undefined,host);wrap.className='nd78-table'+(headers[0]==='Tích chọn'?' nd78-photo-table':'');
+ const table=nd78E('table',undefined,wrap),head=table.createTHead().insertRow();
+ for(const a of headers)nd78E('th',a,head);
+ const tb=table.createTBody();for(const row of rows){const tr=tb.insertRow();for(const v of row){const td=tr.insertCell();if(typeof v==='number')td.classList.add('nd78-num');if(v instanceof Node)td.append(v);else td.textContent=nd78Fmt(v)}}return wrap;
+}
+function nd78Select(p,label,options){const l=nd78E('label',label+' ',p);l.className='nd78-filter';const s=nd78E('select',undefined,l);s.replaceChildren(...options.map(a=>new Option(a[1],a[0])));return s;}
+function nd78Stats(p,items){const line=nd78E('div',undefined,p);line.className='nd78-stat-row';line.style.setProperty('--nd78-stat-count',String(items.length));for(const [name,val] of items){const box=nd78E('div',undefined,line);box.className='nd78-stat';nd78E('div',name,box);nd78E('strong',nd78Fmt(val),box);}return line;}
 async function nd78Export(sheets,filename,guard){const X=await window.WATER_WEB_LOAD_XLSX();guard();const wb=X.utils.book_new();for(const [name,rows] of Object.entries(sheets)){const ws=X.utils.aoa_to_sheet(rows.map(row=>row.map(x=>typeof x==='string'&&/^[=+@\-]/.test(x)?'\''+x:x)));X.utils.book_append_sheet(wb,ws,name.slice(0,31));}const buf=X.write(wb,{type:'array',bookType:'xlsx',compression:true}),u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=nd78E('a',undefined,document.body);a.href=u;a.download=filename;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}
 async function nd78Open(key){
  bc78Close();const token=nd78Scope(),epoch=bc78Epoch,panel=$('bc78NdTestPanel'),host=$('bc78NdTestFrameHost'),status=$('bc78NdTestStatus');if(!token)return;
@@ -1089,7 +1113,7 @@ async function nd78Open(key){
  const err=e=>{try{guard();status.textContent='THÔNG BÁO! '+String(e.message||e);status.style.color='#b42318'}catch(_){}};
  try{
   let d=await nd78Read(nd78LastPeriod);guard();nd78LastPeriod=d.period;
-  const tools=nd78E('div',undefined,host);tools.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0';const content=nd78E('div',undefined,host),detail=nd78E('div',undefined,host);
+  const tools=nd78E('div',undefined,host);tools.className='nd78-filters';const detail=nd78E('div',undefined,host),content=nd78E('div',undefined,host);detail.className='nd78-photo-detail';const actions=$('bc78NdTestActions');actions.replaceChildren();
   const periods=[...new Set(d.periods.filter(x=>/^\d{2}\/\d{4}$/.test(x)))];if(!periods.includes(d.period))throw Error('Kỳ nguồn chưa hợp lệ.');
   const years=[...new Set(periods.map(p=>p.slice(3)))].sort().reverse(),year=nd78Select(tools,'Năm',years.map(y=>[y,y]));year.value=d.period.slice(3);
   const month=nd78Select(tools,'Tháng',[]);function setMonths(wanted){const p=periods.filter(p=>p.endsWith('/'+year.value));month.replaceChildren(...p.map(x=>new Option(x.slice(0,2),x)));month.value=p.includes(wanted)?wanted:p[0]||'';}setMonths(d.period);
@@ -1099,8 +1123,8 @@ async function nd78Open(key){
   let kind=null,group=null,base=null,mode=null,snapshots={[d.period]:d},expected=[d.period],loading=false,revision=0,exportSheets={};
   if(key==='bc78photos')kind=nd78Select(tools,'Loại ảnh',[['','Tất cả'],['NORMAL','Ghi số'],['OLD','Đồng hồ cũ'],['NEW','Đồng hồ mới'],['START','Mốc đầu'],['END','Mốc cuối'],['RECAPTURE','Chụp lại'],['OTHER','Đối chiếu / khác']]);
   else{group=nd78Select(tools,'Nhóm',[['tower','Tòa/KV'],['floor','Tầng'],['apartment','Căn hộ'],['project','Dự án']]);base=nd78Select(tools,'Kỳ so sánh',[['','Chọn kỳ'],...periods.map(p=>[p,p])]);mode=nd78Select(tools,'Phạm vi',[['month','Tháng'],['year','Năm']]);}
-  const loadBtn=nd78Btn(tools,'Làm mới / Tải dữ liệu',()=>load(true)),exp=nd78Btn(tools,'Xuất Excel',()=>{if(!loading&&Object.keys(exportSheets).length)nd78Export(exportSheets,'ND_TEST_'+(key==='bc78photos'?'DANH_MUC_ANH':'TIEU_THU')+'_'+d.period.replace('/','-')+'.xlsx',guard).catch(err)});exp.disabled=true;
-  let selected=new Set();
+  const loadBtn=nd78Btn(actions,'Làm mới',()=>load(true)),exp=nd78Btn(actions,'Xuất Excel',()=>{if(!loading&&Object.keys(exportSheets).length)nd78Export(exportSheets,'ND_TEST_'+(key==='bc78photos'?'DANH_MUC_ANH':'TIEU_THU')+'_'+d.period.replace('/','-')+'.xlsx',guard).catch(err)});loadBtn.classList.add('nd78-primary');exp.classList.add('nd78-export');exp.disabled=true;
+  let selected=new Set(),activeReport='summary';
   function clearPhoto(){detail.querySelectorAll('img').forEach(e=>e.removeAttribute('src'));detail.replaceChildren();}
   nd78PhotoCleanup=clearPhoto;
   async function viewPhoto(item,download){if(loading||item.inconsistent)return;clearPhoto();const rv=++revision;status.textContent='Đang xác minh lại quyền và ảnh từ dữ liệu ND…';try{
@@ -1112,23 +1136,30 @@ async function nd78Open(key){
    const msg=nd78E('p',download?'Bấm liên kết tải; Google Drive kiểm tra quyền truy cập hiện có.':'Đang tải ảnh…',detail);
    const a=nd78E('a','Tải ảnh (quyền Drive hiện có)',detail);a.href=src.download;a.rel='noopener noreferrer';a.target='_blank';a.download=actual.meter+'_'+actual.kind+'.jpg';
    if(download){a.click();}else{const im=nd78E('img',undefined,detail);im.alt=title.textContent;im.style.cssText='display:block;max-width:90%;max-height:490px;margin:8px auto';im.referrerPolicy='no-referrer';im.onload=()=>msg.textContent='Ảnh từ nguồn ND hiện có.';im.onerror=()=>msg.textContent='Không xem được ảnh; kiểm tra quyền Drive. Không mở quyền tự động.';im.src=src.src;}
-   nd78Btn(detail,'Đóng ảnh',clearPhoto);status.textContent='ND TEST – đã xác minh bản ghi ảnh; dữ liệu gốc giữ nguyên.';
+   nd78Btn(detail,'Đóng ảnh',clearPhoto);detail.scrollIntoView({block:'nearest',behavior:'smooth'});status.textContent='ND TEST – đã xác minh bản ghi ảnh; dữ liệu gốc giữ nguyên.';
   }catch(e){err(e)}}
   const labels={NORMAL:'Ghi số',OLD:'Đồng hồ cũ',NEW:'Đồng hồ mới',START:'Mốc đầu',END:'Mốc cuối',RECAPTURE:'Chụp lại',OTHER:'Đối chiếu / khác'};
   function render(){guard();revision++;clearPhoto();content.replaceChildren();exportSheets={};exp.disabled=true;if(key==='bc78photos'){
    const m=nd78PhotoModel(d,{...f(),kind:kind.value});selected.clear();nd78Stats(content,[['Tổng đồng hồ',m.meters],['Có ảnh theo lọc',m.withPhoto],['Chưa có ảnh theo lọc',m.withoutPhoto],['Ảnh tham chiếu',m.photoCount]]);
-   const info=nd78E('p','Danh sách tham chiếu hiện có từ kỳ ND, không khẳng định đầy đủ lịch sử Drive. Tải ZIP nhiều ảnh: chờ xác minh quyền và nguồn ảnh tại server.',content);info.style.color='#9c2d14';
-   const bulk=nd78E('div',undefined,content);for(const label of ['Tải ảnh đã chọn (ZIP)','Tải theo bộ lọc (ZIP)','Tải toàn kỳ (ZIP)']){const b=nd78Btn(bulk,label,()=>{});b.disabled=true;b.title='Chưa có API tải ZIP an toàn từ ảnh thật.'}
-   const head=['Tích chọn','TT','Tòa/KV','Tầng','Căn hộ','Mã đồng hồ','Loại ảnh','Chỉ số','Xem ảnh','Tải ảnh'];const rows=m.rows.map((r,i)=>{const ck=nd78E('input');ck.type='checkbox';ck.onchange=()=>ck.checked?selected.add(r.id):selected.delete(r.id);const v=nd78E('button','Xem'),t=nd78E('button','Tải');v.type=t.type='button';v.onclick=()=>viewPhoto(r,false);t.onclick=()=>viewPhoto(r,true);v.disabled=t.disabled=ck.disabled=r.inconsistent;return [ck,i+1,r.tower,r.floor,r.apartment,r.meter,labels[r.kind],r.reading,v,t]});nd78Table(content,head,rows);
+   const info=nd78E('p','Danh sách tham chiếu hiện có từ kỳ ND, không khẳng định đầy đủ lịch sử Drive. Tải ZIP nhiều ảnh: chờ xác minh quyền và nguồn ảnh tại server.',content);info.className='nd78-note';
+   const bulk=nd78E('div',undefined,content);bulk.className='nd78-bulk';const selectedLabel=nd78E('span','Đã chọn: 0',bulk);selectedLabel.className='nd78-selected';for(const label of ['Tải ảnh đã chọn (ZIP)','Tải theo bộ lọc (ZIP)','Tải toàn kỳ (ZIP)']){const b=nd78Btn(bulk,label,()=>{});b.disabled=true;b.title='Chưa có API tải ZIP an toàn từ ảnh thật.'}
+   const head=['Tích chọn','TT','Tòa/KV','Tầng','Căn hộ','Mã đồng hồ','Loại ảnh','Chỉ số','Xem ảnh','Tải ảnh'];const rows=m.rows.map((r,i)=>{const ck=nd78E('input');ck.type='checkbox';ck.onchange=()=>{if(ck.checked)selected.add(r.id);else selected.delete(r.id);selectedLabel.textContent='Đã chọn: '+selected.size;};const v=nd78E('button','Xem'),t=nd78E('button','Tải');v.type=t.type='button';v.className=t.className='nd78-btn';v.onclick=()=>viewPhoto(r,false);t.onclick=()=>viewPhoto(r,true);v.disabled=t.disabled=ck.disabled=r.inconsistent;return [ck,i+1,r.tower,r.floor,r.apartment,r.meter,labels[r.kind],r.reading,v,t]});nd78Btn(bulk,'Bỏ chọn',()=>{selected.clear();for(const el of content.querySelectorAll('input[type=checkbox]'))el.checked=false;selectedLabel.textContent='Đã chọn: 0'});nd78Table(content,head,rows);
    exportSheets={DANH_MUC_ANH:[['Kỳ','TT','Tòa','Tầng','Căn hộ','Mã đồng hồ','Loại ảnh','Chỉ số','Tình trạng'],...m.rows.map((r,i)=>[d.period,i+1,r.tower,r.floor,r.apartment,r.meter,labels[r.kind],r.reading,r.inconsistent?'Trùng tham chiếu – cần kiểm tra':'Tham chiếu hiện có'])],GHI_CHU:[['ND TEST – không chứa file ID/ảnh, chưa xác minh đầy đủ lịch sử']]};
   }else{
    const r=nd78Report(snapshots,f(),group.value,expected),a=base.value?snapshots[base.value]:null,b=snapshots[d.period],cmp=base.value&&base.value!==d.period?nd78Compare(a,b,f(),group.value):[];
-   nd78E('h3','1. TỔNG HỢP TIÊU THỤ',content);nd78Stats(content,[['Đồng hồ',r.meters],['Đã chốt TEST (điểm-kỳ)',r.closed],['Tổng chỉ các điểm đã chốt (m³)',r.total]]);nd78E('p','Chưa phân loại Tổng/Nhánh/Sử dụng. Không coi tổng này là lượng nước sử dụng của toàn dự án. '+(r.complete?'Đủ dữ liệu theo phạm vi.':'Chưa đủ dữ liệu.'),content);
-   const h=['Phạm vi','Số đồng hồ','Điểm-kỳ','Đã chốt TEST','Tiêu thụ m³','Trạng thái'];nd78Table(content,h,r.rows);
-   const chart=nd78E('div',undefined,content);chart.style.cssText='display:grid;gap:5px';const max=Math.max(1,...r.series.map(x=>x[1]??0));for(const x of r.series){const bar=nd78E('div',undefined,chart);bar.style.cssText='display:grid;grid-template-columns:70px 1fr 85px;align-items:center;gap:8px';nd78E('span',x[0],bar);const track=nd78E('div',undefined,bar);track.style.cssText='background:#e3edf5;height:12px';const fill=nd78E('div',undefined,track);fill.style.cssText='background:#1b76a5;height:12px;width:'+((x[1]??0)/max*100)+'%';nd78E('span',nd78Fmt(x[1]),bar)}
-   const dd=nd78E('details',undefined,content);nd78E('summary','Chi tiết đồng hồ theo kỳ',dd);const dh=['Kỳ','Tòa','Tầng','Căn hộ','Mã đồng hồ','Trạng thái chốt','Tiêu thụ m³'];nd78Table(dd,dh,r.detail);
-   nd78E('h3','2. SO SÁNH TIÊU THỤ',content);const ch=['Phạm vi','Điểm đo','Cặp hợp lệ','Cơ sở m³','Hiện tại m³','Tăng/giảm m³','Tỷ lệ %','Ghi chú'];nd78Table(content,ch,cmp);if(cmp.length){const comp=nd78E('div',undefined,content);const max=Math.max(1,...cmp.flatMap(x=>[x[3]??0,x[4]??0]));for(const x of cmp){if(x[3]===null||x[4]===null)continue;const block=nd78E('div',undefined,comp);nd78E('strong',x[0],block);for(const [label,v,color] of [['Kỳ cơ sở',x[3],'#7e9cb1'],['Kỳ hiện tại',x[4],'#1977a6']]){const bar=nd78E('div',undefined,block);bar.style.cssText='display:grid;grid-template-columns:90px 1fr 80px;gap:7px;align-items:center';nd78E('span',label,bar);const track=nd78E('div',undefined,bar);track.style.cssText='height:10px;background:#e4edf3';const fill=nd78E('div',undefined,track);fill.style.cssText='height:10px;background:'+color+';width:'+(v/max*100)+'%';nd78E('span',nd78Fmt(v),bar)}}}if(!cmp.length)nd78E('p','Chọn kỳ so sánh và Tải dữ liệu. Chỉ tính tỷ lệ khi có đủ cặp đã chốt và cơ sở >0.',content);
-   nd78E('h3','3. KIỂM SOÁT THẤT THOÁT',content);nd78Stats(content,[['Đầu vào',null],['Sử dụng',null],['Chênh lệch',null],['Tỷ lệ %',null]]);const reason='Chưa đủ cấu hình quan hệ Tổng – Nhánh – Sử dụng, phạm vi, thời điểm và tồn bể; không suy số liệu thất thoát.';nd78E('p',reason,content).style.color='#b42318';const lh=['Tòa/KV','Đầu vào','Sử dụng','Chênh lệch','Tỷ lệ %','Trạng thái'];const lr=[...new Set(r.detail.map(x=>x[1]))].map(x=>[x,null,null,null,null,reason]);nd78Table(content,lh,lr);
+   const tabs=nd78E('div',undefined,content);tabs.className='nd78-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Chọn nội dung báo cáo');
+   const sections={summary:nd78E('section',undefined,content),compare:nd78E('section',undefined,content),loss:nd78E('section',undefined,content)},buttons={};
+   const switchTo=k=>{activeReport=k;for(const [n,p] of Object.entries(sections)){p.hidden=n!==k;buttons[n].setAttribute('aria-pressed',String(n===k));}};
+   for(const [k,title] of [['summary','Tổng hợp tiêu thụ'],['compare','So sánh tiêu thụ'],['loss','Kiểm soát thất thoát']])buttons[k]=nd78Btn(tabs,title,()=>switchTo(k));
+   for(const p of Object.values(sections))p.className='nd78-report-section';
+   const secA=sections.summary,secB=sections.compare,secC=sections.loss;
+   nd78E('h3','1. TỔNG HỢP TIÊU THỤ',secA);nd78Stats(secA,[['Đồng hồ',r.meters],['Đã chốt TEST (điểm-kỳ)',r.closed],['Tổng chỉ các điểm đã chốt (m³)',r.total]]);nd78E('p','Chưa phân loại Tổng/Nhánh/Sử dụng. Không coi tổng này là lượng nước sử dụng của toàn dự án. '+(r.complete?'Đủ dữ liệu theo phạm vi.':'Chưa đủ dữ liệu.'),secA);
+   const h=['Phạm vi','Số đồng hồ','Điểm-kỳ','Đã chốt TEST','Tiêu thụ m³','Trạng thái'];nd78Table(secA,h,r.rows);
+   const chart=nd78E('div',undefined,secA);chart.style.cssText='display:grid;gap:5px';const max=Math.max(1,...r.series.map(x=>x[1]??0));for(const x of r.series){const bar=nd78E('div',undefined,chart);bar.style.cssText='display:grid;grid-template-columns:70px 1fr 85px;align-items:center;gap:8px';nd78E('span',x[0],bar);const track=nd78E('div',undefined,bar);track.style.cssText='background:#e3edf5;height:12px';const fill=nd78E('div',undefined,track);fill.style.cssText='background:#1b76a5;height:12px;width:'+((x[1]??0)/max*100)+'%';nd78E('span',nd78Fmt(x[1]),bar)}
+   const dd=nd78E('details',undefined,secA);nd78E('summary','Chi tiết đồng hồ theo kỳ',dd);const dh=['Kỳ','Tòa','Tầng','Căn hộ','Mã đồng hồ','Trạng thái chốt','Tiêu thụ m³'];nd78Table(dd,dh,r.detail);
+   nd78E('h3','2. SO SÁNH TIÊU THỤ',secB);const ch=['Phạm vi','Điểm đo','Cặp hợp lệ','Cơ sở m³','Hiện tại m³','Tăng/giảm m³','Tỷ lệ %','Ghi chú'];nd78Table(secB,ch,cmp);if(cmp.length){const comp=nd78E('div',undefined,secB);const max=Math.max(1,...cmp.flatMap(x=>[x[3]??0,x[4]??0]));for(const x of cmp){if(x[3]===null||x[4]===null)continue;const block=nd78E('div',undefined,comp);nd78E('strong',x[0],block);for(const [label,v,color] of [['Kỳ cơ sở',x[3],'#7e9cb1'],['Kỳ hiện tại',x[4],'#1977a6']]){const bar=nd78E('div',undefined,block);bar.style.cssText='display:grid;grid-template-columns:90px 1fr 80px;gap:7px;align-items:center';nd78E('span',label,bar);const track=nd78E('div',undefined,bar);track.style.cssText='height:10px;background:#e4edf3';const fill=nd78E('div',undefined,track);fill.style.cssText='height:10px;background:'+color+';width:'+(v/max*100)+'%';nd78E('span',nd78Fmt(v),bar)}}}if(!cmp.length)nd78E('p','Chọn kỳ so sánh và Tải dữ liệu. Chỉ tính tỷ lệ khi có đủ cặp đã chốt và cơ sở >0.',secB);
+   nd78E('h3','3. KIỂM SOÁT THẤT THOÁT',secC);nd78Stats(secC,[['Đầu vào',null],['Sử dụng',null],['Chênh lệch',null],['Tỷ lệ %',null]]);const reason='Chưa đủ cấu hình quan hệ Tổng – Nhánh – Sử dụng, phạm vi, thời điểm và tồn bể; không suy số liệu thất thoát.';nd78E('p',reason,secC).style.color='#b42318';const lh=['Tòa/KV','Đầu vào','Sử dụng','Chênh lệch','Tỷ lệ %','Trạng thái'];const lr=[...new Set(r.detail.map(x=>x[1]))].map(x=>[x,null,null,null,null,reason]);nd78Table(secC,lh,lr);
+   switchTo(activeReport);
    exportSheets={TONG_HOP:[h,...r.rows],CHI_TIET:[dh,...r.detail],THEO_KY:[['Kỳ','Sản lượng','Số điểm','Đã chốt','Tình trạng'],...r.series],SO_SANH:[ch,...cmp],THAT_THOAT:[lh,...lr],GHI_CHU:[['ND TEST – chỉ cộng nguồn đã chốt H1; chưa phân nhóm đồng hồ; không phải báo cáo thất thoát chính thức']]};
   }exp.disabled=false;status.textContent='ND TEST – kỳ '+d.period+' · '+d.rows.filter(r=>r.inCatalog===true).length+' đồng hồ từ nguồn hiện có · chỉ đọc.';status.style.color='#174f76';}
   async function load(fresh=false){if(loading)return;const rv=++revision;loading=true;loadBtn.disabled=exp.disabled=true;clearPhoto();content.replaceChildren();status.textContent='Đang tải đúng kỳ ND…';try{
