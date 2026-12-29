@@ -1290,7 +1290,7 @@ function wndZipRequestR1(q,guard){
   async function recv(ev){
    const d=ev.data;if(!d||d.type!=='WATER_ND_ZIP_R1'||d.requestId!==id||!wndZipOriginR1(ev.origin)||!wndZipSourceR1(ev.source,frame))return;
    try{guard();if(!wndZipWebAllowedR1()||session().sessionToken!==tok)throw Error('Phiên ND đã thay đổi.');
-    if(d.projectId!=='ND'||!d.ok)throw Error(wndZipMessagesR1[d.code]||'Không đủ điều kiện tải ZIP. Kiểm tra quyền và nguồn ảnh.');
+    if(d.projectId!=='ND'||!d.ok)throw Error(wndZipMessagesR1[d.code]||('Không đủ điều kiện tải ZIP. Kiểm tra quyền và nguồn ảnh. '+(/^ZIP_[A-Z_]+$/.test(String(d.code||''))?'('+d.code+')':'')));
     const expected=Math.min(6,q.count-q.lot*6);
     if(d.period!==q.period||d.version!==q.version||d.lot!==q.lot||d.count!==expected||!/^ND_\d{2}-20\d{2}_ANH_\d{3}\.zip$/.test(d.filename)||!Number.isInteger(d.bytes)||d.bytes<=0||d.bytes>6553600||typeof d.base64!=='string'||d.base64.length>Math.ceil(6553600/3)*4||!/^[a-f0-9]{64}$/.test(d.sha256))throw Error('Phản hồi ZIP không hợp lệ.');
     const bytes=Uint8Array.from(atob(d.base64),c=>c.charCodeAt(0));if(bytes.length!==d.bytes||bytes[0]!==80||bytes[1]!==75)throw Error('Tệp ZIP không hợp lệ.');
