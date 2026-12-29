@@ -1274,35 +1274,6 @@ function nd78TargetMatchR1(row,item){
  return false;
 }
 
-// ND ZIP pilot sends binary only through the new exact-origin authenticated route.
-function wndZipWebAllowedR1(){const s=session();return project==='ND'&&page==='bc78photos'&&r31SessionCacheAllowed()&&canWrite()&&String(s?.staff?.ma||'').toUpperCase()==='ADMIN';}
-const wndZipMessagesR1={ZIP_ADMIN_ONLY:'Tài khoản chưa được quyền tải ZIP ND.',ZIP_ADMIN_DUPLICATE:'Mã ADMIN có vấn đề, cần kiểm tra nhân sự.',ZIP_SOURCE_CHANGED:'Dữ liệu kỳ đã thay đổi. Bấm Làm mới rồi tải lại.',ZIP_FILE_SCOPE_SIZE:'Có ảnh ngoài thư mục ND hoặc vượt 1 MB; không tải lô này.',ZIP_FILE_CHANGED:'Ảnh đã thay đổi hoặc không đúng định dạng. Kiểm tra dữ liệu.',ZIP_EMPTY_OR_CONFLICT:'Không có ảnh hoặc có ảnh tham chiếu trùng, cần đối chiếu.',ZIP_PLAN_STALE:'Danh sách ảnh thay đổi. Làm mới rồi chọn lại.'};
-function wndZipOriginR1(origin){try{const u=new URL(origin);return u.protocol==='https:'&&(u.hostname==='script.google.com'||u.hostname==='script.googleusercontent.com'||/^[a-z0-9-]+-script\.googleusercontent\.com$/.test(u.hostname));}catch(e){return false;}}
-function wndZipSourceR1(source,frame){try{for(let i=0;i<8&&source;i++){if(source===frame.contentWindow)return true;const p=source.parent;if(p===source)return false;source=p;}}catch(e){}return false;}
-function wndZipRequestR1(q,guard){
- return new Promise((resolve,reject)=>{
-  if(!wndZipWebAllowedR1())return reject(Error('Không có quyền tải ZIP ND.'));
-  const tok=session().sessionToken,id='ndzip_'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join(''),frame=document.createElement('iframe'),form=document.createElement('form');
-  frame.name=id;frame.hidden=true;form.hidden=true;form.target=id;form.method='POST';form.action=BACKEND;
-  for(const [k,v] of Object.entries({api:'bqlaction',action:'ndzipreadr1',project:'ND',projectId:'ND',sessionToken:tok,requestId:id,zipRequest:JSON.stringify(q)})){const el=document.createElement('input');el.type='hidden';el.name=k;el.value=v;form.append(el);}
-  let done=false;const timeout=setTimeout(()=>finish(Error('Chưa nhận phản hồi ZIP. Kiểm tra kết nối và phiên bản server.')),90000);
-  function finish(e,d){if(done)return;done=true;clearTimeout(timeout);window.removeEventListener('message',recv);form.remove();frame.remove();e?reject(e):resolve(d);}
-  async function recv(ev){
-   const d=ev.data;if(!d||d.type!=='WATER_ND_ZIP_R1'||d.requestId!==id||!wndZipOriginR1(ev.origin)||!wndZipSourceR1(ev.source,frame))return;
-   try{guard();if(!wndZipWebAllowedR1()||session().sessionToken!==tok)throw Error('Phiên ND đã thay đổi.');
-    if(d.projectId!=='ND'||!d.ok)throw Error(wndZipMessagesR1[d.code]||('Không đủ điều kiện tải ZIP. Kiểm tra quyền và nguồn ảnh. '+(/^ZIP_[A-Z_]+$/.test(String(d.code||''))?'('+d.code+')':'')));
-    const expected=Math.min(6,q.count-q.lot*6);
-    if(d.period!==q.period||d.version!==q.version||d.lot!==q.lot||d.count!==expected||!/^ND_\d{2}-20\d{2}_ANH_\d{3}\.zip$/.test(d.filename)||!Number.isInteger(d.bytes)||d.bytes<=0||d.bytes>6553600||typeof d.base64!=='string'||d.base64.length>Math.ceil(6553600/3)*4||!/^[a-f0-9]{64}$/.test(d.sha256))throw Error('Phản hồi ZIP không hợp lệ.');
-    const bytes=Uint8Array.from(atob(d.base64),c=>c.charCodeAt(0));if(bytes.length!==d.bytes||bytes[0]!==80||bytes[1]!==75)throw Error('Tệp ZIP không hợp lệ.');
-    const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');guard();if(hash!==d.sha256||!wndZipWebAllowedR1()||session().sessionToken!==tok)throw Error('Tệp ZIP không khớp xác minh.');
-    finish(null,{bytes,filename:d.filename,count:d.count});
-   }catch(e){finish(e)}
-  }
-  window.addEventListener('message',recv);document.body.append(frame,form);form.submit();
- });
-}
-function wndZipDownloadR1(x){const u=URL.createObjectURL(new Blob([x.bytes],{type:'application/zip'})),a=nd78E('a',undefined,document.body);a.href=u;a.download=x.filename;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
-
 async function nd78Open(key){
  bc78Close();const token=nd78Scope(),epoch=bc78Epoch,panel=$('bc78NdTestPanel'),host=$('bc78NdTestFrameHost'),status=$('bc78NdTestStatus');if(!token)return;
  panel.hidden=false;status.textContent='ND TEST – đang đọc dữ liệu hiện có, chỉ đọc.';
@@ -1322,7 +1293,7 @@ async function nd78Open(key){
   else{group=nd78Select(tools,'Nhóm',[['tower','Tòa/KV'],['floor','Tầng'],['apartment','Căn hộ'],['project','Dự án']]);base=nd78Select(tools,'Kỳ so sánh',[['','Chọn kỳ'],...periods.map(p=>[p,p])]);mode=nd78Select(tools,'Phạm vi',[['month','Tháng'],['year','Năm']]);}
   if(pref){for(const [k,v] of Object.entries(pref.filters||{})){if(filters[k]&&[...filters[k].options].some(o=>o.value===v)){filters[k].value=v;refilter();}}if(kind&&[...kind.options].some(o=>o.value===pref.kind))kind.value=pref.kind;}
   const loadBtn=nd78Btn(actions,'Làm mới',()=>load(true)),exp=nd78Btn(actions,'Xuất Excel',()=>{if(!loading&&Object.keys(exportSheets).length)nd78Export(exportSheets,'ND_TEST_'+(key==='bc78photos'?'DANH_MUC_ANH':'TIEU_THU')+'_'+d.period.replace('/','-')+'.xlsx',guard).catch(err)});loadBtn.classList.add('nd78-primary');exp.classList.add('nd78-export');exp.disabled=true;
-  let selected=new Set(),activeReport='summary',zipBusy=false;
+  let selected=new Set(),activeReport='summary';
   function clearPhoto(){detail.querySelectorAll('img').forEach(e=>e.removeAttribute('src'));detail.replaceChildren();}
   nd78PhotoCleanup=clearPhoto;
   let photoBusy=false;
@@ -1368,17 +1339,9 @@ async function nd78Open(key){
   const labels={NORMAL:'Ghi số',OLD:'Đồng hồ cũ',NEW:'Đồng hồ mới',START:'Mốc đầu',END:'Mốc cuối',RECAPTURE:'Chụp lại',OTHER:'Đối chiếu / khác'};
   function render(){guard();r31NdPrefs.set(key,{period:d.period,filters:f(),kind:kind?.value||''});revision++;clearPhoto();content.replaceChildren();exportSheets={};exp.disabled=true;if(key==='bc78photos'){
    const m=nd78PhotoModel(d,{...f(),kind:kind.value});selected.clear();nd78Stats(content,[['Tổng đồng hồ',m.meters],['Có ảnh theo lọc',m.withPhoto],['Chưa có ảnh theo lọc',m.withoutPhoto],['Ảnh tham chiếu',m.photoCount]]);
-   const info=nd78E('p','Danh sách tham chiếu hiện có từ kỳ ND, không khẳng định đầy đủ lịch sử Drive. Tải ZIP theo lô tối đa 6 ảnh; chỉ ADMIN ND, xác minh nguồn tại server.',content);info.className='nd78-note';
-   const bulk=nd78E('div',undefined,content);bulk.className='nd78-bulk';const selectedLabel=nd78E('span','Đã chọn: 0',bulk);selectedLabel.className='nd78-selected';
-   const zipBtns={},bulkRows=nd78PhotoModel(d).rows;
-   const scopeRows=mode=>mode==='period'?bulkRows:mode==='filter'?m.rows:m.rows.filter(r=>selected.has(r.id));
-   function readyZip(){for(const [mode,b] of Object.entries(zipBtns)){const rr=scopeRows(mode);b.disabled=zipBusy||!wndZipWebAllowedR1()||!rr.length||rr.some(r=>r.inconsistent);b.title=b.disabled?'Chọn ảnh hợp lệ hoặc kiểm tra quyền ADMIN ND.':'Tải ZIP về máy, tối đa 6 ảnh mỗi lô.';}}
-   async function runZip(mode){if(zipBusy||!wndZipWebAllowedR1())return;const rr=scopeRows(mode);if(!rr.length||rr.some(r=>r.inconsistent))return;
-    const rv=revision,token=session()?.sessionToken,active=()=>{guard();if(rv!==revision||token!==session()?.sessionToken||!wndZipWebAllowedR1())throw Error('Đã đổi kỳ, bộ lọc hoặc phiên. Dừng tải.');};
-    const base={mode,period:d.period,version:d.version,count:rr.length,filters:{...f(),kind:kind.value},...(mode==='selected'?{selected:rr.map(r=>r.id)}:{})};
-    const lots=Math.ceil(rr.length/6);zipBusy=true;readyZip();let sent=0;try{for(let lot=0;lot<lots;lot++){active();status.textContent='Đang đóng gói ảnh lô '+(lot+1)+'/'+lots+'…';const x=await wndZipRequestR1({...base,lot},active);active();wndZipDownloadR1(x);sent++;}status.textContent='Đã gửi '+sent+' tệp ZIP ('+rr.length+' ảnh). Kiểm tra thư mục Tải xuống.';}catch(e){err(Error((sent?'Đã gửi '+sent+'/'+lots+' lô; ':'')+e.message));}finally{zipBusy=false;readyZip();}}
-   for(const [mode,label] of [['selected','Tải ảnh đã chọn (ZIP)'],['filter','Tải theo bộ lọc (ZIP)'],['period','Tải toàn kỳ (ZIP)']])zipBtns[mode]=nd78Btn(bulk,label,()=>runZip(mode));readyZip();
-   const head=['Tích chọn','TT','Tòa/KV','Tầng','Căn hộ','Mã đồng hồ','Loại ảnh','Chỉ số','Xem ảnh','Tải ảnh'];const rows=m.rows.map((r,i)=>{const ck=nd78E('input');ck.type='checkbox';ck.onchange=()=>{if(ck.checked)selected.add(r.id);else selected.delete(r.id);selectedLabel.textContent='Đã chọn: '+selected.size;readyZip();};const v=nd78E('button','Xem'),t=nd78E('button','Tải');v.type=t.type='button';v.className=t.className='nd78-btn';v.onclick=()=>viewPhoto(r,false);t.onclick=()=>viewPhoto(r,true);v.disabled=t.disabled=ck.disabled=r.inconsistent;return [ck,i+1,r.tower,r.floor,r.apartment,r.meter,labels[r.kind],r.reading,v,t]});nd78Btn(bulk,'Bỏ chọn',()=>{selected.clear();for(const el of content.querySelectorAll('input[type=checkbox]'))el.checked=false;selectedLabel.textContent='Đã chọn: 0';readyZip();});const listScroll=nd78E('div',undefined,content);listScroll.className='nd78-list-scroll';listScroll.setAttribute('role','region');listScroll.setAttribute('aria-label','Danh sách ảnh đồng hồ');listScroll.appendChild(detail);nd78Table(listScroll,head,rows);
+   const info=nd78E('p','Danh sách tham chiếu hiện có từ kỳ ND, không khẳng định đầy đủ lịch sử Drive. Tải ZIP nhiều ảnh: chờ xác minh quyền và nguồn ảnh tại server.',content);info.className='nd78-note';
+   const bulk=nd78E('div',undefined,content);bulk.className='nd78-bulk';const selectedLabel=nd78E('span','Đã chọn: 0',bulk);selectedLabel.className='nd78-selected';for(const label of ['Tải ảnh đã chọn (ZIP)','Tải theo bộ lọc (ZIP)','Tải toàn kỳ (ZIP)']){const b=nd78Btn(bulk,label,()=>{});b.disabled=true;b.title='Chưa có API tải ZIP an toàn từ ảnh thật.'}
+   const head=['Tích chọn','TT','Tòa/KV','Tầng','Căn hộ','Mã đồng hồ','Loại ảnh','Chỉ số','Xem ảnh','Tải ảnh'];const rows=m.rows.map((r,i)=>{const ck=nd78E('input');ck.type='checkbox';ck.onchange=()=>{if(ck.checked)selected.add(r.id);else selected.delete(r.id);selectedLabel.textContent='Đã chọn: '+selected.size;};const v=nd78E('button','Xem'),t=nd78E('button','Tải');v.type=t.type='button';v.className=t.className='nd78-btn';v.onclick=()=>viewPhoto(r,false);t.onclick=()=>viewPhoto(r,true);v.disabled=t.disabled=ck.disabled=r.inconsistent;return [ck,i+1,r.tower,r.floor,r.apartment,r.meter,labels[r.kind],r.reading,v,t]});nd78Btn(bulk,'Bỏ chọn',()=>{selected.clear();for(const el of content.querySelectorAll('input[type=checkbox]'))el.checked=false;selectedLabel.textContent='Đã chọn: 0'});const listScroll=nd78E('div',undefined,content);listScroll.className='nd78-list-scroll';listScroll.setAttribute('role','region');listScroll.setAttribute('aria-label','Danh sách ảnh đồng hồ');listScroll.appendChild(detail);nd78Table(listScroll,head,rows);
    exportSheets={DANH_MUC_ANH:[['Kỳ','TT','Tòa','Tầng','Căn hộ','Mã đồng hồ','Loại ảnh','Chỉ số','Tình trạng'],...m.rows.map((r,i)=>[d.period,i+1,r.tower,r.floor,r.apartment,r.meter,labels[r.kind],r.reading,r.inconsistent?'Trùng tham chiếu – cần kiểm tra':'Tham chiếu hiện có'])],GHI_CHU:[['ND TEST – không chứa file ID/ảnh, chưa xác minh đầy đủ lịch sử']]};
   }else{
    const r=nd78Report(snapshots,f(),group.value,expected),a=base.value?snapshots[base.value]:null,b=snapshots[d.period],cmp=base.value&&base.value!==d.period?nd78Compare(a,b,f(),group.value):[];
