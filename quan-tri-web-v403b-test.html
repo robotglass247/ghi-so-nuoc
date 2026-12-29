@@ -478,6 +478,26 @@ body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons butt
 #nd78PhotoHead{margin:-10px -10px 9px;border-radius:6px 6px 0 0}
 @media(max-width:760px){#nd78PhotoHead,#b403PhotoDialog .waterPhotoHead{flex-wrap:wrap!important}.nd78PhotoHeadActions,.waterPhotoHeadActions{margin-left:auto}}
 </style>
+<style id="nd78FixedWorkspaceR1">
+/* Match accepted staff/reading workspace: fixed controls, one data scroll. */
+body.webAdmin.webAdminV2.webCompact[data-water-active-page="bc78photos"] .webLayout>.wrap{display:flex!important;flex-direction:column!important;overflow:hidden!important;min-height:0!important;min-width:0!important}
+body[data-water-active-page="bc78photos"] #webPageHeader{flex:0 0 auto}
+body[data-water-active-page="bc78photos"] #bc78NdTestPanel:not([hidden]){display:flex!important;flex-direction:column!important;flex:1 1 0;min-height:0!important;overflow:hidden!important}
+body[data-water-active-page="bc78photos"] #bc78NdTestTop{flex:none}
+body[data-water-active-page="bc78photos"] #bc78NdTestFrameHost{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0}
+body[data-water-active-page="bc78photos"] #bc78NdTestFrameHost>.nd78-filters{flex:none;margin:7px 0}
+#bc78NdTestPanel .nd78-photo-content{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0}
+#bc78NdTestPanel .nd78-photo-content>.nd78-stat-row,#bc78NdTestPanel .nd78-photo-content>.nd78-note,#bc78NdTestPanel .nd78-photo-content>.nd78-bulk{flex:0 0 auto}
+#bc78NdTestPanel .nd78-list-scroll{flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;margin-top:8px;border:1px solid #ccdde8;border-radius:6px}
+#bc78NdTestPanel .nd78-list-scroll>.nd78-photo-table{border:0;border-radius:0;margin:0}
+#bc78NdTestPanel .nd78-list-scroll .nd78-photo-table thead th{position:sticky!important;top:0!important;z-index:3}
+#bc78NdTestPanel .nd78-list-scroll .nd78-photo-detail{margin:8px}
+@media(max-width:760px),(max-height:550px){
+ body.webAdmin.webAdminV2.webCompact[data-water-active-page="bc78photos"] .webLayout>.wrap{overflow:auto!important}
+ body[data-water-active-page="bc78photos"] #bc78NdTestPanel:not([hidden]){flex:0 0 auto;overflow:visible!important}
+ #bc78NdTestPanel .nd78-list-scroll{flex:auto;min-height:220px;max-height:none;overflow:visible}
+}
+</style>
 </head>
 <body class="webAdmin webAdminV2 webCompact" data-water-active-page="overview">
 <div class="top"><div class="topin"><div class="brand"><img class="webLogo" src="./icon-module-v2/pwa-icon-192.png" alt=""><div><b>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</b><small id="projectName">Đang xác định dự án…</small></div></div></div></div>
@@ -1259,7 +1279,7 @@ async function nd78Open(key){
  const err=e=>{try{guard();status.textContent='THÔNG BÁO! '+String(e.message||e);status.style.color='#b42318'}catch(_){}};
  try{
   let d=await nd78Read(nd78LastPeriod);guard();nd78LastPeriod=d.period;
-  const tools=nd78E('div',undefined,host);tools.className='nd78-filters';const detail=nd78E('div',undefined,host),content=nd78E('div',undefined,host);detail.className='nd78-photo-detail';const actions=$('bc78NdTestActions');actions.replaceChildren();
+  const tools=nd78E('div',undefined,host);tools.className='nd78-filters';const detail=nd78E('div',undefined,host),content=nd78E('div',undefined,host);detail.className='nd78-photo-detail';if(key==='bc78photos')content.className='nd78-photo-content';const actions=$('bc78NdTestActions');actions.replaceChildren();
   const periods=[...new Set(d.periods.filter(x=>/^\d{2}\/\d{4}$/.test(x)))];if(!periods.includes(d.period))throw Error('Kỳ nguồn chưa hợp lệ.');
   const years=[...new Set(periods.map(p=>p.slice(3)))].sort().reverse(),year=nd78Select(tools,'Năm',years.map(y=>[y,y]));year.value=d.period.slice(3);
   const month=nd78Select(tools,'Tháng',[]);function setMonths(wanted){const p=periods.filter(p=>p.endsWith('/'+year.value));month.replaceChildren(...p.map(x=>new Option(x.slice(0,2),x)));month.value=p.includes(wanted)?wanted:p[0]||'';}setMonths(d.period);
@@ -1318,7 +1338,7 @@ async function nd78Open(key){
    const m=nd78PhotoModel(d,{...f(),kind:kind.value});selected.clear();nd78Stats(content,[['Tổng đồng hồ',m.meters],['Có ảnh theo lọc',m.withPhoto],['Chưa có ảnh theo lọc',m.withoutPhoto],['Ảnh tham chiếu',m.photoCount]]);
    const info=nd78E('p','Danh sách tham chiếu hiện có từ kỳ ND, không khẳng định đầy đủ lịch sử Drive. Tải ZIP nhiều ảnh: chờ xác minh quyền và nguồn ảnh tại server.',content);info.className='nd78-note';
    const bulk=nd78E('div',undefined,content);bulk.className='nd78-bulk';const selectedLabel=nd78E('span','Đã chọn: 0',bulk);selectedLabel.className='nd78-selected';for(const label of ['Tải ảnh đã chọn (ZIP)','Tải theo bộ lọc (ZIP)','Tải toàn kỳ (ZIP)']){const b=nd78Btn(bulk,label,()=>{});b.disabled=true;b.title='Chưa có API tải ZIP an toàn từ ảnh thật.'}
-   const head=['Tích chọn','TT','Tòa/KV','Tầng','Căn hộ','Mã đồng hồ','Loại ảnh','Chỉ số','Xem ảnh','Tải ảnh'];const rows=m.rows.map((r,i)=>{const ck=nd78E('input');ck.type='checkbox';ck.onchange=()=>{if(ck.checked)selected.add(r.id);else selected.delete(r.id);selectedLabel.textContent='Đã chọn: '+selected.size;};const v=nd78E('button','Xem'),t=nd78E('button','Tải');v.type=t.type='button';v.className=t.className='nd78-btn';v.onclick=()=>viewPhoto(r,false);t.onclick=()=>viewPhoto(r,true);v.disabled=t.disabled=ck.disabled=r.inconsistent;return [ck,i+1,r.tower,r.floor,r.apartment,r.meter,labels[r.kind],r.reading,v,t]});nd78Btn(bulk,'Bỏ chọn',()=>{selected.clear();for(const el of content.querySelectorAll('input[type=checkbox]'))el.checked=false;selectedLabel.textContent='Đã chọn: 0'});nd78Table(content,head,rows);
+   const head=['Tích chọn','TT','Tòa/KV','Tầng','Căn hộ','Mã đồng hồ','Loại ảnh','Chỉ số','Xem ảnh','Tải ảnh'];const rows=m.rows.map((r,i)=>{const ck=nd78E('input');ck.type='checkbox';ck.onchange=()=>{if(ck.checked)selected.add(r.id);else selected.delete(r.id);selectedLabel.textContent='Đã chọn: '+selected.size;};const v=nd78E('button','Xem'),t=nd78E('button','Tải');v.type=t.type='button';v.className=t.className='nd78-btn';v.onclick=()=>viewPhoto(r,false);t.onclick=()=>viewPhoto(r,true);v.disabled=t.disabled=ck.disabled=r.inconsistent;return [ck,i+1,r.tower,r.floor,r.apartment,r.meter,labels[r.kind],r.reading,v,t]});nd78Btn(bulk,'Bỏ chọn',()=>{selected.clear();for(const el of content.querySelectorAll('input[type=checkbox]'))el.checked=false;selectedLabel.textContent='Đã chọn: 0'});const listScroll=nd78E('div',undefined,content);listScroll.className='nd78-list-scroll';listScroll.setAttribute('role','region');listScroll.setAttribute('aria-label','Danh sách ảnh đồng hồ');listScroll.appendChild(detail);nd78Table(listScroll,head,rows);
    exportSheets={DANH_MUC_ANH:[['Kỳ','TT','Tòa','Tầng','Căn hộ','Mã đồng hồ','Loại ảnh','Chỉ số','Tình trạng'],...m.rows.map((r,i)=>[d.period,i+1,r.tower,r.floor,r.apartment,r.meter,labels[r.kind],r.reading,r.inconsistent?'Trùng tham chiếu – cần kiểm tra':'Tham chiếu hiện có'])],GHI_CHU:[['ND TEST – không chứa file ID/ảnh, chưa xác minh đầy đủ lịch sử']]};
   }else{
    const r=nd78Report(snapshots,f(),group.value,expected),a=base.value?snapshots[base.value]:null,b=snapshots[d.period],cmp=base.value&&base.value!==d.period?nd78Compare(a,b,f(),group.value):[];
