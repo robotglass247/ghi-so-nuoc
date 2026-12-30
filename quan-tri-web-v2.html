@@ -315,7 +315,7 @@ function applyWebPeriodData(d,automatic=false){const positions=automatic?Array.f
     $('csvBtn').disabled=!rows.length;
   for(const [el,y,x] of positions){el.scrollTop=y;el.scrollLeft=x}
 }
-async function loadData(p){if(busy)return;busy=true;syncEpoch++;$('csvBtn').disabled=true;$('mainMonth').disabled=true;$('rMonth').disabled=true;$('webReload').disabled=true;$('rReload').disabled=true;status('mainStatus','Đang tải dữ liệu...');status('tableStatus','Đang tải dữ liệu...');void window.WATER_WEB_DEVICE_PERIOD_R2?.(canon(p||period));const token=session()?.sessionToken;try{const d=await postApi('bqldata',{period:canon(p||period),webSync:'232'},'WATER_BQL_DATA_RESULT',20000);if(d.projectId!==project||token!==session()?.sessionToken)throw Error('Phiên hoặc dự án đã thay đổi.');applyWebPeriodData(d);autoFailures=0;lastAutoCheck=Date.now();webSyncStatus('Đã cập nhật '+new Date().toLocaleTimeString('vi-VN'));}catch(e){window.WATER_WEB_DEVICE_ERROR_R2?.(e);status('mainStatus',e.message||String(e),'err');status('tableStatus',e.message||String(e),'err')}finally{busy=false;$('mainMonth').disabled=false;$('rMonth').disabled=false;$('webReload').disabled=false;$('rReload').disabled=false}}
+async function loadData(p){if(busy)return;busy=true;syncEpoch++;$('csvBtn').disabled=true;$('mainMonth').disabled=true;$('rMonth').disabled=true;$('webReload').disabled=true;$('rReload').disabled=true;status('mainStatus','Đang tải dữ liệu...');status('tableStatus','Đang tải dữ liệu...');if(canon(p||period))void window.WATER_WEB_DEVICE_PERIOD_R2?.(canon(p||period));const token=session()?.sessionToken;try{const d=await postApi('bqldata',{period:canon(p||period),webSync:'232'},'WATER_BQL_DATA_RESULT',20000);if(d.projectId!==project||token!==session()?.sessionToken)throw Error('Phiên hoặc dự án đã thay đổi.');applyWebPeriodData(d);autoFailures=0;lastAutoCheck=Date.now();webSyncStatus('Đã cập nhật '+new Date().toLocaleTimeString('vi-VN'));}catch(e){window.WATER_WEB_DEVICE_ERROR_R2?.(e);status('mainStatus',e.message||String(e),'err');status('tableStatus',e.message||String(e),'err')}finally{busy=false;$('mainMonth').disabled=false;$('rMonth').disabled=false;$('webReload').disabled=false;$('rReload').disabled=false}}
 function webSyncStatus(s){const n=$('webAutoStatus');if(n)n.textContent=s}
 function reviewDirty(){return !!$('reviewCheckDialog').open}
 function canWebSync(){return !!(!window.WATER_WEB_FOREGROUND_R3.busy()&&!$('waterStaffAdminModal')?.classList.contains('show')&&booted&&window.WATER_BQL_AUTH_OK&&navigator.onLine&&!document.hidden&&!busy&&!reviewWriting&&$('csvBtn').textContent!=='Đang tạo...'&&!$('imgModal').classList.contains('show')&&!$('meterPhotoDialog')?.open&&typeof window.WATER_WEB_AUTO_CONTEXT==='function'&&window.WATER_WEB_AUTO_CONTEXT()&&!reviewDirty())}
@@ -569,7 +569,7 @@ async function downloadExcel(){
 function boot(staff){
   if(booted)return;
   booted=true;currentUser=staff||currentUser;
-  if(!window.WATER_WEB_DM_ONLY)loadData('');
+  if(!window.WATER_WEB_DM_ONLY){const token=session()?.sessionToken;Promise.resolve().then(async()=>{try{await window.WATER_WEB_DEVICE_PERIOD_R2?.('');}catch(e){}if(window.WATER_BQL_AUTH_OK&&token&&session()?.sessionToken===token&&!window.WATER_WEB_DM_ONLY)loadData('');});}
 }
 window.addEventListener('WATER_BQL_AUTH_OK',e=>boot(e.detail&&e.detail.staff));
 function tryBoot(){if(window.WATER_BQL_AUTH_OK&&window.WATER_BQL_AUTH_STAFF)boot(window.WATER_BQL_AUTH_STAFF)}
