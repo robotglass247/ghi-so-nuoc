@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="water-web-build" content="401fix04"><meta name="water-nd-r46" content="WATER_ND_R46_OFFLINE_LIVE"><meta name="water-nd-release" content="R46C">
+<meta name="water-web-build" content="401fix04"><meta name="water-nd-r46" content="WATER_ND_R46_OFFLINE_LIVE"><meta name="water-nd-release" content="R46C2">
 <meta name="water-v13-report-build" content="V13_WEB_FIX24H2D">
 <meta name="theme-color" content="#0f5f8f">
 <title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</title>
@@ -501,12 +501,12 @@ body[data-water-active-page="bc78photos"] #bc78NdTestFrameHost>.nd78-filters{fle
 <script>
 (function(){if(!location.pathname.endsWith('/quan-tri-web-v403b-test.html')||new URLSearchParams(location.search).get('project')!=='ND'||new URLSearchParams(location.search).getAll('project').length!==1||[...new URLSearchParams(location.search).keys()].some(k=>!['project','v','r'].includes(k))||!('serviceWorker' in navigator))return;
 const base=new URL('./',location.href),scope=new URL('quan-tri-web-v403b-test.html',base).href;
-async function shell(){try{const reg=await navigator.serviceWorker.register(new URL('water-nd-r46-live-sw.js',base).href,{scope});await navigator.serviceWorker.ready;const c=await caches.open('water-nd-r46-live-shell-v1'),ok=!!(await c.match(scope+'?project=ND'));if(reg.scope!==scope||!ok)return;let e=document.getElementById('waterR46ShellReady');if(!e){e=document.createElement('div');e.id='waterR46ShellReady';e.style.cssText='position:fixed;bottom:8px;right:10px;padding:5px 10px;background:#eaf8ed;color:#176236;border:1px solid #a9d9b4;border-radius:8px;font-size:12px;z-index:99999';document.body.append(e)}e.textContent='R46C LIVE · Giao diện đã lưu ngoại tuyến';}catch(e){console.warn('R46 shell not ready');}}
+async function shell(){try{const reg=await navigator.serviceWorker.register(new URL('water-nd-r46-live-sw.js',base).href,{scope});await navigator.serviceWorker.ready;const c=await caches.open('water-nd-r46-live-shell-v1'),ok=!!(await c.match(scope+'?project=ND'));if(reg.scope!==scope||!ok)return;let e=document.getElementById('waterR46ShellReady');if(!e){e=document.createElement('div');e.id='waterR46ShellReady';e.style.cssText='position:fixed;bottom:8px;right:10px;padding:5px 10px;background:#eaf8ed;color:#176236;border:1px solid #a9d9b4;border-radius:8px;font-size:12px;z-index:99999';document.body.append(e)}e.textContent='R46C2 LIVE · Giao diện đã lưu ngoại tuyến';}catch(e){console.warn('R46 shell not ready');}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',shell,{once:true});else void shell();
 })();
 </script>
 <style id="waterR46CNativeStyle">
-html.waterAuthPending.waterR46CNative body>.top,html.waterAuthPending.waterR46CNative body>.webLayout{visibility:visible!important;pointer-events:none!important}
+html.waterAuthPending.waterR46CNative body>.top:not(#waterBqlAuthGate),html.waterAuthPending.waterR46CNative body>.webLayout:not(#waterBqlAuthGate){visibility:visible!important;pointer-events:none!important}
 html.waterAuthPending.waterR46CNative #waterBqlAuthGate{display:none!important}
 html.waterAuthPending.waterR46CNative #webAutoStatus{display:block!important}
 </style></head>
