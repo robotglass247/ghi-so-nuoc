@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="water-web-build" content="401fix04">
+<meta name="water-web-build" content="401fix04"><meta name="water-nd-r46" content="WATER_ND_R46_OFFLINE_LIVE">
 <meta name="water-v13-report-build" content="V13_WEB_FIX24H2D">
 <meta name="theme-color" content="#0f5f8f">
 <title>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</title>
@@ -498,6 +498,13 @@ body[data-water-active-page="bc78photos"] #bc78NdTestFrameHost>.nd78-filters{fle
  #bc78NdTestPanel .nd78-list-scroll{flex:auto;min-height:220px;max-height:none;overflow:visible}
 }
 </style>
+<script>
+(function(){if(!location.pathname.endsWith('/quan-tri-web-v403b-test.html')||new URLSearchParams(location.search).get('project')!=='ND'||new URLSearchParams(location.search).getAll('project').length!==1||[...new URLSearchParams(location.search).keys()].some(k=>!['project','v','r'].includes(k))||!('serviceWorker' in navigator))return;
+const base=new URL('./',location.href),scope=new URL('quan-tri-web-v403b-test.html',base).href;
+async function shell(){try{const reg=await navigator.serviceWorker.register(new URL('water-nd-r46-live-sw.js',base).href,{scope});await navigator.serviceWorker.ready;const c=await caches.open('water-nd-r46-live-shell-v1'),ok=!!(await c.match(scope+'?project=ND'));if(reg.scope!==scope||!ok)return;let e=document.getElementById('waterR46ShellReady');if(!e){e=document.createElement('div');e.id='waterR46ShellReady';e.style.cssText='position:fixed;bottom:8px;right:10px;padding:5px 10px;background:#eaf8ed;color:#176236;border:1px solid #a9d9b4;border-radius:8px;font-size:12px;z-index:99999';document.body.append(e)}e.textContent='R46 LIVE · Giao diện đã lưu ngoại tuyến';}catch(e){console.warn('R46 shell not ready');}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',shell,{once:true});else void shell();
+})();
+</script>
 </head>
 <body class="webAdmin webAdminV2 webCompact" data-water-active-page="overview">
 <div class="top"><div class="topin"><div class="brand"><img class="webLogo" src="./icon-module-v2/pwa-icon-192.png" alt=""><div><b>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</b><small id="projectName">Đang xác định dự án…</small></div></div></div></div>
@@ -778,7 +785,42 @@ function invalidateKind(kind){const s=session();if(!s)return;try{localStorage.se
 async function lifecycle(){clearTimeout(expiryTimer);const s=root.WATER_BQL_READ_SESSION?.();if(!root.WATER_BQL_AUTH_OK||!validSession(s)){await purge(false);return false}const ready=await remember(s);expiryTimer=setTimeout(async()=>{await logout();location.reload();},Math.max(1,Number(s.expiresAt)-Date.now()));return ready}
 /* Authentication invokes lifecycle before releasing UI. */
 /* A read-only local summary before online validation, no auth flags or actions set. */
-async function preview(s){if(!validSession(s)||revoked())return;const g=generation;const initialGate=document.getElementById('waterBqlAuthGate');const grant=await unseal('@session').catch(()=>null);if(!validSession(grant)||grant.sessionToken!==s.sessionToken||scope(grant)!==scope(s)||revoked())return;const [o,c]=await Promise.all([latestFor(s,'overview'),latestFor(s,'catalog')]);if(!o&&!c)return;const gate=document.getElementById('waterBqlAuthGate');if(!gate||gate!==initialGate||g!==generation||revoked()||root.WATER_BQL_AUTH_OK)return;let el=document.getElementById('waterNdR40Preview');if(!el){el=document.createElement('section');el.id='waterNdR40Preview';el.style.cssText='position:absolute;inset:12px;background:#f4f7fb;padding:24px;overflow:auto;color:#172033;z-index:1';gate.append(el)}root.WATER_ND_R40_PREVIEW=el;el.replaceChildren();const add=(tag,text)=>{const a=document.createElement(tag);a.textContent=text;el.append(a)};add('h2','QUẢN TRỊ GHI CHỈ SỐ NƯỚC – ND');add('p','Dữ liệu đã lưu trên thiết bị · Chỉ xem · Đang xác minh phiên đăng nhập');if(c)add('h3','Tổng đồng hồ: '+c.catalog.length);if(o){add('h3','Kỳ '+o.period+' · '+o.rows.length+' bản ghi');const rows=o.rows.filter(r=>r.meter);const t=document.createElement('table');t.style.cssText='width:100%;background:white;border-collapse:collapse';for(const row of [['Mã đồng hồ','Chỉ số trước','Chỉ số hiện tại'],...rows.map(r=>[String(r.meter),String(r.previous??'—'),String(r.current??'—')])]){const tr=document.createElement('tr');for(const v of row){const td=document.createElement('td');td.textContent=v;td.style.cssText='border:1px solid #dbe3eb;padding:8px';tr.append(td)}t.append(tr)}el.append(t)}let b=document.createElement('button');b.textContent='Đóng bản xem và đăng nhập';b.onclick=()=>el.remove();el.append(b)}
+/* Device preview is read-only, using an original still-valid grant.
+   Never sets WATER_BQL_AUTH_OK and never calls business actions. */
+async function preview(s){
+ if(!validSession(s)||revoked())return false;
+ const g=generation,gate=document.getElementById('waterBqlAuthGate');
+ const active=()=>g===generation&&!revoked()&&validSession(s)&&gate&&gate===document.getElementById('waterBqlAuthGate')&&!root.WATER_BQL_AUTH_OK;
+ const grant=await unseal('@session').catch(()=>null);
+ if(!active()||!validSession(grant)||grant.sessionToken!==s.sessionToken||scope(grant)!==scope(s))return false;
+ let el=document.getElementById('waterNdR40Preview');
+ if(!el){el=document.createElement('section');el.id='waterNdR40Preview';el.style.cssText='position:absolute;inset:12px;background:#f4f7fb;padding:20px;overflow:auto;color:#172033;z-index:2';gate.append(el)}
+ root.WATER_ND_R40_PREVIEW=el;el.replaceChildren();
+ const make=(tag,txt,parent=el)=>{const a=document.createElement(tag);a.textContent=txt;parent.append(a);return a};
+ make('h2','QUẢN TRỊ GHI CHỈ SỐ NƯỚC – ND');
+ const st=make('p','Dữ liệu thiết bị · Chỉ xem · Đang kiểm tra phiên');st.id='waterR46PreviewStatus';
+ const nav=make('div','');nav.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';
+ const data=make('div','');data.id='waterR46PreviewData';
+ let seq=0;
+ const table=(head,rows)=>{const t=make('table','',data);t.style.cssText='width:100%;background:white;border-collapse:collapse';for(const row of [head,...rows]){const tr=make('tr','',t);for(const v of row){const td=make('td',String(v??'—'),tr);td.style.cssText='border:1px solid #dbe3eb;padding:7px';}}};
+ const title=(x)=>make('h3',x,data);
+ const ms=r=>[r.tower??r.toa,r.floor??r.tang,r.apartment??r.canHo,r.meter??r.key??r.maDongHo];
+ const defs=[
+ ['Tổng quan','overview',d=>{title('Kỳ '+d.period+' · '+d.rows.length+' bản ghi');table(['Mã đồng hồ','Chỉ số trước','Chỉ số hiện tại'],d.rows.map(r=>[r.meter,r.previous,r.current]));}],
+ ['Danh mục','catalog',d=>{title(d.catalog.length+' đồng hồ');table(['Tòa','Tầng','Căn hộ','Mã đồng hồ'],d.catalog.map(ms));}],
+ ['Chỉ số đầu','seed',d=>{title('Kỳ '+d.period+' · '+d.rows.length+' đồng hồ');table(['Tòa','Tầng','Căn hộ','Mã đồng hồ','Chỉ số đầu','Ghi chú'],d.rows.map(r=>[...ms(r),r.previous,r.note]));}],
+ ['Khởi tạo đồng hồ','dm01',d=>{const q=d.payload;title(q.rows.length+' dòng bản nháp');table(['Tòa','Tầng','Căn hộ'],q.rows.map(r=>ms(r).slice(0,3)));}],
+ ['Kỳ ghi số','period',d=>{const q=d.payload;title('Kỳ đã lưu');table(['Kỳ','Trạng thái'],q.periods.map(r=>[r.period??r.label,r.status??r.state]));}],
+ ['Phân công','assignment',d=>{const q=d.payload;title('Kỳ '+(q.period||'—'));table(['Tòa','Tầng','Căn hộ','Mã đồng hồ','Mã nhân sự'],q.rows.map(r=>[...ms(r),r.staffCode]));}],
+ ['Nhân sự','staff',d=>{const q=d.payload;title(q.staff.length+' người');table(['Mã','Tên','Vị trí','Trạng thái'],q.staff.map(r=>[r.code,r.name,r.position,r.status]));}]
+ ];
+ async function show(k){const a=++seq;data.replaceChildren();title('Đang mở dữ liệu thiết bị…');const def=defs[k],d=await latestFor(s,def[1]);if(!active()||a!==seq||!el.isConnected)return;data.replaceChildren();if(!d){title('Chưa có dữ liệu lưu trên thiết bị. Cần kết nối hệ thống khi mở lần đầu.');return;}try{def[2](d)}catch(e){data.replaceChildren();title('Bản lưu chưa đúng định dạng. Cần kết nối hệ thống.');}}
+ defs.forEach((d,k)=>{const b=make('button',d[0],nav);b.type='button';b.onclick=()=>void show(k);});
+ const refresh=make('button','Kiểm tra kết nối',nav);refresh.onclick=()=>root.dispatchEvent(new Event('water-r46-check'));
+ const out=make('button','Đăng xuất',nav);out.onclick=async()=>{out.disabled=true;await logout();sessionStorage.removeItem(AUTH);location.reload()};
+ await show(0);
+ return active();
+}
 root.WATER_ND_DEVICE_R40=Object.freeze({restore,remember,revoke,logout,lifecycle,preview,latest});
 const pending=new Set();
 function trackedPut(k,p,d){const t=put(k,p,d);pending.add(t);t.finally(()=>pending.delete(t));return t;}
@@ -799,8 +841,9 @@ const OLD_BQL_BACKEND='https://script.google.com/macros/s/AKfycbynFiXNX8wfYunOby
 const P=new URLSearchParams(location.search);
 const PROJECT=String(P.get('project')||P.get('projectId')||'').trim().toUpperCase();
 const KEY='water_bql_auth_v20_'+PROJECT;
-const ndLoginR45=PROJECT==='ND', loginChoicesKey='water_nd_r45_login_choices', loginChoicesAge=86400000;
+const ndLoginR45=PROJECT==='ND', ndOfflineR46=ndLoginR45&&location.pathname.endsWith('/quan-tri-web-v403b-test.html'), loginChoicesKey='water_nd_r45_login_choices', loginChoicesAge=86400000;
 let loginInFlight=false, resumeInFlight=false, staffReadSeq=0;
+const onlineR46=()=>navigator.onLine!==false;
 function cachedStaffR45(){if(!ndLoginR45)return [];try{const d=JSON.parse(localStorage.getItem(loginChoicesKey)||'null');if(!d||d.project!=='ND'||!Number.isFinite(d.at)||Date.now()-d.at<0||Date.now()-d.at>loginChoicesAge||!Array.isArray(d.rows)||d.rows.length>5000)return [];return normalize(d.rows)}catch(e){return []}}
 function rememberStaffR45(rows){if(!ndLoginR45)return;try{const a=normalize(rows);if(a.length>5000)return;localStorage.setItem(loginChoicesKey,JSON.stringify({project:'ND',at:Date.now(),rows:a}))}catch(e){}}
 function clearStaffR45(){if(ndLoginR45)try{localStorage.removeItem(loginChoicesKey)}catch(e){}}
@@ -824,11 +867,36 @@ function normalize(rows){const seen=new Set(),a=[];(Array.isArray(rows)?rows:[])
 function gate(){let g=$('waterBqlAuthGate');if(g)return g;g=document.createElement('div');g.id='waterBqlAuthGate';g.innerHTML='<div class="c"><h2>ĐĂNG NHẬP QUẢN LÝ</h2><div class="sub">Dự án: <b>'+esc(PROJECT||'Không xác định')+'</b></div><label>Họ và tên</label><select id="waterBqlStaff"><option value="">Đang tải...</option></select><label>Mật khẩu</label><input id="waterBqlPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu"><button class="main" id="waterBqlLogin">ĐĂNG NHẬP</button><div class="msg" id="waterBqlMsg"></div></div>';document.body.appendChild(g);$('waterBqlLogin').onclick=login;$('waterBqlPass').onkeydown=e=>{if(e.key==='Enter')login()};return g}
 function renderStaff(rows){const s=$('waterBqlStaff'),a=normalize(rows);if(!s)return;const selected=ndLoginR45?s.value:'';s.innerHTML='';if(!a.length){s.innerHTML='<option value="">Không có nhân sự</option>';return}a.forEach(x=>{const o=document.createElement('option');o.value=x.ma;o.textContent=x.ma+' - '+x.ten;s.appendChild(o)});if(selected){if(a.some(x=>x.ma===selected))s.value=selected;else{s.selectedIndex=-1;}}}
 async function loadStaff(){const seq=++staffReadSeq,g=$('waterBqlAuthGate');const active=()=>seq===staffReadSeq&&g&&g===$('waterBqlAuthGate')&&!window.WATER_BQL_AUTH_OK;try{const d=await post('authstaff',{},'WATER_AUTH_STAFF_RESULT');if(!active())return;if(!d||!d.ok){clearStaffR45();throw new Error(d&&d.error||'Không tải được nhân sự.');}if(ndLoginR45)rememberStaffR45(d.staff);if(!loginInFlight){renderStaff(d.staff);if(ndLoginR45&&$('waterBqlMsg')?.dataset.r45Status==='choices'){$('waterBqlMsg').textContent='';delete $('waterBqlMsg').dataset.r45Status;}}}catch(e){if(!active()||loginInFlight)return;const m=$('waterBqlMsg');if(ndLoginR45&&cachedStaffR45().length){if(m){m.textContent='Danh sách đã lưu · Cần kết nối server để đăng nhập.';m.dataset.r45Status='choices';}}else{renderStaff([]);if(m)m.textContent=e.message||String(e)}}}
-async function login(){if(ndLoginR45&&(loginInFlight||resumeInFlight))return;const ma=String($('waterBqlStaff').value||'').trim().toUpperCase(),pw=String($('waterBqlPass').value||''),m=$('waterBqlMsg'),b=$('waterBqlLogin');if(!ma){m.textContent='Chưa có nhân sự để đăng nhập.';return}if(!pw){m.textContent='Vui lòng nhập mật khẩu.';return}b.disabled=true;loginInFlight=true;if(ndLoginR45)delete m.dataset.r45Status;m.textContent='Đang xác minh tài khoản với hệ thống…';try{const d=await post('login',{staff:ma,password:pw},'WATER_AUTH_LOGIN_RESULT');if(!d||!d.ok){m.textContent=d&&d.error||'Đăng nhập không thành công.';return}save(d);if(ndLoginR45)$('waterBqlPass').value='';await unlock(d.staff)}catch(e){m.textContent=e.message||String(e)}finally{loginInFlight=false;b.disabled=false}}
+async function login(){if(ndLoginR45&&(loginInFlight||resumeInFlight))return;if(ndOfflineR46&&!onlineR46()){$('waterBqlMsg').textContent='Cần kết nối mạng để đăng nhập mới.';return;}const ma=String($('waterBqlStaff').value||'').trim().toUpperCase(),pw=String($('waterBqlPass').value||''),m=$('waterBqlMsg'),b=$('waterBqlLogin');if(!ma){m.textContent='Chưa có nhân sự để đăng nhập.';return}if(!pw){m.textContent='Vui lòng nhập mật khẩu.';return}b.disabled=true;loginInFlight=true;if(ndLoginR45)delete m.dataset.r45Status;m.textContent='Đang xác minh tài khoản với hệ thống…';try{const d=await post('login',{staff:ma,password:pw},'WATER_AUTH_LOGIN_RESULT');if(!d||!d.ok){m.textContent=d&&d.error||'Đăng nhập không thành công.';return}save(d);if(ndLoginR45)$('waterBqlPass').value='';await unlock(d.staff)}catch(e){m.textContent=e.message||String(e)}finally{loginInFlight=false;b.disabled=false}}
 function logoutButton(staff){let b=$('waterBqlLogout');if(b)return;const name=String(staff&&staff.ten||'').trim();b=document.createElement('button');b.id='waterBqlLogout';b.textContent='TK: '+name+' | Đăng xuất';b.onclick=async()=>{b.disabled=true;if(PROJECT==='ND')await window.WATER_ND_DEVICE_R35?.flush();await clear('logout');location.reload()};const topin=document.querySelector('.topin'),badge=$('badge');if(topin){let right=$('bqlHeaderRight');if(!right){right=document.createElement('div');right.id='bqlHeaderRight';right.className='bqlHeaderRight';topin.appendChild(right)}if(badge&&badge.parentNode!==right)right.appendChild(badge);right.appendChild(b)}else document.body.appendChild(b)}
 async function unlock(staff){window.WATER_BQL_AUTH_OK=true;if(PROJECT==='ND'&&window.WATER_ND_DEVICE_R40)await window.WATER_ND_DEVICE_R40.lifecycle();const g=$('waterBqlAuthGate');if(g)g.remove();document.documentElement.classList.remove('waterAuthPending');logoutButton(staff);window.WATER_BQL_AUTH_OK=true;window.WATER_BQL_AUTH_STAFF=staff;window.dispatchEvent(new CustomEvent('WATER_BQL_AUTH_OK',{detail:{staff,projectId:PROJECT}}))}
 async function validate(){const x=read();if(!x)return false;try{const d=await post('sessioncheck',{sessionToken:x.sessionToken},'WATER_AUTH_SESSION_RESULT',12000);if(!d||!d.ok){await clear('revoked');clearStaffR45();return false}save(d);await unlock(d.staff);return true}catch(e){return false}}
-async function start(){if(window.WATER_BQL_EMBED_PREAUTH&&window.WATER_BQL_SESSION&&window.WATER_BQL_AUTH_STAFF){const g=$('waterBqlAuthGate');if(g)g.remove();document.documentElement.classList.remove('waterAuthPending');window.WATER_BQL_AUTH_OK=true;window.dispatchEvent(new CustomEvent('WATER_BQL_AUTH_OK',{detail:{staff:window.WATER_BQL_AUTH_STAFF,projectId:PROJECT}}));return}gate();if(!PROJECT){$('waterBqlMsg').textContent='Thiếu PROJECT_ID.';return}if(ndLoginR45&&window.WATER_ND_DEVICE_R40){const b=$('waterBqlLogin'),m=$('waterBqlMsg');resumeInFlight=true;b.disabled=true;const choices=cachedStaffR45();if(choices.length){renderStaff(choices);m.textContent='Danh sách đã lưu · Đang kiểm tra phiên…';m.dataset.r45Status='choices';}
+async function resumeR46(){
+ const b=$('waterBqlLogin'),m=$('waterBqlMsg');resumeInFlight=true;b.disabled=true;
+ const s=await window.WATER_ND_DEVICE_R40.restore();
+ let timer=null,busy=false;
+ const end=()=>{clearTimeout(timer);window.removeEventListener('online',check);window.removeEventListener('water-r46-check',check);};
+ const expired=async()=>{end();await clear('logout');location.reload()};
+ const leavePreview=()=>{end();resumeInFlight=false;b.disabled=false;window.WATER_ND_R40_PREVIEW?.remove?.();if(onlineR46())void loadStaff();else m.textContent='Chưa có phiên hợp lệ. Cần kết nối mạng để đăng nhập.';};
+ const showStatus=(txt)=>{const el=$('waterR46PreviewStatus');if(el)el.textContent=txt;};
+ async function check(){
+  if(busy||!$('waterBqlAuthGate'))return;
+  if(!onlineR46()){showStatus('Ngoại tuyến · Dữ liệu đã lưu · Chỉ xem; cần mạng để ghi/lưu.');return}
+  if(!read()||Number(s?.expiresAt)<=Date.now()){await expired();return;}
+  busy=true;showStatus('Dữ liệu thiết bị · Chỉ xem · Đang xác minh nền…');
+  try{if(await validate()){end();return}if(!read()){leavePreview();return}showStatus('Chưa kết nối được hệ thống · Chỉ xem; bấm Kiểm tra kết nối để thử lại.');}finally{busy=false;}
+ }
+ if(s&&await window.WATER_ND_DEVICE_R40.preview(s)){
+  timer=setTimeout(expired,Math.max(1,Number(s.expiresAt)-Date.now()));
+  window.addEventListener('online',check);window.addEventListener('water-r46-check',check);
+  void check();return;
+ }
+ // No accessible offline grant means login page only.
+ resumeInFlight=false;b.disabled=false;const a=cachedStaffR45();if(a.length)renderStaff(a);
+ if(onlineR46()){if(read()&&await validate())return;void loadStaff();}
+ else{m.textContent='Ngoại tuyến · Cần kết nối mạng để đăng nhập mới.';window.addEventListener('online',()=>{if($('waterBqlAuthGate')&&onlineR46())void loadStaff();},{once:true});}
+}
+async function start(){if(window.WATER_BQL_EMBED_PREAUTH&&window.WATER_BQL_SESSION&&window.WATER_BQL_AUTH_STAFF){const g=$('waterBqlAuthGate');if(g)g.remove();document.documentElement.classList.remove('waterAuthPending');window.WATER_BQL_AUTH_OK=true;window.dispatchEvent(new CustomEvent('WATER_BQL_AUTH_OK',{detail:{staff:window.WATER_BQL_AUTH_STAFF,projectId:PROJECT}}));return}gate();if(!PROJECT){$('waterBqlMsg').textContent='Thiếu PROJECT_ID.';return}if(ndOfflineR46){await resumeR46();return}if(ndLoginR45&&window.WATER_ND_DEVICE_R40){const b=$('waterBqlLogin'),m=$('waterBqlMsg');resumeInFlight=true;b.disabled=true;const choices=cachedStaffR45();if(choices.length){renderStaff(choices);m.textContent='Danh sách đã lưu · Đang kiểm tra phiên…';m.dataset.r45Status='choices';}
 try{const s=await window.WATER_ND_DEVICE_R40.restore();if(s){const v=validate();void window.WATER_ND_DEVICE_R40.preview(s).catch(()=>{});if(await v)return;}else if(read()){if(await validate())return;}}finally{resumeInFlight=false;if(b.isConnected)b.disabled=false;}
 window.WATER_ND_R40_PREVIEW?.remove?.();const a=cachedStaffR45();if(a.length){renderStaff(a);m.textContent='Danh sách đã lưu · Đang cập nhật nền…';m.dataset.r45Status='choices';}else{m.textContent='';}void loadStaff();return;}if(read()){if(await validate())return}await loadStaff()}
 function init(){buildManagerLayout();start()}
