@@ -95,6 +95,115 @@ body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStatsTools .filterI
 #waterOverviewDetailR46I .webTowerTable{max-height:56vh;overflow:auto}
 #waterOverviewDetailR46I th{position:sticky;top:0;z-index:1}
 </style>
+<style id="waterStatsUnifiedR1">
+/* WATER UI STAT R1 — only presentation, no altered values, events, permissions or API. */
+body.webAdmin.webAdminV2.webCompact{
+ --water-stat-height:50px;--water-stat-label:12px;--water-stat-value:19px;
+ --water-stat-bg:#f2f7fa;--water-stat-border:#d0e0eb;--water-stat-ink:#24506b;
+ --water-stat-blue:#12618e;--water-stat-good:#217448;--water-stat-warn:#a36414;--water-stat-bad:#b42318;
+}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartTotal,
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartRow,
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button,
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>span,
+body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats>div:not(.reviewStatsTools),
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat{
+ box-sizing:border-box!important;min-width:0!important;height:var(--water-stat-height)!important;min-height:var(--water-stat-height)!important;
+ border:1px solid var(--water-stat-border)!important;border-radius:6px!important;background:var(--water-stat-bg)!important;
+ color:var(--water-stat-ink)!important;font-family:"Segoe UI",Tahoma,Arial,sans-serif!important;font-size:var(--water-stat-label)!important;
+ line-height:1.25!important;font-weight:600!important;letter-spacing:normal!important;padding:6px 9px!important;box-shadow:none!important;
+}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button,
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>span,
+body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats>div:not(.reviewStatsTools),
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;text-align:left!important;white-space:normal!important;
+}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartNumber,
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartTotal>div:first-child>b,
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat b,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons b,
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>span>b,
+body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats>div:not(.reviewStatsTools)>b,
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat strong{
+ color:var(--water-stat-blue)!important;font-size:var(--water-stat-value)!important;font-weight:750!important;line-height:1.1!important;
+ text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important;margin:0!important;flex:0 0 auto!important;
+}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats{gap:6px!important;align-items:stretch!important}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartTotal,body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartRow{height:58px!important;min-height:58px!important}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartLabel{font-size:var(--water-stat-label)!important;font-weight:600!important}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartOverall,body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartPct{font-size:10px!important;color:#688497!important}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats .webChartTrack{height:5px!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stats,body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats{
+ display:flex!important;align-items:stretch!important;flex-wrap:wrap!important;gap:6px!important;border:0!important;background:none!important;padding:0!important;overflow:visible!important;
+}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stats>div:has(>.c403Stat){
+ flex:1 1 94px!important;min-width:94px!important;padding:0!important;border:0!important;background:transparent!important;margin:0!important;border-radius:0!important;
+}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat{width:100%!important;cursor:pointer}
+body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStats>div:not(.reviewStatsTools){flex:1 1 130px!important}
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14Stats{align-items:stretch!important;gap:6px!important;flex-wrap:wrap!important}
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons{flex:1 1 520px!important;display:flex!important;gap:6px!important;flex-wrap:wrap!important;align-items:stretch!important}
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button{flex:1 1 106px!important;min-width:106px!important;cursor:pointer}
+body.webAdmin.webAdminV2.webCompact .period301Toolbar{align-items:stretch!important;gap:6px!important}
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>span{flex:1 1 110px!important}
+body.webAdmin.webAdminV2.webCompact .period301Toolbar>.period301Tools{align-self:center!important;flex:0 0 auto!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .reviewStatsTools,body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStatsTools,body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14PeriodTools{align-self:center!important;flex:0 0 auto!important}
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat-row{gap:6px!important}
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat{white-space:normal!important}
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat strong{display:block!important}
+body.webAdmin.webAdminV2.webCompact #catStatsPanel .catalogStatLine,body.webAdmin.webAdminV2.webCompact #dmStatsPanel .catalogStatLine{
+ min-height:30px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:6px!important;padding:5px 8px!important;
+ border:1px solid var(--water-stat-border)!important;background:var(--water-stat-bg)!important;border-radius:5px!important;font-size:12px!important;color:var(--water-stat-ink)!important;
+}
+body.webAdmin.webAdminV2.webCompact #catStatsPanel .catalogStatLine b,body.webAdmin.webAdminV2.webCompact #dmStatsPanel .catalogStatLine b{font-size:16px!important;color:var(--water-stat-blue)!important;font-variant-numeric:tabular-nums!important}
+body.webAdmin.webAdminV2.webCompact #seed701Count{padding:6px 9px!important;border:1px solid var(--water-stat-border)!important;background:var(--water-stat-bg)!important;border-radius:5px!important;color:var(--water-stat-blue)!important;font-size:12px!important;font-weight:700!important}
+/* Meaningful value colors only. Read-only counts are not given click behavior. */
+body.webAdmin.webAdminV2.webCompact :is(#sumNotShot,#sumWaiting,#c401Missing,#c401Unclosed,#v14Wait,#p301Draft,#a303Unassigned,#rvUnconfirmed){color:var(--water-stat-warn)!important}
+body.webAdmin.webAdminV2.webCompact :is(#sumIssues,#c401Issues,#v14Issue,#rvIssues){color:var(--water-stat-bad)!important}
+body.webAdmin.webAdminV2.webCompact :is(#webChecked,#c401Confirmed,#c401Closed,#v14Pair,#p301Locked,#a303Assigned,#rvConfirmed){color:var(--water-stat-good)!important}
+body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat-row .nd78-stat:nth-child(2) strong{color:var(--water-stat-good)!important}
+body.webAdmin.webAdminV2.webCompact[data-water-active-page="bc78photos"] #bc78NdTestPanel .nd78-stat-row .nd78-stat:nth-child(3) strong{color:var(--water-stat-warn)!important}
+/* The selected filter is always blue, independent of status color. */
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat[aria-pressed="true"],
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button[aria-pressed="true"]{
+ background:var(--water-stat-blue)!important;border-color:var(--water-stat-blue)!important;color:#fff!important;box-shadow:none!important;
+}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat[aria-pressed="true"] b,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button[aria-pressed="true"] b{color:#fff!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat:not(:disabled):not([aria-pressed="true"]):hover,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button:not(:disabled):not([aria-pressed="true"]):hover{border-color:#75a6c4!important;background:#e5f0f8!important}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat:focus-visible,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button:focus-visible{outline:2px solid #3294c4!important;outline-offset:2px}
+body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stat:disabled,
+body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button:disabled{opacity:.55!important;cursor:not-allowed!important}
+@media(max-width:760px){
+ body.webAdmin.webAdminV2.webCompact .webOverviewStats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body.webAdmin.webAdminV2.webCompact #c401Panel .c403Stats>div:has(>.c403Stat){flex-basis:calc(50% - 6px)!important}
+ body.webAdmin.webAdminV2.webCompact #v14ReplacementControls .v14StatButtons button,body.webAdmin.webAdminV2.webCompact .period301Toolbar>span{flex-basis:calc(50% - 6px)!important}
+ body.webAdmin.webAdminV2.webCompact #bc78NdTestPanel .nd78-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
+<style id="waterR46FFooterStyle">
+.webNav .webFoot{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:4px!important;}
+.webNav .webFoot>div:first-child{min-width:0!important;flex:1 1 0!important;}
+.webNav #waterWebFootSupport{flex:0 0 auto!important;gap:4px!important;align-self:center!important;}
+.webNav #waterWebFootSupport>a{display:inline-flex!important;min-width:0!important;min-height:0!important;width:28px!important;height:28px!important;max-width:28px!important;max-height:28px!important;padding:0!important;line-height:1!important;border-radius:5px!important;font-size:10px!important;}
+.webNav #waterWebFootSupport svg{width:15px!important;height:15px!important;}
+</style>
+<style id="waterV2ParityR32">
+#seed701Panel .seed701filters{column-gap:7px;row-gap:6px}
+#seed701Panel .seed701filters>.seed701ReadingFilters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0;min-width:0}
+#seed701Panel #seed701ReadingMode{max-width:132px;min-width:84px}
+#seed701ReadingHint:not([data-error="true"]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#seed701ReadingHint[data-error="true"]{color:#b51919;font-weight:700}
+#seed701Count{white-space:nowrap;margin-left:auto;flex:0 0 auto}
+.webNav .webNavDirect button:disabled{opacity:.6;cursor:not-allowed}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats [role="button"][aria-pressed="true"]{background:#15658f!important;border-color:#15658f!important;color:white!important}
+body.webAdmin.webAdminV2.webCompact .webOverviewStats [role="button"][aria-pressed="true"] *{color:white!important}
+</style>
 </head>
 <body class="webAdmin webAdminV2 webCompact" data-water-active-page="overview">
 <div class="top"><div class="topin"><div class="brand"><img class="webLogo" src="./icon-module-v2/pwa-icon-192.png" alt=""><div><b>QUẢN TRỊ GHI CHỈ SỐ NƯỚC</b><small id="projectName">Đang xác định dự án…</small></div></div></div></div>
@@ -105,10 +214,10 @@ body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStatsTools .filterI
 <div class="webNavDirect"><button type="button" class="webOverviewDirect" data-page="overview" aria-current="page">TỔNG QUAN</button></div>
 <details><summary>QUẢN LÝ DANH MỤC</summary><button type="button" data-page="project">Thiết lập dự án</button><button type="button" data-page="apartments">Khởi tạo đồng hồ</button><button type="button" data-page="meters">Danh sách đồng hồ</button><button type="button" id="seed701Open" data-page="seed701">Quản lý chỉ số đầu kỳ</button><button type="button" data-page="qr">Xem / in tem QR</button></details>
 <div class="webNavDirect"><button type="button" class="webOverviewDirect" data-page="closePeriod">QUẢN LÝ GHI SỐ</button></div>
-<details><summary>QUẢN LÝ ĐỒNG HỒ</summary><button type="button" disabled title="Chưa triển khai">Lịch sử chỉ số</button><button type="button" disabled title="Chưa triển khai">Báo hỏng / thay thế</button></details>
-<details><summary>BÁO CÁO – THỐNG KÊ</summary><button type="button" data-page="report">Báo cáo – xuất Excel</button><button type="button" disabled title="Chưa triển khai">Tải và lưu trữ ảnh</button><button type="button" disabled title="Chưa triển khai">Tiêu thụ / thất thoát</button></details>
+<div class="webNavDirect"><button type="button" class="webOverviewDirect" disabled title="Chờ xác minh điều kiện V13 của dự án LIVE; chưa mở nghiệp vụ thay đồng hồ">QUẢN LÝ THAY ĐỒNG HỒ</button></div>
+<details><summary>BÁO CÁO – THỐNG KÊ</summary><button type="button" data-page="report">Báo cáo – xuất dữ liệu</button><button type="button" disabled title="Chưa triển khai">Tải và lưu trữ ảnh</button><button type="button" disabled title="Chưa triển khai">Tiêu thụ / thất thoát</button></details>
 <details><summary>QUẢN TRỊ HỆ THỐNG</summary><button type="button" id="webStaff" data-page="staff" disabled>Quản lý nhân sự</button><button type="button" data-page="periodSetup">Thiết lập kỳ ghi số</button><button type="button" data-page="assignment">Phân công ghi số</button><button type="button" disabled title="Chưa triển khai">Nhật ký hệ thống</button><button type="button" disabled title="Chưa triển khai">Cấu hình</button></details>
-<div class="webFoot">WEB V4.02 · R3.1<br><span id="webAccessLabel">Theo phân quyền tài khoản.</span></div></nav>
+<div class="webFoot" data-build="R3.2" title="WEB V4.02 · R3.2" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><div style="min-width:0;flex:1 1 132px"><div style="font-weight:650;color:#254e6b">Bản quyền © Mr. Hoa</div><div>Hotline: <a href="tel:0934568699" style="font-weight:650;color:#0f5f8f;text-decoration:none;white-space:nowrap">0934 568 699</a></div><span id="webAccessLabel">Theo phân quyền tài khoản.</span></div><div id="waterWebFootSupport" style="display:flex;gap:5px;align-items:center;justify-content:flex-end;margin-left:auto;flex:none"><a href="tel:0934568699" aria-label="Gọi hỗ trợ: 0934 568 699" title="Gọi hỗ trợ" style="display:inline-flex;align-items:center;justify-content:center;width:35px;height:35px;border:1px solid #12618e;border-radius:7px;color:#12618e;background:white;text-decoration:none;box-sizing:border-box"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.26a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.69A2 2 0 0 1 22 16.92z"/></svg></a><a href="https://zalo.me/0934568699" target="_blank" rel="noopener noreferrer" aria-label="Zalo hỗ trợ: 0934 568 699" title="Zalo hỗ trợ" style="display:inline-flex;align-items:center;justify-content:center;width:35px;height:35px;border:1px solid #0068ff;border-radius:7px;color:#0068ff;background:white;text-decoration:none;font-size:11px;font-weight:700;box-sizing:border-box">Zalo</a></div></div></nav>
 <div class="wrap"><div class="webTitle webTitleWithPeriod" id="webPageHeader"><div class="webTitleCopy"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p><small id="webAutoStatus" role="status" style="font-size:11px;color:#52778b" hidden></small></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div><div id="a303HeaderTools" class="webPeriod" hidden><label for="a303Period">Kỳ ghi số</label><select id="a303Period" aria-label="Kỳ ghi số"></select><button type="button" id="a303Reload">Làm mới</button></div><div id="c401HeaderTools" hidden></div></div>
   <div class="summary">
     <section class="box overview" aria-label="Thống kê tổng quan">
@@ -153,8 +262,7 @@ body[data-water-active-page="seed701"] #webPageHeader{flex:0 0 auto}
 #seed701Rows tr[data-pending=true] input{background:#fff8dc;border-color:#c7a548}#seed701ImportedOnly{width:auto!important;min-width:0!important}#seed701Preview{max-height:26vh;overflow:auto;white-space:pre-wrap;font-size:13px;margin:0}#seed701Preview:empty{display:none}
 </style>
 <div class="seed701bar"><label>Năm <select id="seed701Year" aria-label="Năm áp dụng"></select></label><label>Tháng <select id="seed701Month" aria-label="Tháng áp dụng"></select></label><button type="button" id="seed701Load">TẢI DANH MỤC</button><button type="button" id="seed701Template" disabled>TẢI EXCEL MẪU</button><button type="button" id="seed701Import" disabled>NHẬP EXCEL</button><input id="seed701File" type="file" accept=".xlsx" hidden></div>
-<div class="seed701bar seed701filters"><label>Tòa / khu vực <select id="seed701Tower"><option value="">TẤT CẢ</option></select></label><label>Tầng <select id="seed701Floor"><option value="">TẤT CẢ</option></select></label><label>Căn hộ <select id="seed701Apartment"><option value="">TẤT CẢ</option></select></label><label>Tìm mã <input id="seed701Search" type="search" autocomplete="off" placeholder="Tìm mã đồng hồ"></label><button type="button" id="seed701ResetFilter">XÓA LỌC</button><label><input type="checkbox" id="seed701ImportedOnly" disabled> Chỉ dòng Excel</label><strong id="seed701Count">0 đồng hồ</strong></div>
-<div class="seed701bar seed701ReadingFilters" aria-label="Lọc chỉ số đang lưu"><label for="seed701ReadingMode">CS đang lưu <select id="seed701ReadingMode" aria-label="Lọc chỉ số đang lưu"><option value="ALL">Tất cả</option><option value="HAS">Đã có chỉ số</option><option value="MISSING">Chưa có chỉ số</option><option value="ZERO">Bằng 0</option><option value="EXACT">Bằng...</option><option value="RANGE">Khoảng từ–đến</option></select></label><label for="seed701ReadingMin" id="seed701ReadingMinLabel" hidden><span id="seed701ReadingMinText">Giá trị</span> <input id="seed701ReadingMin" type="text" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 125.5" aria-label="Giá trị chỉ số" maxlength="24"></label><label for="seed701ReadingMax" id="seed701ReadingMaxLabel" hidden>Đến <input id="seed701ReadingMax" type="text" inputmode="decimal" autocomplete="off" placeholder="Đến" aria-label="Chỉ số đến" maxlength="24"></label><span id="seed701ReadingHint" role="status" aria-live="polite"></span></div>
+<div class="seed701bar seed701filters"><label>Tòa / khu vực <select id="seed701Tower"><option value="">TẤT CẢ</option></select></label><label>Tầng <select id="seed701Floor"><option value="">TẤT CẢ</option></select></label><label>Căn hộ <select id="seed701Apartment"><option value="">TẤT CẢ</option></select></label><label>Tìm mã <input id="seed701Search" type="search" autocomplete="off" placeholder="Tìm mã đồng hồ"></label><button type="button" id="seed701ResetFilter">XÓA LỌC</button><label><input type="checkbox" id="seed701ImportedOnly" disabled> Chỉ dòng Excel</label><div class="seed701ReadingFilters" aria-label="Lọc chỉ số đang lưu"><label for="seed701ReadingMode">CS đang lưu <select id="seed701ReadingMode" aria-label="Lọc chỉ số đang lưu"><option value="ALL">Tất cả</option><option value="HAS">Đã có chỉ số</option><option value="MISSING">Chưa có chỉ số</option><option value="ZERO">Bằng 0</option><option value="EXACT">Bằng...</option><option value="RANGE">Khoảng từ–đến</option></select></label><label for="seed701ReadingMin" id="seed701ReadingMinLabel" hidden><span id="seed701ReadingMinText">Giá trị</span> <input id="seed701ReadingMin" type="text" inputmode="decimal" autocomplete="off" placeholder="Ví dụ 125.5" aria-label="Giá trị chỉ số" maxlength="24"></label><label for="seed701ReadingMax" id="seed701ReadingMaxLabel" hidden>Đến <input id="seed701ReadingMax" type="text" inputmode="decimal" autocomplete="off" placeholder="Đến" aria-label="Chỉ số đến" maxlength="24"></label><span id="seed701ReadingHint" role="status" aria-live="polite"></span></div><strong id="seed701Count">0 đồng hồ</strong></div>
 <div id="seed701Status" role="status" aria-live="polite">Chọn đúng kỳ để tải danh mục. Không sửa kỳ khóa hoặc đồng hồ đã có kết quả chụp.</div>
 <div class="seed701grid"><table><thead><tr><th>TT</th><th>Tòa</th><th>Tầng</th><th>Căn hộ</th><th>Mã đồng hồ</th><th>Chỉ số đang lưu</th><th>Chỉ số đầu (m³)</th><th>Ghi chú / lý do sửa</th><th>Trạng thái</th></tr></thead><tbody id="seed701Rows"></tbody></table></div>
 <div class="seed701bar"><button type="button" id="seed701Check" disabled>KIỂM TRA TRƯỚC KHI LƯU</button><button type="button" id="seed701Save" class="btn primary" disabled>XÁC NHẬN LƯU</button><button type="button" id="seed701Clear" disabled>HỦY THAY ĐỔI</button></div><div id="seed701Preview" role="status" aria-live="polite"></div><dialog id="seed701SaveDialog" aria-labelledby="seed701SaveTitle"><h3 id="seed701SaveTitle">XÁC NHẬN LƯU CHỈ SỐ ĐẦU KỲ</h3><p id="seed701SaveSummary"></p><p>Kiểm tra đúng chỉ số, ghi chú và kỳ áp dụng. Chỉ ghi dữ liệu sau khi xác nhận.</p><div class="seed701dialogBtns"><button type="button" id="seed701SaveCancel">HỦY</button><button type="button" id="seed701SaveConfirm" class="btn primary">XÁC NHẬN LƯU</button></div></dialog>
