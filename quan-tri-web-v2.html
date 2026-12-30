@@ -108,7 +108,7 @@ body.webAdmin.webAdminV2.webCompact #waterReviewPanel .reviewStatsTools .filterI
 <details><summary>QUẢN LÝ ĐỒNG HỒ</summary><button type="button" disabled title="Chưa triển khai">Lịch sử chỉ số</button><button type="button" disabled title="Chưa triển khai">Báo hỏng / thay thế</button></details>
 <details><summary>BÁO CÁO – THỐNG KÊ</summary><button type="button" data-page="report">Báo cáo – xuất Excel</button><button type="button" disabled title="Chưa triển khai">Tải và lưu trữ ảnh</button><button type="button" disabled title="Chưa triển khai">Tiêu thụ / thất thoát</button></details>
 <details><summary>QUẢN TRỊ HỆ THỐNG</summary><button type="button" id="webStaff" disabled>Quản lý nhân sự</button><button type="button" data-page="periodSetup">Thiết lập kỳ ghi số</button><button type="button" data-page="assignment">Phân công ghi số</button><button type="button" disabled title="Chưa triển khai">Nhật ký hệ thống</button><button type="button" disabled title="Chưa triển khai">Cấu hình</button></details>
-<div class="webFoot">WEB V4.02 TEST · R2A<br><span id="webAccessLabel">Theo phân quyền tài khoản.</span></div></nav>
+<div class="webFoot">WEB V4.02 · R3 THIẾT BỊ<br><span id="webAccessLabel">Theo phân quyền tài khoản.</span></div></nav>
 <div class="wrap"><div class="webTitle webTitleWithPeriod" id="webPageHeader"><div class="webTitleCopy"><h1 id="webTitle">Tổng quan</h1><p id="webSubtitle">Theo dõi dữ liệu kỳ ghi số của dự án.</p><small id="webAutoStatus" role="status" style="font-size:11px;color:#52778b" hidden></small></div><div class="webPeriod" id="webPeriod"><label for="mainMonth">Kỳ ghi số</label><button type="button" id="webReload">Làm mới</button></div><div id="a303HeaderTools" class="webPeriod" hidden><label for="a303Period">Kỳ ghi số</label><select id="a303Period" aria-label="Kỳ ghi số"></select><button type="button" id="a303Reload">Làm mới</button></div><div id="c401HeaderTools" hidden></div></div>
   <div class="summary">
     <section class="box overview" aria-label="Thống kê tổng quan">
@@ -246,7 +246,49 @@ body.webAdmin.webAdminV2.webCompact[data-water-active-page="closePeriod"] #c401P
 <div class="modal" id="imgModal" role="dialog" aria-modal="true" aria-label="Xem ảnh đồng hồ"><button id="imgClose" aria-label="Đóng ảnh">×</button><div class="photoPanel"><img id="imgView" alt="Ảnh đồng hồ" hidden><p id="imgMessage" role="status"></p><a id="imgDownload" href="#" target="waterImgDownloadFrame" rel="noopener" hidden>Tải ảnh xuống</a><iframe name="waterImgDownloadFrame" title="Tải ảnh" hidden></iframe></div></div>
 
 <script src="./water-web-admin-guard-v235.js?v=20261216-readonly-r1"></script>
-<script src="./water-auth-bql-v20.js?v=embedded-preauth-1"></script>
+<script id="waterAuthR3">
+(function(){
+'use strict';
+const BUILD='water-auth-bql-v20-r6-3-fast-login';
+const BACKEND='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
+const OLD_BQL_BACKEND='https://script.google.com/macros/s/AKfycbynFiXNX8wfYunObyMQ2Jp3PbOGhhaqBUfbZuHoNSazmnTiE_kNplRcUXTkOaqqTkxk/exec';
+const P=new URLSearchParams(location.search);
+const PROJECT=String(P.get('project')||P.get('projectId')||'').trim().toUpperCase();
+const KEY='water_bql_auth_v20_'+PROJECT;
+const loginChoiceKey='water_v2_last_login_v3_'+PROJECT;let loginBusy=false,staffSequence=0;
+function lastChoice(){try{const x=JSON.parse(localStorage.getItem(loginChoiceKey)||'null');return x&&x.project===PROJECT&&Date.now()-x.at>=0&&Date.now()-x.at<86400000&&normalize([x.staff]).length===1?[x.staff]:[]}catch(e){return []}}
+function rememberChoice(staff){try{const a=normalize([staff]);if(a.length===1)localStorage.setItem(loginChoiceKey,JSON.stringify({project:PROJECT,at:Date.now(),staff:a[0]}));}catch(e){}}
+function clearChoice(){try{localStorage.removeItem(loginChoiceKey)}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot',"'":'&#39;'}[c]));
+try{const nativeSubmit=HTMLFormElement.prototype.submit;HTMLFormElement.prototype.submit=function(){try{const a=String(this&&this.action||'');if(a.indexOf(OLD_BQL_BACKEND)===0)this.action=BACKEND}catch(e){}return nativeSubmit.call(this)}}catch(e){}
+document.documentElement.classList.add('waterAuthPending');
+const style=document.createElement('style');
+style.textContent=`html.waterAuthPending body>*:not(#waterBqlAuthGate){visibility:hidden!important}#waterBqlAuthGate{position:fixed;inset:0;z-index:2147483647;background:#f4f7fb;display:flex;align-items:center;justify-content:center;padding:18px;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#172033}#waterBqlAuthGate .c{width:min(390px,calc(100vw - 28px));background:#fff;border:1px solid #dfe5ec;border-radius:16px;box-shadow:0 18px 45px rgba(0,0,0,.12);padding:22px 20px}#waterBqlAuthGate h2{text-align:center;margin:0 0 6px;font-weight:700}#waterBqlAuthGate .sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:16px;font-weight:400}#waterBqlAuthGate label{display:block;font-size:13px;font-weight:600;margin:11px 0 6px}#waterBqlAuthGate select,#waterBqlAuthGate input{width:100%;height:46px;border:1px solid #cfd8e3;border-radius:9px;background:#fff;padding:0 12px;font-size:16px;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-weight:400}#waterBqlAuthGate button.main{width:100%;height:47px;margin-top:16px;border:0;border-radius:9px;background:#0f5f8f;color:#fff;font-weight:600;font-size:16px;font-family:"Segoe UI",Tahoma,Arial,sans-serif}#waterBqlAuthGate .msg{min-height:20px;margin-top:10px;text-align:center;font-size:13px;font-weight:600;color:#b42318}`;
+document.head.appendChild(style);
+const managerStyle=document.createElement('style');
+managerStyle.textContent=`html,body,button,input,select,textarea{font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}body{background:#f4f7f9!important;color:#172033!important;font-weight:400}.top{position:static!important;background:transparent!important;border:0!important;padding:12px 18px 0!important}.topin{max-width:none!important;width:100%!important;margin:0!important;min-height:64px!important;padding:10px 18px!important;background:#fff!important;border:1px solid #d3dce3!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(20,45,65,.05)!important;display:flex!important;align-items:center!important;gap:14px!important}.brand{min-width:0!important;flex:1 1 auto!important}.brand b{font-size:clamp(18px,1.35vw,22px)!important;font-weight:800!important;letter-spacing:.1px!important;line-height:1.18!important}.brand small{font-size:clamp(11px,.82vw,13px)!important;font-weight:500!important;margin-top:3px!important;color:#607080!important;line-height:1.25!important}.bqlHeaderRight{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.badge{font-size:clamp(11px,.85vw,13px)!important;font-weight:800!important;background:#eaf5fb!important;color:#0f5f8f!important;border-radius:999px!important;padding:7px 11px!important;line-height:1.2!important;white-space:nowrap!important}#waterBqlLogout{position:static!important;margin:0!important;border:1px solid #d5dde4!important;border-radius:8px!important;background:#fff!important;padding:7px 11px!important;font:700 clamp(11px,.82vw,13px) "Segoe UI",Tahoma,Arial,sans-serif!important;color:#42576a!important;cursor:pointer!important;white-space:nowrap!important;line-height:1.2!important;box-shadow:none!important}#waterBqlLogout:hover{background:#f6f9fb!important;color:#0f5f8f!important;border-color:#b9cbd7!important}.wrap{max-width:none!important;width:100%!important;margin:0!important;padding:16px 22px 28px!important}.tabs{display:none!important}#overview,#progress,#issues,#report,#review{display:none!important}#bqlLayoutV5{display:block!important}.bqlSummaryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;width:100%;margin:0 0 16px}.bqlSummaryBox{border:1px solid #d5dfe6;border-radius:10px;min-height:0!important;height:auto!important;padding:clamp(10px,.8vw,14px) clamp(12px,1vw,16px)!important;box-shadow:0 2px 7px rgba(25,50,70,.04);display:flex;flex-direction:column}.bqlSummaryBox--overview{background:#f7fbff}.bqlSummaryBox--report{background:#fffaf1}.bqlSummaryBox--period{background:#f5fbf7}.bqlSummaryBox h3{font-size:clamp(14px,1vw,16px)!important;font-weight:800!important;margin:0 0 clamp(9px,.7vw,13px)!important;text-align:center!important;color:#213747!important;letter-spacing:.2px!important;line-height:1.2!important}.bqlSummaryList{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,.55vw,9px);flex:1}.bqlMetric{min-height:0!important;height:auto!important;background:rgba(255,255,255,.82);border:1px solid #dfe8ee;border-radius:8px;padding:clamp(7px,.55vw,10px)!important;display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.2}.bqlMetric.span2{grid-column:1/-1}.bqlMetric .label{color:#4f6270;font-size:clamp(11px,.82vw,13px)!important;font-weight:700;line-height:1.2}.bqlMetric .value{font-size:clamp(17px,1.35vw,21px)!important;font-weight:900;color:#173d59;text-align:right;min-width:26px;line-height:1}.bqlReportActions{display:flex;flex-direction:column;gap:8px;align-items:stretch}#bqlCsvBtnWrap .btn{width:100%!important;min-height:0!important;height:auto!important;padding:clamp(9px,.65vw,12px) 13px!important;font-size:clamp(11px,.82vw,13px)!important;font-weight:800!important;border-radius:8px!important;line-height:1.2!important}#bqlReportStatus,#bqlPeriodStatus{margin-top:8px;padding:clamp(8px,.6vw,10px)!important;background:rgba(255,255,255,.72);border:1px solid #e3e9ed;border-radius:8px;font-size:clamp(10px,.75vw,12px)!important;color:#647481;line-height:1.35;min-height:0!important;height:auto!important}.bqlPeriodBox{display:flex;flex-direction:column;gap:7px;align-items:stretch}.bqlPeriodBox label{font-size:clamp(11px,.78vw,12px)!important;font-weight:800;color:#536672}.bqlPeriodBox select{width:100%;min-height:0!important;height:auto!important;border:1px solid #c8d2da;border-radius:8px;background:#fff;padding:10px!important;font-size:clamp(12px,.86vw,14px)!important;font-weight:700;line-height:1.2!important}.bqlDetailBox{background:#fff;border:1px solid #d3dde4;border-radius:10px;padding:12px 14px 15px;margin:0;width:100%;box-shadow:0 2px 7px rgba(25,50,70,.04)}.bqlDetailBox .box{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}.bqlDetailBox .box h3{font-size:clamp(15px,1.05vw,17px)!important;font-weight:900!important;margin:0 0 12px!important;color:#223b4d!important;text-align:center!important;text-transform:uppercase!important;letter-spacing:.25px!important;line-height:1.2!important}.bqlDetailBox .filters{grid-template-columns:repeat(6,minmax(110px,1fr))!important;gap:8px!important}.bqlDetailBox .f label{font-size:clamp(10px,.72vw,11px)!important;font-weight:700!important;margin-bottom:4px!important;color:#647481!important}.bqlDetailBox .f select,.bqlDetailBox .f input{min-height:0!important;height:auto!important;font-size:clamp(11px,.78vw,12px)!important;font-weight:500!important;padding:9px 8px!important;border-radius:6px!important;line-height:1.2!important}.bqlDetailBox .actions{gap:7px!important;margin:10px 0!important}.bqlDetailBox .btn{min-height:0!important;height:auto!important;padding:8px 12px!important;font-size:clamp(11px,.78vw,12px)!important;font-weight:700!important;border-radius:6px!important;line-height:1.2!important}.bqlDetailBox .status{font-size:clamp(10px,.72vw,11px)!important;font-weight:600!important;padding:6px 0!important}.bqlDetailBox .tableWrap{max-height:calc(100vh - 400px)!important;min-height:250px!important;border-radius:6px!important;border:1px solid #e2e8ee!important}.bqlDetailBox table{width:100%!important;min-width:1150px!important}.bqlDetailBox th,.bqlDetailBox td{padding:7px 8px!important;font-size:clamp(10px,.72vw,11px)!important;line-height:1.25!important}.bqlDetailBox th{font-weight:800!important;background:#f8ead8!important;color:#394b58!important}.bqlDetailBox td{font-weight:400!important}.bqlDetailBox td.noteCell{max-width:250px!important;white-space:normal!important;min-width:150px!important}.bqlDetailBox .pill,.bqlDetailBox .imgBtn{font-size:clamp(9px,.68vw,10px)!important;font-weight:700!important}.bqlDetailBox .note{display:none!important}@media(max-width:1050px){.bqlSummaryGrid{gap:12px}.topin{padding:10px 14px!important}.bqlHeaderRight{gap:6px}}@media(max-width:760px){.top{padding:7px 7px 0!important}.topin{padding:9px 10px!important;min-height:0!important;border-radius:9px!important;align-items:flex-start!important}.brand b{font-size:16px!important}.brand small{font-size:11px!important}.bqlHeaderRight{max-width:48%;gap:5px}.badge{font-size:10px!important;padding:5px 7px!important}#waterBqlLogout{font-size:10px!important;padding:5px 7px!important;white-space:normal!important;text-align:right!important}.wrap{padding:10px 7px 18px!important}.bqlSummaryGrid{grid-template-columns:1fr;gap:9px;margin:0 0 10px}.bqlSummaryBox{padding:11px 12px!important;border-radius:8px}.bqlSummaryBox h3{text-align:left!important;font-size:14px!important;margin-bottom:9px!important}.bqlSummaryList{grid-template-columns:1fr 1fr;gap:7px}.bqlMetric{padding:7px 9px!important}.bqlMetric .value{font-size:18px!important}.bqlDetailBox{border-radius:8px;padding:10px}.bqlDetailBox .filters{grid-template-columns:repeat(2,1fr)!important}.bqlDetailBox .tableWrap{max-height:58vh!important;min-height:300px!important}}`;
+document.head.appendChild(managerStyle);
+function buildManagerLayout(){if(document.getElementById('bqlLayoutV5'))return;const wrap=document.querySelector('.wrap'),overview=document.getElementById('overview'),review=document.getElementById('review'),report=document.getElementById('report');if(!wrap||!overview||!review||!report)return;const layout=document.createElement('div');layout.id='bqlLayoutV5';const grid=document.createElement('div');grid.className='bqlSummaryGrid';const totalBox=document.createElement('section');totalBox.className='bqlSummaryBox bqlSummaryBox--overview';totalBox.innerHTML='<h3>TỔNG QUAN</h3><div class="bqlSummaryList"><div class="bqlMetric"><div class="label">Tổng đồng hồ</div><div class="value" id="bqlSumTotal">0</div></div><div class="bqlMetric"><div class="label">Đã chụp</div><div class="value" id="bqlSumDone">0</div></div><div class="bqlMetric"><div class="label">Chưa chụp</div><div class="value" id="bqlSumNotShot">0</div></div><div class="bqlMetric"><div class="label">Đang chờ</div><div class="value" id="bqlSumWaiting">0</div></div><div class="bqlMetric span2"><div class="label">Cần xử lý</div><div class="value" id="bqlSumIssues">0</div></div></div>';const reportBox=document.createElement('section');reportBox.className='bqlSummaryBox bqlSummaryBox--report';reportBox.innerHTML='<h3>BÁO CÁO</h3><div class="bqlReportActions" id="bqlCsvBtnWrap"></div><div id="bqlReportStatus"></div>';const periodBox=document.createElement('section');periodBox.className='bqlSummaryBox bqlSummaryBox--period';periodBox.innerHTML='<h3>KỲ GHI SỐ</h3><div class="bqlPeriodBox"><label>Chọn kỳ</label><div id="bqlPeriodSelectWrap"></div><div id="bqlPeriodStatus"></div></div>';grid.append(totalBox,reportBox,periodBox);const detail=document.createElement('section');detail.className='bqlDetailBox';const reviewBox=review.querySelector('.box');if(reviewBox){const title=reviewBox.querySelector('h3');if(title)title.textContent='KIỂM TRA - ĐỐI CHIẾU CHỈ SỐ NƯỚC';detail.appendChild(reviewBox)}layout.append(grid,detail);wrap.prepend(layout);const mainMonth=document.getElementById('mainMonth'),mainStatus=document.getElementById('mainStatus');if(mainMonth)document.getElementById('bqlPeriodSelectWrap').appendChild(mainMonth);if(mainStatus)document.getElementById('bqlPeriodStatus').appendChild(mainStatus);const csvBtn=document.getElementById('csvBtn'),reportStatus=document.getElementById('reportStatus');if(csvBtn)document.getElementById('bqlCsvBtnWrap').appendChild(csvBtn);if(reportStatus)document.getElementById('bqlReportStatus').appendChild(reportStatus);const reviewBody=document.getElementById('reviewBody');function reasonText(ai,review,note){const a=String(ai||'').trim(),r=String(review||'').trim(),n=String(note||'').trim();if(n)return n;if(/BQL YÊU CẦU CHỤP LẠI/i.test(a))return 'BQL yêu cầu chụp lại ảnh/chỉ số';if(/TIÊU THỤ TĂNG BẤT THƯỜNG/i.test(a))return 'Tiêu thụ tăng bất thường';if(/TIÊU THỤ GIẢM BẤT THƯỜNG/i.test(a))return 'Tiêu thụ giảm bất thường';if(/LỖI AI/i.test(a))return 'Lỗi AI, cần kiểm tra thủ công';if(/CẦN KIỂM TRA/i.test(a))return 'Cần kiểm tra ảnh/chỉ số';if(/CHỜ ĐỐI CHIẾU/i.test(a))return 'Chờ kiểm tra và đối chiếu chỉ số';if(/CẦN ĐỐI CHIẾU/i.test(r))return 'Cần đối chiếu chỉ số với ảnh';if(/CHƯA KIỂM TRA/i.test(r))return 'Chưa kiểm tra/đối chiếu';return a||r||'—'}function applyReasonColumn(){const table=detail.querySelector('table');if(table){const th=table.querySelectorAll('thead th')[10];if(th)th.textContent='Lý do cần xử lý'}if(!reviewBody)return;Array.from(reviewBody.rows||[]).forEach(tr=>{if(tr.dataset.reasonApplied==='1'||tr.cells.length<14)return;const c=tr.cells[10],reviewCell=tr.cells[11],noteCell=tr.cells[13],original=String(c&&c.textContent||'').trim();if(c){c.dataset.originalAi=original;c.textContent=reasonText(original,reviewCell&&reviewCell.textContent,noteCell&&noteCell.textContent);c.title=original}tr.dataset.reasonApplied='1'})}if(reviewBody)new MutationObserver(applyReasonColumn).observe(reviewBody,{childList:true,subtree:true});applyReasonColumn();function num(id){const e=document.getElementById(id),n=Number(String(e&&e.textContent||'0').replace(/[^0-9.-]/g,''));return Number.isFinite(n)?n:0}function sync(){const total=num('cTotal'),done=num('cDone'),checked=num('cChecked'),issues=num('cIssues'),notShot=Math.max(0,total-done),waiting=Math.max(0,done-checked-issues),set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v)};set('bqlSumTotal',total);set('bqlSumDone',done);set('bqlSumNotShot',notShot);set('bqlSumWaiting',waiting);set('bqlSumIssues',issues)}['cTotal','cDone','cChecked','cIssues'].forEach(id=>{const e=document.getElementById(id);if(e)new MutationObserver(sync).observe(e,{childList:true,subtree:true,characterData:true})});sync()}
+function rid(){return 'bqlauth_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10)}
+function post(api,extra,type,timeout){return new Promise((resolve,reject)=>{const id=rid(),fr=document.createElement('iframe'),fm=document.createElement('form');fr.name='bqlauthFrame_'+id;fr.style.display='none';fm.method='POST';fm.action=BACKEND;fm.target=fr.name;fm.style.display='none';const fields=Object.assign({api,project:PROJECT,projectId:PROJECT,requestId:id},extra||{});Object.keys(fields).forEach(k=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=String(fields[k]==null?'':fields[k]);fm.appendChild(i)});let done=false;const timer=setTimeout(()=>finish(new Error('Không nhận được phản hồi đăng nhập.')),timeout||15000);function clean(){window.removeEventListener('message',onmsg);try{fm.remove()}catch(e){}setTimeout(()=>{try{fr.remove()}catch(e){}},50)}function finish(err,data){if(done)return;done=true;clearTimeout(timer);clean();err?reject(err):resolve(data)}function onmsg(ev){const d=ev&&ev.data;if(!d||d.requestId!==id)return;if(type&&d.type!==type&&d.type!=='WATER_AUTH_ERROR')return;finish(null,d)}window.addEventListener('message',onmsg);document.body.appendChild(fr);document.body.appendChild(fm);fm.submit()})}
+function read(){try{const x=JSON.parse(sessionStorage.getItem(KEY)||'null');return x&&x.sessionToken&&x.staff?x:null}catch(e){return null}}
+function save(d){const x={sessionToken:String(d.sessionToken||''),expiresAt:Number(d.expiresAt||0),staff:d.staff||null};sessionStorage.setItem(KEY,JSON.stringify(x));window.WATER_BQL_SESSION=x;return x}
+function clear(){try{sessionStorage.removeItem(KEY)}catch(e){}window.WATER_BQL_SESSION=null;window.WATER_BQL_AUTH_OK=false}
+function normalize(rows){const seen=new Set(),a=[];(Array.isArray(rows)?rows:[]).forEach(x=>{const ma=String(x&&x.ma||'').trim().toUpperCase(),ten=String(x&&x.ten||'').trim();if(!ma||!ten||seen.has(ma))return;seen.add(ma);a.push({ma,ten})});return a.sort((a,b)=>a.ten.localeCompare(b.ten,'vi',{sensitivity:'base'}))}
+function gate(){let g=$('waterBqlAuthGate');if(g)return g;g=document.createElement('div');g.id='waterBqlAuthGate';g.innerHTML='<div class="c"><h2>ĐĂNG NHẬP QUẢN LÝ</h2><div class="sub">Dự án: <b>'+esc(PROJECT||'Không xác định')+'</b></div><label>Họ và tên</label><select id="waterBqlStaff"><option value="">Đang tải...</option></select><label>Mật khẩu</label><input id="waterBqlPass" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu"><button class="main" id="waterBqlLogin">ĐĂNG NHẬP</button><div class="msg" id="waterBqlMsg"></div></div>';document.body.appendChild(g);$('waterBqlLogin').onclick=login;$('waterBqlPass').onkeydown=e=>{if(e.key==='Enter')login()};return g}
+function renderStaff(rows){const s=$('waterBqlStaff'),a=normalize(rows);if(!s)return;const selected=s.value;s.innerHTML='';if(!a.length){s.innerHTML='<option value="">Không có nhân sự</option>';return}a.forEach(x=>{const o=document.createElement('option');o.value=x.ma;o.textContent=x.ma+' - '+x.ten;s.appendChild(o)});if(selected){if(a.some(x=>x.ma===selected))s.value=selected;else s.selectedIndex=-1;}}
+async function loadStaff(){const seq=++staffSequence,g=$('waterBqlAuthGate');const active=()=>seq===staffSequence&&g&&g===$('waterBqlAuthGate')&&!window.WATER_BQL_AUTH_OK;try{const d=await post('authstaff',{},'WATER_AUTH_STAFF_RESULT');if(!active())return;if(!d||!d.ok){clearChoice();throw Error(d?.error||'Không tải được nhân sự.');}if(d.projectId&&d.projectId!==PROJECT)throw Error('Danh sách sai dự án.');if(!loginBusy){const own=lastChoice()[0];if(own&&!normalize(d.staff).some(x=>x.ma===own.ma))clearChoice();renderStaff(d.staff);const m=$('waterBqlMsg');if(m&&m.dataset.localChoice==='1'){m.textContent='';delete m.dataset.localChoice;}}}catch(e){if(!active()||loginBusy)return;const m=$('waterBqlMsg');if(lastChoice().length){if(m)m.textContent='Tài khoản đã lưu · Cần kết nối server để đăng nhập.';}else{renderStaff([]);if(m)m.textContent=e.message||String(e);}}}
+async function login(){if(loginBusy)return;const ma=String($('waterBqlStaff').value||'').trim().toUpperCase(),pw=String($('waterBqlPass').value||''),m=$('waterBqlMsg'),b=$('waterBqlLogin');if(!ma){m.textContent='Chưa có nhân sự để đăng nhập.';return}if(!pw){m.textContent='Vui lòng nhập mật khẩu.';return}b.disabled=true;loginBusy=true;delete m.dataset.localChoice;m.textContent='Đang xác minh tài khoản với hệ thống…';try{const d=await post('login',{staff:ma,password:pw},'WATER_AUTH_LOGIN_RESULT');if(!d||!d.ok){m.textContent=d&&d.error||'Đăng nhập không thành công.';return}if(d.projectId&&d.projectId!==PROJECT)throw Error('Đăng nhập sai dự án.');save(d);rememberChoice(d.staff);$('waterBqlPass').value='';unlock(d.staff)}catch(e){m.textContent=e.message||String(e)}finally{loginBusy=false;b.disabled=false}}
+function logoutButton(staff){let b=$('waterBqlLogout');if(b)return;const name=String(staff&&staff.ten||'').trim();b=document.createElement('button');b.id='waterBqlLogout';b.textContent='TK: '+name+' | Đăng xuất';b.onclick=()=>{clear();location.reload()};const topin=document.querySelector('.topin'),badge=$('badge');if(topin){let right=$('bqlHeaderRight');if(!right){right=document.createElement('div');right.id='bqlHeaderRight';right.className='bqlHeaderRight';topin.appendChild(right)}if(badge&&badge.parentNode!==right)right.appendChild(badge);right.appendChild(b)}else document.body.appendChild(b)}
+function unlock(staff){const g=$('waterBqlAuthGate');if(g)g.remove();document.documentElement.classList.remove('waterAuthPending');logoutButton(staff);window.WATER_BQL_AUTH_OK=true;window.WATER_BQL_AUTH_STAFF=staff;window.dispatchEvent(new CustomEvent('WATER_BQL_AUTH_OK',{detail:{staff,projectId:PROJECT}}))}
+async function validate(){const x=read();if(!x)return false;try{const d=await post('sessioncheck',{sessionToken:x.sessionToken},'WATER_AUTH_SESSION_RESULT',12000);if(!d||!d.ok){clear();clearChoice();return false}save(d);rememberChoice(d.staff);unlock(d.staff);return true}catch(e){return false}}
+async function start(){if(window.WATER_BQL_EMBED_PREAUTH&&window.WATER_BQL_SESSION&&window.WATER_BQL_AUTH_STAFF){const g=$('waterBqlAuthGate');if(g)g.remove();document.documentElement.classList.remove('waterAuthPending');window.WATER_BQL_AUTH_OK=true;window.dispatchEvent(new CustomEvent('WATER_BQL_AUTH_OK',{detail:{staff:window.WATER_BQL_AUTH_STAFF,projectId:PROJECT}}));return}gate();if(!PROJECT){$('waterBqlMsg').textContent='Thiếu PROJECT_ID.';return}const b=$('waterBqlLogin'),m=$('waterBqlMsg');b.disabled=true;try{if(read()&&await validate())return;}finally{if(b.isConnected)b.disabled=false;}const a=lastChoice();if(a.length){renderStaff(a);m.textContent='Tài khoản đã lưu · Đang cập nhật danh sách nền…';m.dataset.localChoice='1';}void loadStaff()}
+function init(){buildManagerLayout();start()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+window.WATER_BQL_AUTH_BUILD=BUILD;window.WATER_BQL_BACKEND=BACKEND;window.WATER_BQL_READ_SESSION=read;
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -309,7 +351,7 @@ function applyWebPeriodData(d,automatic=false){const positions=automatic?Array.f
     if(d.projectName)$('projectName').textContent=d.projectName;
     opts($('mainMonth'),months,period,false);opts($('rMonth'),months,period,false);
     renderFilters();renderSummary();renderRows();
-    window.dispatchEvent(new CustomEvent('WATER_WEB_PERIOD_DATA',{detail:{ok:true,version:String(d.version||'VERIFIED-SNAPSHOT'),automatic,projectId:project,projectName:d.projectName||'',period,rows:rows.map(r=>({tower:txt(r.tower),floor:txt(r.floor),apartment:txt(r.apartment),meter:txt(r.meter),previous:r.previous,current:r.current,consumption:r.consumption,image:r.image||'',fileId:r.fileId||'',needsReview:r.needsReview===true,checked:r.checked===true,waiting:['CHỜ AI','ĐANG AI'].includes(txt(r.aiProcessStatus).toUpperCase())}))}}));
+    window.dispatchEvent(new CustomEvent('WATER_WEB_PERIOD_DATA',{detail:{ok:true,version:String(d.version||'VERIFIED-SNAPSHOT'),automatic,projectId:project,projectName:d.projectName||'',period,months:[...months],rows:rows.map(r=>({tower:txt(r.tower),floor:txt(r.floor),apartment:txt(r.apartment),meter:txt(r.meter),previous:r.previous,current:r.current,consumption:r.consumption,image:r.image||'',fileId:r.fileId||'',needsReview:r.needsReview===true,checked:r.checked===true,waiting:['CHỜ AI','ĐANG AI'].includes(txt(r.aiProcessStatus).toUpperCase())}))}}));
     status('mainStatus',period?'Đã tải '+rows.length+' bản ghi • '+period:'Chưa có kỳ ghi số trong dữ liệu.','ok');
     if(!automatic||!$('reportStatus').querySelector('a[download]'))$('reportStatus').textContent=period&&rows.length?'Sẵn sàng xuất '+rows.length+' bản ghi • '+period:'Chưa có dữ liệu kỳ ghi để xuất Excel.';
     $('csvBtn').disabled=!rows.length;
@@ -566,6 +608,7 @@ async function downloadExcel(){
   }
 }
 
+window.WATER_WEB_REPORT_PREVIEW_R3=d=>{if(!d||!window.WATER_BQL_AUTH_OK||d.projectId!==project||!Array.isArray(d.rows)||!d.period)return;const p=d.period,old=d.months?.length?d.months:[p];if(!rows.length&&!period){opts($('mainMonth'),old,p,false);opts($('rMonth'),old,p,false);}$('csvBtn').disabled=true;$('reportStatus').textContent='Dữ liệu thiết bị · '+d.rows.length+' bản ghi kỳ '+p+' · đang đối chiếu nền; chờ xác minh để xuất Excel.';};
 function boot(staff){
   if(booted)return;
   booted=true;currentUser=staff||currentUser;
@@ -613,9 +656,494 @@ $('imgDownload').addEventListener('click',()=>{const m=$('imgMessage');if(m)m.te
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMeterPhoto()});
 })();
 </script>
-<script src="./water-manager-staff-admin-v1.js?v=20261230-r4"></script>
+<script id="waterStaffR5">
+(function(){
+'use strict';
+
+const BUILD='water-manager-staff-admin-r5-device';
+const BACKEND='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
+const qs=new URLSearchParams(location.search);
+const PROJECT=String(qs.get('project')||qs.get('projectId')||'').trim().toUpperCase();
+let staffRows=[],deviceStaffPreviewR5=false;
+let initialized=false;
+let loading=false;
+let staffScopeR3='',staffAtR3=0,staffGenR3=0,staffReadyR3=false;
+const STAFF_CACHE_MAX_MS_R3=120000;
+
+function txt(v){return String(v==null?'':v).replace(/\s+/g,' ').trim();}
+function byId(id){return document.getElementById(id);}
+function norm(v){return txt(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();}
+function isManagerRole(v){return ['quan ly','bql','admin','quan tri','administrator'].indexOf(norm(v))>=0;}
+function session(){
+  try{
+    if(typeof window.WATER_BQL_READ_SESSION==='function')return window.WATER_BQL_READ_SESSION();
+    return window.WATER_BQL_SESSION||null;
+  }catch(e){return null;}
+}
+/** Memory only, bound to project, active session, expiry and role. No cross-user cache or cached write authorization. */
+function staffIdentityR3(){
+ const s=session(),st=s&&s.staff;
+ if(!window.WATER_BQL_AUTH_OK||!s?.sessionToken||!st)return '';
+ const expires=Number(s.expiresAt||0);if(expires>0&&expires<=Date.now())return '';
+ return JSON.stringify([PROJECT,s.sessionToken,Number(s.expiresAt),norm(st.quyen||st.role||st.phanQuyen||st.permission),window.WATER_WEB_READ_ONLY===true]);
+}
+function staffScopeCheckR3(){
+ const key=staffIdentityR3();
+ if(key!==staffScopeR3){deviceStaffPreviewR5=false;staffScopeR3=key;staffGenR3++;staffRows=[];staffAtR3=0;staffReadyR3=false;if(byId('waterStaffBody'))renderStaff();}
+ return key;
+}
+function staffCachedR3(now=Date.now()){return !!(staffScopeCheckR3()&&Number(session()?.expiresAt)>now&&staffReadyR3&&staffAtR3>0&&now>=staffAtR3&&now-staffAtR3<=STAFF_CACHE_MAX_MS_R3);}
+function staffInvalidateR3(){staffGenR3++;staffAtR3=0;staffReadyR3=false;}
+function staffWriteAllowedR3(){const now=Date.now();const ok=!!(staffScopeCheckR3()&&staffReadyR3&&staffAtR3>0&&now>=staffAtR3&&now-staffAtR3<=STAFF_CACHE_MAX_MS_R3&&!loading&&isManager());if(!ok&&isManager()&&!loading)setStatus('Danh sách cần cập nhật. Bấm Làm mới trước khi lưu.','err');return ok;}
+function currentStaff(){
+  const s=session();
+  return s&&s.staff?s.staff:(window.WATER_BQL_AUTH_STAFF||null);
+}
+function isManager(){
+  const s=session(),st=currentStaff();
+  return !!(s&&s.sessionToken&&isManagerRole(st&&(st.quyen||st.role||st.phanQuyen||st.permission)));
+}
+function isRootAdmin(){const st=currentStaff();return isManager()&&txt(st&&(st.ma||st.code||st.staffCode)).toUpperCase()==='ADMIN';}
+function protectedAdmin(row){return !!row&&(txt(row.code).toUpperCase()==='ADMIN'||['admin','quan tri','administrator'].includes(norm(row.role)));}
+function visibleStaffR4(rows){return (Array.isArray(rows)?rows:[]).filter(r=>r&&(isRootAdmin()||!protectedAdmin(r)));}
+function canManageTarget(row){return !deviceStaffPreviewR5&&isManager()&&(!protectedAdmin(row)||isRootAdmin());}
+function rid(){return 'staffadm_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+function postAction(action,extra,timeoutMs){const pending=postActionRawR3(action,extra,timeoutMs);return window.WATER_WEB_FOREGROUND_R3?.track?.(pending)||pending;}
+function postActionRawR3(action,extra,timeoutMs){
+  return new Promise(function(resolve,reject){
+    const s=session();
+    if(!s||!s.sessionToken){reject(new Error('Phiên đăng nhập không hợp lệ.'));return;}
+    if(!isManager()&&!(window.WATER_WEB_READ_ONLY&&action==='stafflist')){reject(new Error('Nhân viên chỉ được xem danh sách nhân sự.'));return;}
+
+    const id=rid();
+    const fr=document.createElement('iframe');
+    const fm=document.createElement('form');
+    fr.name='waterStaffAdminFrame_'+id;
+    fr.style.display='none';
+    fm.method='POST';
+    fm.action=BACKEND;
+    fm.target=fr.name;
+    fm.style.display='none';
+
+    const fields=Object.assign({
+      api:'bqlaction',
+      action:action,
+      requestId:id,
+      project:PROJECT,
+      projectId:PROJECT,
+      sessionToken:s.sessionToken
+    },extra||{});
+
+    Object.keys(fields).forEach(function(k){
+      const input=document.createElement('input');
+      input.type='hidden';
+      input.name=k;
+      input.value=String(fields[k]==null?'':fields[k]);
+      fm.appendChild(input);
+    });
+
+    let done=false;
+    const timer=setTimeout(function(){finish(new Error('Hết thời gian chờ Quản lý nhân sự.'));},timeoutMs||20000);
+    function clean(){
+      window.removeEventListener('message',onMessage);
+      try{fm.remove();}catch(e){}
+      setTimeout(function(){try{fr.remove();}catch(e){}},50);
+    }
+    function finish(err,data){
+      if(done)return;
+      done=true;
+      clearTimeout(timer);
+      clean();
+      if(err)reject(err);else resolve(data);
+    }
+    function onMessage(ev){
+      const d=ev&&ev.data;
+      if(!d||d.requestId!==id)return;
+      if(d.type!=='WATER_BQL_ACTION_RESULT'&&d.type!=='WATER_BQL_ERROR')return;
+      if(d.authRequired){finish(new Error('Phiên đăng nhập đã hết hạn.'));return;}
+      if(d.ok===false){finish(new Error(d.error||'Không thực hiện được thao tác nhân sự.'));return;}
+      finish(null,d);
+    }
+
+    window.addEventListener('message',onMessage);
+    document.body.appendChild(fr);
+    document.body.appendChild(fm);
+    fm.submit();
+  });
+}
+
+function addStyle(){
+  if(byId('waterStaffAdminStyle'))return;
+  const s=document.createElement('style');
+  s.id='waterStaffAdminStyle';
+  s.textContent=`
+    .summary.waterStaffAdminReady{grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,.95fr))!important}
+    .box.staffAdminBox{background:#f7f6ff!important;display:flex;flex-direction:column;min-width:0}
+    .staffAdminBox .staffAdminOpen{width:100%;background:#5a57a6!important;border-color:#5a57a6!important;color:#fff!important}
+    .staffAdminBox .staffAdminHint{margin-top:4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .waterStaffModal{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.64);display:none;align-items:center;justify-content:center;padding:14px;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+    .waterStaffModal.show{display:flex}
+    .waterStaffPanel{width:min(1220px,98vw);max-height:94vh;display:flex;flex-direction:column;background:#fff;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.25);overflow:hidden}
+    .waterStaffHead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#eef3f8;border-bottom:1px solid #d7e0e8}
+    .waterStaffHead h3{margin:0;flex:1;font-size:16px;color:#173d59}
+    .waterStaffClose{border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:#405463;padding:0 4px}
+    .waterStaffTools{display:flex;gap:7px;padding:9px 12px;border-bottom:1px solid #e1e7ec;align-items:center;flex-wrap:wrap}
+    .waterStaffTools button,.waterStaffFormActions button,.waterStaffAct{height:31px;padding:0 10px;border:1px solid #b9cad7;border-radius:6px;background:#fff;color:#234256;font-weight:700;cursor:pointer;font-size:12px}
+    .waterStaffTools .primary,.waterStaffFormActions .primary{background:#176f9a;border-color:#176f9a;color:#fff}
+    #waterStaffAdminStatus{flex:1;min-width:180px;font-size:12px;color:#607080;text-align:right}
+    #waterStaffAdminStatus.ok{color:#157347}#waterStaffAdminStatus.err{color:#b42318}
+    .waterStaffEditor{display:none;padding:10px 12px;background:#fbfcfd;border-bottom:1px solid #e1e7ec}
+    .waterStaffEditor.show{display:block}
+    .waterStaffFormGrid{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:8px}
+    .waterStaffField label{display:block;margin:0 0 3px;font-size:11px;font-weight:800;color:#4c6070}
+    .waterStaffField input,.waterStaffField select{width:100%;height:32px;border:1px solid #c8d3dc;border-radius:6px;background:#fff;padding:0 8px;font-size:12px;box-sizing:border-box}
+    .waterStaffField input[readonly]{background:#f0f3f5;color:#677581}
+    .waterStaffFormActions{display:flex;justify-content:flex-end;gap:7px;margin-top:8px}
+    .waterStaffTableWrap{overflow:auto;min-height:180px;max-height:62vh}
+    .waterStaffTable{border-collapse:collapse;width:100%;min-width:920px;table-layout:fixed}
+    .waterStaffTable th,.waterStaffTable td{border-right:1px solid #dce4ea;border-bottom:1px solid #e5ebef;padding:6px 7px;font-size:12px;line-height:1.2;vertical-align:middle;text-align:left}
+    .waterStaffTable th{position:sticky;top:0;z-index:2;background:#dcebf5;color:#234256;font-weight:800;text-align:center}
+    .waterStaffTable td:nth-child(1),.waterStaffTable td:nth-child(6),.waterStaffTable td:nth-child(7),.waterStaffTable td:nth-child(8){text-align:center}
+    .waterStaffTable th:nth-child(1){width:78px}.waterStaffTable th:nth-child(2){width:190px}.waterStaffTable th:nth-child(3){width:125px}.waterStaffTable th:nth-child(4){width:110px}.waterStaffTable th:nth-child(5){width:220px}.waterStaffTable th:nth-child(6){width:120px}.waterStaffTable th:nth-child(7){width:110px}.waterStaffTable th:nth-child(8){width:160px}
+    .waterStaffAct{height:27px;padding:0 7px;margin:1px 2px;font-size:11px}
+    .waterStaffAct.reset{color:#7c4b00;border-color:#dfc28a;background:#fffaf0}
+    .waterStaffEmpty{padding:28px;text-align:center;color:#667784;font-size:13px}
+    @media(max-width:1100px){.summary.waterStaffAdminReady{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+    @media(max-width:760px){
+      .summary.waterStaffAdminReady{grid-template-columns:1fr!important}
+      .waterStaffPanel{width:100%;max-height:96vh}.waterStaffFormGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #waterStaffAdminStatus{width:100%;text-align:left}.waterStaffTableWrap{max-height:58vh}
+    }
+  `;
+  document.head.appendChild(s);
+}
+
+function setStatus(message,kind){
+  const e=byId('waterStaffAdminStatus');
+  if(!e)return;
+  e.textContent=message||'';
+  e.className=kind||'';
+}
+
+function createTopBox(){
+  const summary=document.querySelector('.summary');
+  if(!summary||byId('waterStaffAdminBox'))return;
+  summary.classList.add('waterStaffAdminReady');
+  const box=document.createElement('section');
+  box.className='box staffAdminBox';
+  box.id='waterStaffAdminBox';
+  box.innerHTML='<h3>QUẢN LÝ NHÂN SỰ</h3><button class="btn primary staffAdminOpen" id="waterStaffAdminOpen" type="button">MỞ QUẢN LÝ</button><div class="status staffAdminHint">Thêm • Sửa • Phân quyền • Đặt lại mật khẩu</div>';
+  summary.appendChild(box);
+  byId('waterStaffAdminOpen').addEventListener('click',openModal);
+}
+
+function createModal(){
+  if(byId('waterStaffAdminModal'))return;
+  const modal=document.createElement('div');
+  modal.id='waterStaffAdminModal';
+  modal.className='waterStaffModal';
+  modal.setAttribute('role','dialog');
+  modal.setAttribute('aria-modal','true');
+  modal.innerHTML=`
+    <div class="waterStaffPanel">
+      <div class="waterStaffHead"><h3>QUẢN LÝ NHÂN SỰ</h3><button class="waterStaffClose" id="waterStaffAdminClose" type="button" aria-label="Đóng">×</button></div>
+      <div class="waterStaffTools">
+        <button class="primary" id="waterStaffAdd" type="button">+ THÊM NHÂN SỰ</button>
+        <button id="waterStaffReload" type="button">LÀM MỚI</button>
+        <div id="waterStaffAdminStatus">Chưa tải dữ liệu.</div>
+      </div>
+      <div class="waterStaffEditor" id="waterStaffEditor">
+        <div class="waterStaffFormGrid">
+          <div class="waterStaffField"><label>Mã nhân sự</label><input id="waterStaffCode" readonly placeholder="Tự động"></div>
+          <div class="waterStaffField"><label>Họ và tên *</label><input id="waterStaffName" maxlength="100"></div>
+          <div class="waterStaffField"><label>Chức vụ</label><input id="waterStaffPosition" maxlength="80"></div>
+          <div class="waterStaffField"><label>Ca làm việc</label><input id="waterStaffShift" maxlength="50"></div>
+          <div class="waterStaffField"><label>Email</label><input id="waterStaffEmail" type="email" maxlength="120"></div>
+          <div class="waterStaffField"><label>Tình trạng</label><select id="waterStaffStatus"><option>Đang làm việc</option><option>Tạm nghỉ</option><option>Nghỉ việc</option></select></div>
+          <div class="waterStaffField"><label>Phân quyền</label><select id="waterStaffRole"><option>NHÂN VIÊN</option><option>QUẢN LÝ</option></select></div>
+          <div class="waterStaffField" id="waterStaffPasswordField"><label>Mật khẩu tạm *</label><input id="waterStaffPassword" type="password" maxlength="64" autocomplete="new-password" placeholder="Từ 4 ký tự"></div>
+        </div>
+        <div class="waterStaffFormActions"><button id="waterStaffCancel" type="button">HỦY</button><button class="primary" id="waterStaffSave" type="button">LƯU</button></div>
+      </div>
+      <div class="waterStaffTableWrap"><table class="waterStaffTable"><thead><tr><th>Mã NS</th><th>Họ và tên</th><th>Chức vụ</th><th>Ca làm việc</th><th>Email</th><th>Tình trạng</th><th>Phân quyền</th><th>Thao tác</th></tr></thead><tbody id="waterStaffBody"></tbody></table><div class="waterStaffEmpty" id="waterStaffEmpty" hidden>Chưa có nhân sự.</div></div>
+    </div>`;
+  document.body.appendChild(modal);
+
+  byId('waterStaffAdminClose').addEventListener('click',closeModal);
+  byId('waterStaffAdd').addEventListener('click',function(){showEditor(null);});
+  byId('waterStaffReload').addEventListener('click',()=>loadStaff(true));
+  byId('waterStaffCancel').addEventListener('click',hideEditor);
+  byId('waterStaffSave').addEventListener('click',saveEditor);
+  modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('show'))closeModal();});
+}
+
+function openModal(){
+  createModal();
+  byId('waterStaffAdminModal').classList.add('show');
+  const b=byId('waterStaffAdd');if(b)b.hidden=!isManager();if(!isManager())byId('waterStaffEditor').classList.remove('show');
+  loadStaff(false);
+}
+function closeModal(){
+  const m=byId('waterStaffAdminModal');
+  if(m)m.classList.remove('show');
+  hideEditor();
+}
+function hideEditor(){
+  const e=byId('waterStaffEditor');
+  if(e)e.classList.remove('show');
+}
+function showEditor(row){
+  if(!staffWriteAllowedR3()||!canManageTarget(row))return;
+  const isNew=!row;
+  byId('waterStaffCode').value=isNew?'':txt(row.code);
+  byId('waterStaffName').value=isNew?'':txt(row.name);
+  byId('waterStaffPosition').value=isNew?'':txt(row.position);
+  byId('waterStaffShift').value=isNew?'':txt(row.shift);
+  byId('waterStaffEmail').value=isNew?'':txt(row.email);
+  byId('waterStaffStatus').value=isNew?'Đang làm việc':(txt(row.status)||'Đang làm việc');
+  const roleSelect=byId('waterStaffRole');for(const opt of [...roleSelect.options])if(opt.dataset.protectedRole==='1')opt.remove();
+  if(!isNew&&protectedAdmin(row)&&![...roleSelect.options].some(o=>o.value===txt(row.role))){const opt=new Option(txt(row.role),txt(row.role));opt.dataset.protectedRole='1';roleSelect.add(opt);}
+  roleSelect.value=isNew?'NHÂN VIÊN':(txt(row.role)||'NHÂN VIÊN');roleSelect.disabled=!isNew&&protectedAdmin(row);
+  byId('waterStaffPassword').value='';
+  byId('waterStaffPasswordField').style.display=isNew?'block':'none';
+  byId('waterStaffEditor').dataset.mode=isNew?'new':'edit';
+  byId('waterStaffEditor').classList.add('show');
+  byId('waterStaffName').focus();
+}
+
+function renderStaff(){
+  const body=byId('waterStaffBody'),empty=byId('waterStaffEmpty');
+  if(!body)return;
+  body.innerHTML='';
+  staffRows=visibleStaffR4(staffRows);
+  staffRows.forEach(function(r){
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.position)+'</td><td>'+esc(r.shift)+'</td><td>'+esc(r.email)+'</td><td>'+esc(r.status)+'</td><td><b>'+esc(r.role)+'</b></td><td><button class="waterStaffAct" data-act="edit" type="button">Sửa</button><button class="waterStaffAct reset" data-act="reset" type="button">Đặt lại MK</button></td>';
+    const edit=tr.querySelector('[data-act="edit"]'),reset=tr.querySelector('[data-act="reset"]');
+    if(!canManageTarget(r)){edit.remove();reset.remove();if(!deviceStaffPreviewR5&&isManager()&&protectedAdmin(r)){const label=document.createElement('span');label.textContent='Chỉ ADMIN';label.title='Tài khoản ADMIN được bảo vệ';tr.lastElementChild.append(label);}}
+    else{edit.addEventListener('click',function(){showEditor(r);});reset.addEventListener('click',function(){resetPassword(r);});}
+    body.appendChild(tr);
+  });
+  if(empty)empty.hidden=staffRows.length>0;
+}
+
+async function loadStaff(force=true){
+  const key=staffScopeCheckR3();
+  if(!key){staffRows=[];renderStaff();setStatus('Phiên đăng nhập đã hết hạn.','err');return;}
+  if(loading)return;
+  if(!force&&staffCachedR3()){renderStaff();setStatus('Đã tải '+staffRows.length+' nhân sự · dữ liệu trong phiên.','ok');return;}
+  loading=true;const gen=staffGenR3;staffReadyR3=false;
+  setStatus('Đang tải danh sách nhân sự...');
+  try{
+    const vault=window.WATER_LIVE_DEVICE_R1;
+    if(!force){const old=await vault?.get('staff','ALL');if(old&&old.projectId===PROJECT&&staffScopeCheckR3()===key&&gen===staffGenR3){deviceStaffPreviewR5=true;staffRows=visibleStaffR4(old.staff);byId('waterStaffAdd').disabled=true;renderStaff();setStatus('Dữ liệu thiết bị · '+staffRows.length+' nhân sự · đang đối chiếu nền (chỉ xem).','ok');}}
+    const d=await postAction('stafflist',{},18000);
+    if(staffScopeCheckR3()!==key||gen!==staffGenR3)throw Error('Phiên hoặc dữ liệu nhân sự đã thay đổi. Bấm Làm mới.');
+    if(d.projectId!==PROJECT||!Array.isArray(d.staff))throw Error('Phản hồi nhân sự không đúng dự án.');
+    deviceStaffPreviewR5=false;byId('waterStaffAdd').disabled=false;staffRows=visibleStaffR4(d.staff);void vault?.put('staff','ALL',{ok:true,projectId:PROJECT,staff:staffRows});staffReadyR3=true;staffAtR3=Date.now();
+    renderStaff();setStatus('Đã tải '+staffRows.length+' nhân sự.','ok');
+  }catch(err){
+    staffInvalidateR3();deviceStaffPreviewR5=false;staffRows=[];byId('waterStaffAdd').disabled=true;renderStaff();setStatus(txt(err&&err.message)||'Không tải được nhân sự.','err');
+  }finally{loading=false;}
+}
+
+async function saveEditor(){
+  if(deviceStaffPreviewR5||!staffWriteAllowedR3())return;
+  window.WATER_LIVE_DEVICE_R1?.invalidate('staff');
+  const mode=byId('waterStaffEditor').dataset.mode||'new';
+  const code=txt(byId('waterStaffCode').value).toUpperCase();
+  const target=staffRows.find(r=>txt(r.code).toUpperCase()===code);if(mode==='edit'&&(!target||!canManageTarget(target))){setStatus('Không có quyền sửa tài khoản này.','err');return;}
+  const name=txt(byId('waterStaffName').value);
+  const position=txt(byId('waterStaffPosition').value);
+  const shift=txt(byId('waterStaffShift').value);
+  const email=txt(byId('waterStaffEmail').value);
+  const status=txt(byId('waterStaffStatus').value);
+  const role=txt(byId('waterStaffRole').value);
+  const initialPassword=String(byId('waterStaffPassword').value||'');
+  if(!name){alert('Vui lòng nhập Họ và tên.');byId('waterStaffName').focus();return;}
+  if(mode==='new'&&initialPassword.length<4){alert('Mật khẩu tạm phải từ 4 ký tự.');byId('waterStaffPassword').focus();return;}
+  const btn=byId('waterStaffSave');btn.disabled=true;const key=staffScopeCheckR3(),priorFresh=staffCachedR3(),priorAt=staffAtR3;staffInvalidateR3();const gen=staffGenR3;
+  setStatus('Đang lưu nhân sự...');
+  try{
+    const d=await postAction('staffsave',{staffCode:code,name:name,position:position,shift:shift,email:email,status:status,role:role,initialPassword:mode==='new'?initialPassword:''},20000);
+    if(staffScopeCheckR3()!==key||gen!==staffGenR3)throw Error('Phiên hoặc dữ liệu đã thay đổi; làm mới để kiểm tra kết quả lưu.');
+    hideEditor();
+    setStatus(d.message||'Đã lưu nhân sự.','ok');
+    if(d.projectId!==PROJECT||!d.staff||!txt(d.staff.code))throw Error('Đã nhận phản hồi lưu nhưng chưa xác minh được nhân sự; bấm Làm mới.');
+    const savedCode=txt(d.staff.code).toUpperCase(),prior=staffRows.find(r=>txt(r.code).toUpperCase()===savedCode);
+    staffRows=staffRows.filter(r=>txt(r.code).toUpperCase()!==savedCode);
+    staffRows=visibleStaffR4([...staffRows,{...prior,...d.staff}]);
+    staffRows.sort((a,b)=>txt(a.code).localeCompare(txt(b.code),'vi',{numeric:true,sensitivity:'base'}));
+    staffReadyR3=true;staffAtR3=priorFresh?priorAt:0;void window.WATER_LIVE_DEVICE_R1?.put('staff','ALL',{ok:true,projectId:PROJECT,staff:staffRows});renderStaff();
+  }catch(err){staffInvalidateR3();setStatus(txt(err&&err.message)||'Không lưu được nhân sự.','err');}
+  finally{btn.disabled=false;}
+}
+
+async function resetPassword(row){
+  if(deviceStaffPreviewR5||!staffWriteAllowedR3()||!canManageTarget(row)){setStatus('Cần danh sách mới và quyền phù hợp. Bấm Làm mới.','err');return;}
+  const p=window.prompt('Nhập mật khẩu mới cho '+txt(row.name)+' (từ 4 đến 64 ký tự):','');
+  if(p===null)return;
+  if(String(p).length<4||String(p).length>64){alert('Mật khẩu mới phải từ 4 đến 64 ký tự.');return;}
+  if(!window.confirm('Xác nhận đặt lại mật khẩu cho '+txt(row.name)+'?'))return;
+  window.WATER_LIVE_DEVICE_R1?.invalidate('staff');staffInvalidateR3();setStatus('Đang đặt lại mật khẩu cho '+txt(row.name)+'...');
+  try{
+    const d=await postAction('staffresetpassword',{staffCode:txt(row.code),newPassword:String(p)},20000);
+    setStatus(d.message||'Đã đặt lại mật khẩu.','ok');
+  }catch(err){setStatus(txt(err&&err.message)||'Không đặt lại được mật khẩu.','err');}
+}
+
+function init(){
+  if(initialized)return;
+  if(!isManager()&&!window.WATER_WEB_READ_ONLY)return;
+  const summary=document.querySelector('.summary');
+  if(!summary)return;
+  initialized=true;
+  addStyle();
+  createTopBox();
+  createModal();
+  window.WATER_MANAGER_STAFF_ADMIN_BUILD=BUILD;
+}
+
+function schedule(){[0,100,250,500,900,1500,2500].forEach(function(ms){setTimeout(init,ms);});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
+window.addEventListener('WATER_BQL_AUTH_OK',()=>{staffScopeCheckR3();schedule();});
+window.addEventListener('pageshow',()=>{staffScopeCheckR3();schedule();});
+})();
+</script>
 <dialog id="dmSaveDialog" class="dmSaveDialog" aria-labelledby="dmSaveDialogTitle" aria-describedby="dmSaveDialogText"><div id="dmSaveDialogTitle" class="dmDialogHead">THÔNG BÁO</div><div class="dmDialogBody"><div id="dmSaveDialogIcon" class="dmDialogIcon" aria-hidden="true">!</div><div id="dmSaveDialogText" role="status" aria-live="polite"></div><div id="dmSaveProgress" class="dmSaveProgress" role="progressbar" aria-label="Đang xử lý" hidden><span></span></div><div id="dmSaveDialogDetail"></div></div><div class="dmDialogActions"><button type="button" id="dmSaveDialogYes">Xác nhận</button><button type="button" id="dmSaveDialogNo">Hủy</button></div></dialog>
-<script src="./water-web-admin-dm01-v1.js?v=19"></script>
+<script id="waterDm01R45">
+(function(){'use strict';
+const $=id=>document.getElementById(id),txt=v=>String(v==null?'':v).trim().toUpperCase(),project=txt(new URLSearchParams(location.search).get('project'));
+const LIMIT=4000;
+function canWrite(){return typeof window.WATER_WEB_DM_CAN_WRITE==='function'&&window.WATER_WEB_DM_CAN_WRITE()===true}
+function requireWrite(){if(canWrite()&&!(deviceMode()&&(dmReading||dmPreview)))return true;if(deviceMode()&&(dmReading||dmPreview)){message('Dữ liệu thiết bị chỉ xem. Chờ xác minh CSDL trước khi thay đổi/lưu/xuất.',true);return false;}message('Chỉ Admin hoặc Quản lý được chỉnh sửa danh mục.',true);return false}
+let groups=[],draft=[],existing=[],master=false,section='',open=false,io=false,dmReading=false,dmPreview=false,dmReadSeq=0,dmPreviewHint=null;
+function floor(v){const s=txt(v);if(/^\d{1,2}$/.test(s)&&Number(s)>=0)return s.padStart(2,'0');if(/^[A-Z0-9]{1,8}$/.test(s)&&/[A-Z]/.test(s))return s;throw Error('Mã tầng không hợp lệ: '+s)}
+function apt(v){const s=txt(v);if(!/^\d{1,2}$/.test(s)||Number(s)<1||Number(s)>99)throw Error('Căn hộ chỉ nhận số 01–99: '+s);return s.padStart(2,'0')}
+function tower(v){const s=txt(v);if(!/^[A-Z0-9]{1,12}$/.test(s))throw Error('Mã tòa chỉ gồm chữ và số: '+s);return s}
+function meter(r){return tower(r.tower)+'.'+floor(r.floor)+apt(r.apartment)}
+function key(r){return [tower(r.tower),floor(r.floor),apt(r.apartment)].join('|')}
+function parseAliases(raw){const map=new Map();for(const pair of txt(raw).split(/[,;\n]+/).filter(Boolean)){const m=pair.split('=');if(m.length!==2||!/^\d{1,2}$/.test(m[0].trim()))throw Error('Đổi ký hiệu tầng theo mẫu 13=12A.');const k=Number(m[0]);if(map.has(k))throw Error('Trùng tầng đổi ký hiệu: '+k);map.set(k,floor(m[1]));}return map}
+function generate(t,gs,aliases){t=tower(t);const map=parseAliases(aliases),result=[],seen=new Set(),seenFloors=new Set(),usedAliases=new Set();if(!gs.length)throw Error('Thêm ít nhất một nhóm tầng.');for(let i=0;i<gs.length;i++){const g=gs[i],from=txt(g.from),to=txt(g.to),label='Nhóm tầng '+(i+1)+': ';if(!/^\d{1,2}$/.test(from)||!/^\d{1,2}$/.test(to)||Number(from)<1||Number(to)<1)throw Error(label+'nhập số nguyên từ 1 đến 99 ở hai ô Từ tầng và Đến tầng. Giá trị hiện tại: '+(from||'(trống)')+' – '+(to||'(trống)')+'.');const a=Number(from),b=Number(to);if(a>b)throw Error(label+'tầng kết thúc phải lớn hơn hoặc bằng tầng bắt đầu.');const fs=[];for(let k=a;k<=b;k++){const f=map.get(k)||floor(k);if(map.has(k))usedAliases.add(k);if(seenFloors.has(f))throw Error(label+'trùng ký hiệu tầng '+f+'. Kiểm tra lại nhóm tầng và quy đổi.');seenFloors.add(f);fs.push(f)}let as=[];const rawCount=txt(g.count),rawList=txt(g.list);let n=null;if(rawCount){if(!/^\d{1,2}$/.test(rawCount)||Number(rawCount)<1||Number(rawCount)>99)throw Error(label+'số căn/tầng phải từ 1 đến 99.');n=Number(rawCount)}if(rawList){as=rawList.split(/[,;\s]+/).filter(Boolean).map(apt);if(!as.length)throw Error(label+'danh sách căn trống.');if(new Set(as).size!==as.length)throw Error(label+'danh sách căn riêng bị trùng số.');if(n!==null&&n!==as.length)throw Error(label+'nhập '+n+' căn/tầng nhưng danh sách căn riêng có '+as.length+' căn. Xóa danh sách căn riêng để tạo đủ '+n+' căn liên tục, hoặc nhập đủ danh sách.')}else{if(n===null)throw Error(label+'nhập số căn/tầng.');as=Array.from({length:n},(_,i)=>apt(i+1))}if(result.length+fs.length*as.length>LIMIT)throw Error('Danh sách vượt 4.000 dòng.');for(const f of fs)for(const u of as){const r={tower:t,floor:f,apartment:u},k=key(r);if(seen.has(k))throw Error('Trùng vị trí '+meter(r));seen.add(k);result.push(r);if(result.length>LIMIT)throw Error('Danh sách vượt 4.000 dòng.')}}for(const k of map.keys())if(!usedAliases.has(k))throw Error('Tầng '+k+' trong ô đổi ký hiệu không thuộc nhóm tầng đã nhập.');return result}
+function message(s,bad=false){$('dmStatus').textContent=s;$('dmStatus').className=bad?'dmError':''}
+function field(value,placeholder,change){const x=document.createElement('input');x.value=value||'';x.placeholder=placeholder||'';x.addEventListener('input',()=>change(x.value));return x}
+function cell(tr,v){const td=document.createElement('td');if(v instanceof Node)td.append(v);else td.textContent=String(v);tr.append(td);return td}
+function button(t,fn){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=fn;return b}
+function formatFloorInput(v){const s=String(v==null?'':v).trim();return /^\d{1,2}$/.test(s)&&Number(s)>=1?s.padStart(2,'0'):s}
+function drawGroups(){const out=$('dmGroups'),shared=[$('dmTower'),$('dmAliases')];out.replaceChildren();function sharedCells(tr){for(const input of shared){const td=cell(tr,input);td.rowSpan=Math.max(1,groups.length);td.className='dmSharedCell'}}if(!groups.length){const tr=document.createElement('tr');sharedCells(tr);const td=cell(tr,'Thêm nhóm tầng');td.colSpan=5;out.append(tr);return}groups.forEach((g,i)=>{const tr=document.createElement('tr');tr.dataset.dmGroupRow='1';if(i===0)sharedCells(tr);for(const [k,p] of [['from',''],['to',''],['count','Nhập số căn'],['list','Không bắt buộc']]){const el=field(g[k],p,v=>g[k]=v);el.dataset.dmGroupField=k;el.autocomplete='off';if(k==='from'||k==='to'){el.type='text';el.inputMode='numeric';el.maxLength=2;el.pattern='[0-9]{2}';el.setAttribute('aria-label',k==='from'?'Từ tầng (01–99)':'Đến tầng (01–99)');el.addEventListener('focus',()=>el.select());el.value=formatFloorInput(el.value);g[k]=el.value;el.addEventListener('input',()=>{el.value=el.value.replace(/[^0-9]/g,'').slice(0,2);g[k]=el.value});el.addEventListener('blur',()=>{el.value=formatFloorInput(el.value);g[k]=el.value})}else if(k==='count'){el.type='text';el.inputMode='numeric';el.pattern='[0-9]{1,2}';el.setAttribute('aria-label','Số căn mỗi tầng (1–99)');el.addEventListener('focus',()=>el.select())}else if(k==='list'){el.setAttribute('aria-label','Danh sách căn riêng; để trống nếu căn đánh số liên tục')}cell(tr,el)}cell(tr,button('Xóa',()=>{groups.splice(i,1);drawGroups()}));out.append(tr)})}
+function normalizeOld(v){return txt(v).replace(/[^A-Z0-9]/g,'')}
+function validate(){const oldKeys=new Set(),oldCodes=new Set();existing.forEach(r=>{try{oldKeys.add(key(r))}catch(e){}if(r.meter)oldCodes.add(normalizeOld(r.meter))});const keys=new Map(),codes=new Map();const result=draft.map(r=>{try{const k=key(r),m=meter(r);keys.set(k,(keys.get(k)||0)+1);codes.set(m,(codes.get(m)||0)+1);return {k,m}}catch(e){return {error:e.message}}});return result.map(x=>{if(x.error)return {...x,kind:'error',label:x.error};if(keys.get(x.k)>1||codes.get(x.m)>1)return {...x,kind:'error',label:'Trùng trong danh sách'};if(oldKeys.has(x.k)||oldCodes.has(normalizeOld(x.m))||oldCodes.has(normalizeOld(x.m)+'N01'))return {...x,kind:'existing',label:'Đã có / trùng mã'};return {...x,kind:'new',label:master?'Mới hợp lệ':'Chưa đối chiếu CSDL gốc'}})}
+
+function normalizedPart(r,k){try{return k==='tower'?tower(r[k]):k==='floor'?floor(r[k]):apt(r[k])}catch(e){return txt(r[k])}}
+function matches(r,t,f,a,q){const rt=normalizedPart(r,'tower'),rf=normalizedPart(r,'floor'),ra=normalizedPart(r,'apartment');let m='';try{m=meter(r)}catch(e){}return (!t||rt===t)&&(!f||rf===f)&&(!a||ra===a)&&(!q||[rt,rf,ra,m].join(' ').includes(q))}
+function natural(a,b){return a.localeCompare(b,'vi',{numeric:true,sensitivity:'base'})}
+function setOptions(el,values){const old=el.value;el.replaceChildren(new Option('TẤT CẢ',''));[...new Set(values.filter(Boolean))].sort(natural).forEach(v=>el.add(new Option(v,v)));if([...el.options].some(o=>o.value===old))el.value=old;}
+function filterDraft(){setOptions($('dmFilterTower'),draft.map(r=>normalizedPart(r,'tower')));const t=$('dmFilterTower').value;const ts=draft.filter(r=>matches(r,t,'','',''));setOptions($('dmFilterFloor'),ts.map(r=>normalizedPart(r,'floor')));const f=$('dmFilterFloor').value;const fs=ts.filter(r=>matches(r,'',f,'',''));setOptions($('dmFilterApt'),fs.map(r=>normalizedPart(r,'apartment')));const a=$('dmFilterApt').value,q=txt($('dmSearch').value);return draft.map((r,i)=>({r,i})).filter(x=>matches(x.r,t,f,a,q));}
+function clearFilters(){for(const id of ['dmFilterTower','dmFilterFloor','dmFilterApt','dmSearch'])$(id).value='';}
+function floorStats(rows){const ts=new Set(),fs=new Set();for(const r of rows){const t=normalizedPart(r,'tower'),f=normalizedPart(r,'floor');if(t)ts.add(t);if(t&&f)fs.add(t+'|'+f)}return {towers:ts.size,floors:fs.size,units:rows.length}}
+let savedSignature='[]',draftOwner='',serverVersion=null;
+const CACHE_MS=30000;let draftCache=null,cacheChecking=false,cacheGeneration=0,cacheTimer=null,cacheView=null,catalogViewSignature='';
+function draftStorageKey(){const s=typeof window.WATER_BQL_READ_SESSION==='function'?window.WATER_BQL_READ_SESSION():null;const code=txt(s&&s.staff&&s.staff.ma);if(!window.WATER_BQL_AUTH_OK||!project||!code)return '';return 'water.dm01.draft.v1:'+encodeURIComponent(project)+':'+encodeURIComponent(code)}
+function signature(){return JSON.stringify(draft)}
+function dirtyDraft(){return signature()!==savedSignature}
+function normalizeRows(rows){return rows.map(r=>({tower:tower(r.tower),floor:floor(r.floor),apartment:apt(r.apartment)}))}
+function api230(action,extra){if(typeof window.WATER_WEB_DM230!=='function')return Promise.reject(Error('Chưa kết nối API DM01.'));return window.WATER_WEB_DM230(action,extra)}
+function checkedSnapshot(d){if(!d||(deviceMode()&&d.projectId!==project)||typeof d.version!=='string'||!d.version||!Array.isArray(d.rows)||d.rows.length>LIMIT)throw Error('Phản hồi bản nháp không hợp lệ.');const rows=normalizeRows(d.rows);if(new Set(rows.map(meter)).size!==rows.length)throw Error('CSDL nháp có mã trùng.');return rows}
+function cacheScope(){const s=typeof window.WATER_BQL_READ_SESSION==='function'?window.WATER_BQL_READ_SESSION():null;const owner=draftStorageKey();return owner&&s&&s.sessionToken?owner+'|'+String(s.sessionToken)+'|'+(canWrite()?'W':'R'):''}
+function cacheText(t){const n=$('dmCacheStatus');if(n)n.textContent=t}
+function cacheFresh(c,scope,now){return !!(c&&scope&&c.scope===scope&&now-c.checkedAt<CACHE_MS)}
+function cacheUsable(c,scope){return !!(c&&scope&&c.scope===scope&&typeof c.version==='string'&&Array.isArray(c.rows))}
+function cacheCopy(rows){return rows.map(r=>({...r}))}
+function deviceMode(){return !!window.WATER_LIVE_DEVICE_R1?.active()&&canWrite()}
+const ndVault=()=>deviceMode()?{snapSave:(k,d)=>window.WATER_LIVE_DEVICE_R1.put('draft','ALL',{...d,ok:true}),snapRead:k=>window.WATER_LIVE_DEVICE_R1.get('draft','ALL'),invalidateKind:k=>window.WATER_LIVE_DEVICE_R1.invalidate('draft'),purge:()=>window.WATER_LIVE_DEVICE_R1.invalidate('draft')}:null;
+function persistDraft(rows,version,scope){if(deviceMode()&&scope&&scope===cacheScope()&&version)void ndVault()?.snapSave('dm01',{projectId:project,version,rows:cacheCopy(rows)});}
+async function diskDraft(scope){if(!deviceMode()||!scope)return null;const d=await ndVault()?.snapRead('dm01');if(scope!==cacheScope()||!d)return null;try{return {projectId:project,version:d.version,rows:checkedSnapshot(d)}}catch(e){return null}}
+function rememberDraft(){const scope=cacheScope();if(scope&&serverVersion){draftCache={scope,version:serverVersion,rows:cacheCopy(draft),checkedAt:Date.now()};persistDraft(draft,serverVersion,scope);cacheText('Đã đồng bộ CSDL · '+new Date(draftCache.checkedAt).toLocaleTimeString('vi-VN'))}}
+function dmAutoAllowed(){return !!(open&&section==='apartments'&&document.visibilityState!=='hidden'&&navigator.onLine&&!io&&!dmReading&&!dmPreview&&!dirtyDraft()&&draftOwner&&draftStorageKey()===draftOwner&&cacheUsable(draftCache,cacheScope())&&serverVersion===draftCache.version&&!$('dmSetupBody').contains(document.activeElement)&&!$('dmRows').contains(document.activeElement)&&!saveDialog.open)}
+function canApplyCache(c,scope,generation,version){return dmAutoAllowed()&&cacheGeneration===generation&&draftCache===c&&cacheScope()===scope&&serverVersion===version}
+function captureDmView(){return {scope:cacheScope(),filters:['dmFilterTower','dmFilterFloor','dmFilterApt','dmSearch'].map(id=>$(id).value),scroll:$('dmRows').closest('.dmPreviewTable')?.scrollTop||0}}
+function restoreDmView(v){if(!v||v.scope!==cacheScope())return;const ids=['dmFilterTower','dmFilterFloor','dmFilterApt','dmSearch'];for(let i=0;i<ids.length;i++){filterDraft();$(ids[i]).value=v.filters[i]||''}drawRows();const sc=$('dmRows').closest('.dmPreviewTable');if(sc)sc.scrollTop=v.scroll}
+async function checkDraftCache(){if(cacheChecking||!dmAutoAllowed()||cacheFresh(draftCache,cacheScope(),Date.now()))return;const c=draftCache,scope=c.scope,generation=cacheGeneration,version=serverVersion;cacheChecking=true;try{const d=await api230('catalogdraftread',{knownVersion:version});if(!canApplyCache(c,scope,generation,version))return;if(d.unchanged===true){if(d.version!==version||d.projectId!==project)throw Error('Phiên bản bản nháp không khớp.');c.checkedAt=Date.now();cacheText('Đã kiểm tra · '+new Date(c.checkedAt).toLocaleTimeString('vi-VN')+' · Không thay đổi')}else{const rows=checkedSnapshot(d);if(d.version===version&&JSON.stringify(rows)!==savedSignature)throw Error('Phản hồi bản nháp không khớp phiên bản.');if(d.version!==version){const v=captureDmView();draft=rows;serverVersion=d.version;savedSignature=signature();rememberDraft();drawRows();restoreDmView(v);message('Đã tự cập nhật '+rows.length+' dòng từ CSDL.')}else{c.checkedAt=Date.now();cacheText('Đã kiểm tra · '+new Date(c.checkedAt).toLocaleTimeString('vi-VN')+' · Không thay đổi')}}if(dmAutoAllowed()&&typeof window.WATER_WEB_AUTO_CATALOG==='function')await window.WATER_WEB_AUTO_CATALOG()}catch(e){if(cacheGeneration===generation&&open&&cacheScope()===scope){if(deviceMode()&&/phiên|hết hạn|không có quyền|từ chối|sai dự án/i.test(String(e.message||e))){dmPreview=true;draft=[];savedSignature='[]';serverVersion=null;draftCache=null;void ndVault()?.purge();drawRows();}cacheText('Chưa kiểm tra được CSDL · Dữ liệu chỉ xem nếu mất quyền.');}}finally{cacheChecking=false}}
+function scheduleDmCache(delay=CACHE_MS){clearTimeout(cacheTimer);if(!open)return;cacheTimer=setTimeout(async()=>{try{await checkDraftCache()}finally{if(open)scheduleDmCache()}},delay)}
+function kickDmCache(){if(open){if(cacheChecking)return;scheduleDmCache(0)}}
+window.addEventListener('focus',kickDmCache);window.addEventListener('online',kickDmCache);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kickDmCache()});
+function legacyLocalRows(){try{const raw=localStorage.getItem(draftOwner);if(!raw)return [];const d=JSON.parse(raw);return d&&d.v===1&&Array.isArray(d.rows)&&d.rows.length<=LIMIT?normalizeRows(d.rows):[]}catch(e){return []}}
+function mergeRows(base,next){const map=new Map(),codes=new Map();for(const r of normalizeRows(base.concat(next))){const k=key(r),c=meter(r);if(codes.has(c)&&codes.get(c)!==k)throw Error('Xung đột mã '+c);codes.set(c,k);if(!map.has(k))map.set(k,r)}if(map.size>LIMIT)throw Error('Danh sách vượt 4.000 dòng.');return [...map.values()]}
+async function readDraftOriginal(initial=false){if(io||!draftOwner||draftStorageKey()!==draftOwner)return;if(!initial&&dirtyDraft()&&!confirm('Mở CSDL và bỏ thay đổi chưa lưu trên màn hình?'))return;cacheGeneration++;io=true;drawRows();message('Đang mở bản nháp từ CSDL…');try{const d=await api230('catalogdraftread'),rows=checkedSnapshot(d);draft=rows;serverVersion=d.version;savedSignature=signature();rememberDraft();clearFilters();message('Đã mở '+rows.length+' dòng từ CSDL.');if(initial&&canWrite()){const old=legacyLocalRows(),merged=mergeRows(rows,old);if(merged.length>rows.length&&confirm('Có '+(merged.length-rows.length)+' dòng nháp cũ trên máy chưa có trong CSDL. Bổ sung vào bản nháp?')){draft=merged;message('Đã bổ sung nháp cũ trên máy. Nhấn LƯU NHÁP để ghi CSDL.')}}}catch(e){message('Không mở được CSDL nháp: '+e.message,true);if(initial&&!serverVersion&&canWrite()){const old=legacyLocalRows();if(old.length){draft=old;message('Chưa kết nối được API mới. Đã khôi phục '+old.length+' dòng nháp cũ trên máy, chưa ghi CSDL.',true)}}}finally{io=false;drawRows()}}
+async function readDraft(initial=false,hint=null){
+ if(!deviceMode())return readDraftOriginal(initial);
+ if(io||dmReading||!draftOwner||draftStorageKey()!==draftOwner)return;
+ if(!initial&&dirtyDraft()&&!confirm('Mở CSDL và bỏ thay đổi chưa lưu trên màn hình?'))return;
+ const scope=cacheScope(),owner=draftOwner,seq=++dmReadSeq;cacheGeneration++;
+ const active=()=>open&&section==='apartments'&&seq===dmReadSeq&&scope===cacheScope()&&owner===draftOwner;
+ const verifiedHint=hint||dmPreviewHint||(serverVersion&&!dirtyDraft()?{projectId:project,version:serverVersion,rows:cacheCopy(draft)}:null);
+ dmReading=true;dmPreview=true;
+ if(verifiedHint){dmPreviewHint=verifiedHint;draft=cacheCopy(verifiedHint.rows);savedSignature=signature();serverVersion=null;drawRows();message('Đã mở '+draft.length+' dòng lưu trên thiết bị · chỉ xem, đang xác minh CSDL.');cacheText('Dữ liệu thiết bị · đang đồng bộ nền');}
+ else{drawRows();message('Chưa có dữ liệu lưu trên thiết bị. Đang tải bản nháp lần đầu…');}
+ try{
+   const d=await api230('catalogdraftread',verifiedHint?{knownVersion:verifiedHint.version}:{});
+   if(scope!==cacheScope())return;
+   if(!d||d.projectId!==project)throw Error('Phản hồi bản nháp sai dự án.');
+   let rows;if(d.unchanged===true){if(!verifiedHint||!d.version||d.version!==verifiedHint.version)throw Error('Phiên bản bản nháp không khớp.');rows=cacheCopy(verifiedHint.rows);}else rows=checkedSnapshot(d);
+   if(!active())return; // Ignore late reads after leaving or re-entering; prevent stale overwrites.
+   const v=captureDmView();draft=rows;serverVersion=d.version;savedSignature=signature();dmPreviewHint=null;dmPreview=false;dmReading=false;rememberDraft();drawRows();restoreDmView(v);
+   message(d.unchanged===true?'Đã đối chiếu CSDL · '+draft.length+' dòng · 0 dòng tải lại.':'Đã đồng bộ '+rows.length+' dòng từ CSDL.');
+   if(initial&&canWrite()){const old=legacyLocalRows(),merged=mergeRows(rows,old);if(merged.length>rows.length&&confirm('Có '+(merged.length-rows.length)+' dòng nháp cũ trên máy chưa có trong CSDL. Bổ sung vào bản nháp?')){draft=merged;message('Đã bổ sung nháp cũ trên máy. Nhấn LƯU NHÁP để ghi CSDL.');drawRows();}}
+ }catch(e){if(!active())return;
+   if(/phiên|hết hạn|không có quyền|từ chối|sai dự án/i.test(String(e.message||e))){draft=[];savedSignature='[]';serverVersion=null;draftCache=null;dmPreviewHint=null;void ndVault()?.purge();}
+   dmPreview=true;message((verifiedHint?'Dữ liệu thiết bị · chỉ xem, chưa xác minh. ':'Không mở được CSDL nháp: ')+e.message,true);cacheText('Đồng bộ chưa thành công · hãy làm mới.');
+ }finally{if(active()){dmReading=false;drawRows();scheduleDmCache();}}
+}
+
+async function saveDraft(){if(!requireWrite())return;if(io||!draftOwner||draftStorageKey()!==draftOwner||!serverVersion||!dirtyDraft())return;if(validate().some(x=>x.kind==='error'))return message('Sửa các dòng lỗi trước khi lưu.',true);const rows=normalizeRows(draft);if(!await askStageSave(rows.length)||!requireWrite())return;if(deviceMode())ndVault()?.invalidateKind('dm01');io=true;showSaveDialog('working','Đang lưu '+rows.length+' dòng…','Lưu toàn bộ bản nháp; chưa ghi danh mục chính thức.');drawRows();try{const d=await api230('catalogdraftreplace',{rows:JSON.stringify(rows),expectedVersion:serverVersion}),next=checkedSnapshot(d);if(JSON.stringify(next)!==JSON.stringify(rows))throw Error('Kết quả lưu không khớp. Mở lại bản nháp để kiểm tra.');draft=next;serverVersion=d.version;savedSignature=signature();rememberDraft();try{localStorage.removeItem(draftOwner)}catch(e){}message('Đã lưu nháp CSDL: '+next.length+' dòng.');showSaveDialog('success','Đã lưu '+next.length+' dòng vào CSDL.','Có thể mở lại trên thiết bị khác.')}catch(e){message(e.message,true);showSaveDialog('error',e.message,'Nếu dữ liệu đã thay đổi hoặc hết thời gian chờ, mở lại bản nháp trước khi thử lại.')}finally{io=false;drawRows()}}
+function drawDraftStats(checks,filtered,all,n,d,e){const p=$('dmStatsPanel'),fmt=v=>v.toLocaleString('vi-VN'),line=(label,value)=>{const row=document.createElement('div'),l=document.createElement('span'),b=document.createElement('b');row.className='catalogStatLine';l.textContent=label;b.textContent=String(value);row.append(l,b);p.append(row)},heading=label=>{const h=document.createElement('h4');h.textContent=label;p.append(h)};p.replaceChildren();heading('THỐNG KÊ KHỞI TẠO');line('Tổng danh sách khởi tạo',fmt(draft.length));line('Số tòa',fmt(all.towers));line('Số tầng',fmt(all.floors));heading('Số đồng hồ theo tòa');const groups=new Map();for(const r of draft){const t=normalizedPart(r,'tower')||'Chưa rõ';groups.set(t,(groups.get(t)||0)+1)}const max=Math.max(1,...groups.values());for(const [t,count] of [...groups].sort((a,b)=>natural(a[0],b[0]))){const row=document.createElement('div'),l=document.createElement('span'),track=document.createElement('div'),fill=document.createElement('i'),v=document.createElement('b');row.className='catalogStatBar';l.textContent=t;track.className='catalogStatTrack';fill.style.width=count/max*100+'%';track.append(fill);v.textContent=fmt(count);row.append(l,track,v);p.append(row)}heading('KẾT QUẢ KIỂM TRA');line(master?'Mới hợp lệ':'Chưa đối chiếu',fmt(n));line('Đã có / trùng mã',fmt(d));line('Dữ liệu lỗi',fmt(e));heading('THEO BỘ LỌC');line('Đang lọc',fmt(filtered.length));line('Số tầng đang lọc',fmt(floorStats(filtered.map(x=>x.r)).floors));line('Sức chứa tối đa',fmt(LIMIT))}
+function drawRows(){const roleWritable=canWrite(),blocked=deviceMode()&&(dmReading||dmPreview),writable=roleWritable&&!blocked;const notice=$('dmReadOnlyNotice');notice.hidden=writable;notice.textContent=blocked?'DỮ LIỆU THIẾT BỊ – chỉ xem trong lúc xác minh; không khóa chuyển tab.':'CHẾ ĐỘ CHỈ XEM – Chỉ Admin/Quản lý được tạo, sửa, xóa và lưu danh mục.';$('dmActionHead').hidden=!writable;if(!writable)setSetup(false);const checks=validate(),out=$('dmRows'),filtered=filterDraft();const frag=document.createDocumentFragment();for(let k=0;k<filtered.length;k++){const {r,i}=filtered[k],x=checks[i],tr=document.createElement('tr');cell(tr,i+1);for(const fieldKey of ['tower','floor','apartment']){if(!writable){cell(tr,r[fieldKey]);continue}const el=field(r[fieldKey],'',v=>{if(canWrite())r[fieldKey]=v});el.addEventListener('change',drawRows);cell(tr,el)}cell(tr,x.m||'—');const td=cell(tr,x.label);td.className=x.kind==='error'?'dmError':x.kind==='existing'?'dmWarn':'';if(writable)cell(tr,button('Xóa',()=>{if(!requireWrite())return;draft.splice(i,1);drawRows()}));frag.append(tr)}if(!filtered.length){const tr=document.createElement('tr'),td=cell(tr,draft.length?'Không có căn hộ phù hợp bộ lọc.':'Chưa tạo danh sách.');td.colSpan=writable?7:6;frag.append(tr)}out.replaceChildren(frag);const n=checks.filter(x=>x.kind==='new').length,e=checks.filter(x=>x.kind==='error').length,d=checks.filter(x=>x.kind==='existing').length,all=floorStats(draft),shown=floorStats(filtered.map(x=>x.r));$('dmFloorStats').textContent='Toàn bộ: '+all.towers+' tòa • '+all.floors+' tầng • '+all.units+' căn hộ / mã dự kiến | Đang lọc: '+shown.floors+' tầng • '+shown.units+' căn hộ';$('dmSummary').textContent=draft.length+' dòng • '+n+(master?' mới':' chưa đối chiếu')+' • '+d+' đã có • '+e+' lỗi'+(master?' • Sức chứa tối đa 4.000 dòng':' • Chưa có danh mục gốc');$('dmVisibleCount').textContent='Hiển thị '+filtered.length+' / '+draft.length+' dòng';drawDraftStats(checks,filtered,all,n,d,e);$('dmReadDraft').disabled=io||dmReading||!draftOwner;$('dmSaveDraft').disabled=io||!draftOwner||!serverVersion||e>0||!dirtyDraft();$('dmSave').disabled=io||!master||!serverVersion||!draft.length||e>0||dirtyDraft();$('dmToggleSetup').disabled=io;$('dmExport').disabled=io||!draft.length||e>0;$('dmImport').disabled=io;$('dmTemplate').disabled=io;for(const id of ['dmGenerate','dmGroupAdd','dmRowAdd','dmClose'])$(id).disabled=io;for(const el of out.querySelectorAll('input,button'))el.disabled=io;for(const el of $('dmGroups').querySelectorAll('input,button'))el.disabled=io||!writable;for(const id of ['dmToggleSetup','dmRowAdd','dmTemplate','dmImport','dmExport','dmSaveDraft','dmSave','dmGroupAdd','dmGenerate']){const el=$(id);el.hidden=!roleWritable;if(!writable)el.disabled=true;} $('dmReadDraft').textContent=writable?'MỞ BẢN NHÁP':'LÀM MỚI BẢN NHÁP';}
+function replaceDraft(next){if(!requireWrite())return false;const count=draft.length,merged=mergeRows(draft,next);draft=merged;clearFilters();drawRows();message('Đã bổ sung '+(merged.length-count)+' dòng mới; giữ nguyên danh sách trước đó.');return true}
+function setSetup(expanded){expanded=expanded&&canWrite()&&!(deviceMode()&&(dmReading||dmPreview));$('dmSetupBody').hidden=!expanded;$('dmToggleSetup').textContent=expanded?'THU GỌN':'TẠO DANH MỤC';$('dmToggleSetup').setAttribute('aria-expanded',String(expanded));}
+function close(){if(io)return false;if(dirtyDraft()&&!confirm('Đóng và bỏ thay đổi chưa lưu?'))return false;cacheView=captureDmView();cacheGeneration++;dmReadSeq++;dmReading=false;dmPreview=false;dmPreviewHint=null;clearTimeout(cacheTimer);draft=[];savedSignature='[]';draftOwner='';serverVersion=null;open=false;$('dmPanel').hidden=true;$('dmSavedCatalog').hidden=false;$('webCatalog').classList.remove('dmMode');document.body.classList.remove('dmFixed');return true}
+function show(){if(section!=='apartments'||!draftStorageKey())return;cacheGeneration++;dmReadSeq++;dmReading=false;dmPreview=false;dmPreviewHint=null;open=true;$('dmPanel').hidden=false;$('dmSavedCatalog').hidden=true;$('webCatalog').classList.add('dmMode');document.body.classList.add('dmFixed');const wrap=$('webCatalog').closest('.wrap');if(wrap)wrap.scrollTop=0;setSetup(false);draftOwner=draftStorageKey();draft=[];savedSignature='[]';serverVersion=null;clearFilters();if(!groups.length){groups=[{from:'01',to:'01',count:'',list:''}];drawGroups()}const scope=cacheScope();if(cacheUsable(draftCache,scope)){draft=cacheCopy(draftCache.rows);serverVersion=draftCache.version;savedSignature=signature();message('Đã mở '+draft.length+' dòng từ bộ nhớ tạm.');cacheText('Dữ liệu đã tải · '+new Date(draftCache.checkedAt).toLocaleTimeString('vi-VN'));drawRows();restoreDmView(cacheView);if(deviceMode()&&!cacheFresh(draftCache,scope,Date.now()))void readDraft(false,{projectId:project,version:draftCache.version,rows:cacheCopy(draftCache.rows)});else scheduleDmCache(cacheFresh(draftCache,scope,Date.now())?CACHE_MS:0)}else{draftCache=null;cacheView=null;cacheText('');if(!deviceMode()){drawRows();readDraft(true).finally(()=>{if(open)scheduleDmCache()});return;}
+ dmPreview=true;dmReading=true;drawRows();const seq=++dmReadSeq;const owner=draftOwner;
+ void diskDraft(scope).then(old=>{if(!open||section!=='apartments'||seq!==dmReadSeq||scope!==cacheScope()||owner!==draftOwner)return;dmReading=false;return readDraft(true,old);}).catch(e=>{if(seq===dmReadSeq&&open){dmReading=false;readDraft(true);}});
+}}
+function download(bytes,name){const u=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+async function xlsx(){if(typeof window.WATER_WEB_LOAD_XLSX!=='function')throw Error('Không có bộ đọc Excel.');return window.WATER_WEB_LOAD_XLSX()}
+async function exportFile(template){if(!requireWrite()||io)return;io=true;drawRows();try{const X=await xlsx(),rows=template?[['CT1','12A','01']]:draft.map(r=>[tower(r.tower),floor(r.floor),apt(r.apartment),meter(r)]),header=template?['Tòa','Tầng','Căn hộ']:['Tòa','Tầng','Căn hộ','Mã đồng hồ'];const ws=X.utils.aoa_to_sheet([header,...rows]);ws['!cols']=header.map((_,i)=>({wch:i===3?22:15}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'DANH_MUC');download(X.write(wb,{bookType:'xlsx',type:'array'}),(template?'MAU_DANH_MUC':'DANH_MUC_NHAP_'+project)+'.xlsx');message(template?'Đã tạo file mẫu.':'Đã xuất danh sách nháp, chưa lưu CSDL.')}catch(e){message(e.message,true)}finally{io=false;drawRows()}}
+async function importFile(file){if(!requireWrite()||!file||io)return;if(file.size>5*1024*1024){message('File tối đa 5 MB.',true);return}io=true;drawRows();try{const X=await xlsx(),wb=X.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];const range=X.utils.decode_range(ws['!ref']||'A1:A1');if(range.e.r>LIMIT||range.e.c>20)throw Error('File vượt giới hạn 4.000 dòng hoặc 21 cột.');const rows=X.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});const header=(rows.shift()||[]).map(v=>String(v).trim().toLowerCase());const idx=['tòa','tầng','căn hộ'].map(k=>header.indexOf(k));if(idx.some(i=>i<0))throw Error('File cần có 3 cột Tòa, Tầng, Căn hộ theo mẫu.');const next=rows.filter(r=>r.some(v=>String(v).trim())).map(r=>({tower:txt(r[idx[0]]),floor:txt(r[idx[1]]),apartment:txt(r[idx[2]])}));if(next.length>LIMIT)throw Error('Vượt 4.000 dòng.');if(replaceDraft(next))message('Đã đọc '+next.length+' dòng Excel, tổng bản nháp '+draft.length+' dòng. Kiểm tra trước khi lưu.')}catch(e){message(e.message,true)}finally{io=false;drawRows()}}
+for(const id of ['dmFilterTower','dmFilterFloor','dmFilterApt'])$(id).addEventListener('change',()=>{if(id==='dmFilterTower'){$('dmFilterFloor').value='';$('dmFilterApt').value=''}if(id==='dmFilterFloor')$('dmFilterApt').value='';drawRows()});
+$('dmSearch').addEventListener('input',()=>{drawRows()});$('dmClearFilters').onclick=()=>{clearFilters();drawRows()};
+let dialogPhase='',dialogResolve=null,dialogTimer=null;
+const saveDialog=$('dmSaveDialog');
+function closeSaveDialog(){if(dialogTimer){clearTimeout(dialogTimer);dialogTimer=null}if(saveDialog.open)saveDialog.close();dialogPhase=''}
+function showSaveDialog(phase,main,detail=''){
+ if(dialogTimer){clearTimeout(dialogTimer);dialogTimer=null}
+ dialogPhase=phase;saveDialog.dataset.phase=phase;
+ $('dmSaveDialogTitle').textContent=phase==='working'?'ĐANG LƯU DỮ LIỆU':phase==='success'?'LƯU THÀNH CÔNG':phase==='error'?'KHÔNG LƯU ĐƯỢC':'XÁC NHẬN LƯU DỮ LIỆU';
+ $('dmSaveDialogIcon').textContent=phase==='success'?'✓':phase==='error'?'!':phase==='working'?'':'?';
+ $('dmSaveDialogText').textContent=main;$('dmSaveDialogDetail').textContent=detail;
+ $('dmSaveProgress').hidden=phase!=='working';
+ $('dmSaveDialogYes').hidden=phase!=='confirm';$('dmSaveDialogNo').hidden=phase==='working'||phase==='success';$('dmSaveDialogNo').textContent=phase==='error'?'Đóng':'Hủy';
+ saveDialog.setAttribute('aria-busy',String(phase==='working'));
+ if(!saveDialog.open)saveDialog.showModal();
+ if(phase==='confirm')$('dmSaveDialogNo').focus();else if(phase==='error')$('dmSaveDialogNo').focus();else if(phase==='success')dialogTimer=setTimeout(closeSaveDialog,1600);
+}
+function askStageSave(count){return new Promise(resolve=>{dialogResolve=resolve;showSaveDialog('confirm','Lưu toàn bộ '+count+' dòng bản nháp vào CSDL?','Các dòng đã xóa khỏi bản nháp sẽ được loại bỏ. Chưa ghi danh mục chính thức.')})}
+function answerStageSave(yes){const resolve=dialogResolve;dialogResolve=null;if(!yes)closeSaveDialog();if(resolve)resolve(yes)}
+$('dmSaveDialogYes').onclick=()=>{if(dialogPhase==='confirm')answerStageSave(true)};
+$('dmSaveDialogNo').onclick=()=>{if(dialogPhase==='confirm')answerStageSave(false);else if(dialogPhase==='error')closeSaveDialog()};
+saveDialog.addEventListener('cancel',e=>{e.preventDefault();if(dialogPhase==='confirm')answerStageSave(false);else if(dialogPhase==='error'||dialogPhase==='success')closeSaveDialog()});
+function askPublish233(d){return new Promise(resolve=>{dialogResolve=resolve;showSaveDialog('confirm','Lưu chính thức '+d.remaining+' đồng hồ mới và cấp QR?','Dự án '+project+' · Hiện có '+d.liveCount+' · Bỏ qua '+d.existing+' đồng hồ đã có · Sau khi lưu: '+(d.liveCount+d.remaining)+' đồng hồ. Lưu từng lô tối đa '+d.batchLimit+'; giữ bản nháp. Chỉ xác nhận khi đã sao lưu CSDL và không có thao tác sửa trực tiếp danh mục trong lúc lưu.');$('dmSaveDialogTitle').textContent='XÁC NHẬN LƯU CHÍNH THỨC'})}
+function validPublishPlan(d){return d&&d.canPublish===true&&d.draftVersion===serverVersion&&typeof d.planVersion==='string'&&d.planVersion&&Number.isInteger(d.remaining)&&d.remaining>=0&&Number.isInteger(d.existing)&&d.existing>=0&&d.remaining+d.existing===draft.length&&d.draftCount===draft.length&&Number.isInteger(d.liveCount)&&d.liveCount>=0&&Number.isInteger(d.batchLimit)&&d.batchLimit>0&&d.batchLimit<=200}
+async function saveToStage(){if(!requireWrite())return;if(io||!master||!serverVersion||dirtyDraft()||!draft.length||validate().some(x=>x.kind==='error'))return;io=true;drawRows();let committed=0,started=false;showSaveDialog('working','Đang đối chiếu danh mục và bản nháp…','Chỉ kiểm tra, chưa ghi CSDL.');try{let d=await api230('catalogpublishplan',{expectedVersion:serverVersion});if(!validPublishPlan(d)||d.readOnly!==true)throw Error('Phản hồi kiểm tra chưa đầy đủ.');if(!d.remaining){message('Toàn bộ '+draft.length+' đồng hồ đã có trong danh mục chính thức.');showSaveDialog('success','Không còn đồng hồ mới cần lưu.','Danh mục hiện có '+d.liveCount+' đồng hồ.');return}if(!await askPublish233(d)||!requireWrite())return;started=true;const total=d.remaining;while(d.remaining>0){if(!canWrite()||!window.WATER_BQL_AUTH_OK||draftStorageKey()!==draftOwner)throw Error('Phiên đăng nhập thay đổi.');showSaveDialog('working','Đã xác nhận '+committed+'/'+total+' đồng hồ mới','Đang lưu lô tiếp theo và kiểm tra QR. Không đóng trang.');const prev=d;d=await api230('catalogpublishbatch',{expectedVersion:serverVersion,planVersion:prev.planVersion,confirm:'PUBLISH_DM01_V233'});if(!validPublishPlan(d)||!Number.isInteger(d.added)||d.added<1||d.added>prev.batchLimit||d.remaining!==prev.remaining-d.added||d.liveCount!==prev.liveCount+d.added||d.oldRowsUnchanged!==true||d.draftUnchanged!==true)throw Error('Phản hồi lô chưa xác minh được.');committed+=d.added;}let refreshed=false;try{if(typeof window.WATER_WEB_DM_REFRESH_CATALOG==='function')refreshed=await window.WATER_WEB_DM_REFRESH_CATALOG()}catch(e){}const msg='Đã lưu chính thức và cấp QR '+committed+' đồng hồ. Tổng danh mục: '+d.liveCount+'.';message(msg);showSaveDialog('success',msg,'Bản nháp được giữ nguyên.'+(refreshed?'':' Làm mới danh mục để xem kết quả.'));}catch(e){const msg=String(e.message||e);if(started){message('Đã xác nhận '+committed+' đồng hồ trong lần này. Dừng: '+msg,true);showSaveDialog('error','Đã dừng lưu. '+msg,'Đã xác nhận '+committed+' đồng hồ. Có thể lô cuối chưa trả phản hồi; kiểm tra lại CSDL/danh mục trước khi tiếp tục. Không tự gửi lại.')}else{message(msg,true);showSaveDialog('error',msg,'Chưa ghi danh mục chính thức.')}}finally{io=false;drawRows()}}
+$('dmReadDraft').onclick=()=>readDraft(false);
+$('dmSave').onclick=saveToStage;$('dmSaveDraft').onclick=saveDraft;$('dmToggleSetup').onclick=()=>setSetup($('dmSetupBody').hidden);$('dmOpen').onclick=show;$('dmClose').onclick=close;$('dmGroupAdd').onclick=()=>{if(!requireWrite())return;groups.push({from:'01',to:'01',count:'',list:''});drawGroups()};$('dmGenerate').onclick=()=>{if(!requireWrite())return;try{if(!groups.length)throw Error('Thêm ít nhất một nhóm tầng.');const liveGroups=Array.from($('dmGroups').querySelectorAll('tr[data-dm-group-row]'),tr=>Object.fromEntries(Array.from(tr.querySelectorAll('input[data-dm-group-field]'),el=>{const k=el.dataset.dmGroupField;if(k==='from'||k==='to')el.value=formatFloorInput(el.value);return [k,el.value]})));const rows=generate($('dmTower').value,liveGroups,$('dmAliases').value);groups=liveGroups;drawGroups();if(replaceDraft(rows)){const stats=floorStats(rows);message('Đã tạo '+stats.floors+' tầng, '+stats.units+' căn hộ / đồng hồ; tổng bản nháp '+draft.length+' dòng.');setSetup(false);const sc=$('dmRows').closest('.dmPreviewTable');if(sc)sc.scrollTop=0} }catch(e){message(e.message,true)}};$('dmRowAdd').onclick=()=>{if(!requireWrite())return;if(draft.length>=LIMIT)return message('Đã đủ 4.000 dòng.',true);draft.push({tower:txt($('dmTower').value),floor:'',apartment:''});clearFilters();drawRows();const sc=$('dmRows').closest('.dmPreviewTable');if(sc)sc.scrollTop=sc.scrollHeight};$('dmTemplate').onclick=()=>exportFile(true);$('dmExport').onclick=()=>exportFile(false);$('dmImport').onclick=()=>{if(requireWrite())$('dmFile').click()};$('dmFile').onchange=()=>{const f=$('dmFile').files[0];$('dmFile').value='';if(f)importFile(f)};
+window.WATER_DM01={enter(){if(!open)show()},sync(s){section=s.page;master=s.master;existing=s.rows||[];$('dmOpen').hidden=section!=='apartments';$('dmOpen').textContent=canWrite()?'Tạo dữ liệu đồng hồ':'Xem bản nháp';const sig=JSON.stringify([master,existing.map(r=>[r.tower,r.floor,r.apartment,r.meter])]);if(open&&sig!==catalogViewSignature){catalogViewSignature=sig;const sc=$('dmRows').closest('.dmPreviewTable'),y=sc?sc.scrollTop:0;drawRows();if(sc)sc.scrollTop=y}else catalogViewSignature=sig},canAuto:dmAutoAllowed,canLeave(key){return !open||key==='apartments'||close()}};
+window.addEventListener('beforeunload',e=>{if(open&&dirtyDraft()){e.preventDefault();e.returnValue=''}});
+// Pure functions for source-level tests.
+})();
+</script>
 <dialog id="projectSaveDialog" class="projectSaveDialog" aria-labelledby="projectSaveTitle"><div class="projectSaveInner"><h3 id="projectSaveTitle">LƯU THÔNG TIN DỰ ÁN</h3><p id="projectSaveMessage" role="status" aria-live="polite"></p><div id="projectSaveProgress" class="projectSaveProgress"><i></i></div><button type="button" id="projectSaveDismiss" hidden>ĐÓNG</button></div></dialog>
 <dialog id="meterPhotoDialog" aria-labelledby="meterPhotoTitle"><div class="catDetailHead"><h3 id="meterPhotoTitle">ẢNH ĐỒNG HỒ</h3><div class="catActions"><a id="meterPhotoDownload" class="catPrint" target="_blank" rel="noopener noreferrer" hidden>TẢI ẢNH</a><button type="button" id="meterPhotoClose">ĐÓNG</button></div></div><div class="meterPhotoBody"><p id="meterPhotoNote" role="status"></p><img id="meterPhotoImage" alt="Ảnh đồng hồ" hidden></div></dialog>
 <script id="waterWebAdminBundled401Fix05">
@@ -649,11 +1177,11 @@ function tabInvalidateR1(action){
  const period=action==='periodsave301',assign=action==='assignsave303',seed=action==='seedcommit701',projectInfo=action==='projectinfosave';
  if(!catalog&&!period&&!assign&&!seed&&!projectInfo)return false;
  tabCacheGenerationR1++;
- if(catalog||projectInfo){deviceCatalogR2=null;devicePeriodR2=null;deviceEpochR2++;window.WATER_LIVE_DEVICE_R1?.invalidate('catalog');window.WATER_LIVE_DEVICE_R1?.invalidate('overview');tabCatalogDirtyR1=true;catalogEpoch++;catalogVersion='';lastCatalogCheck=0;}
+ if(catalog||projectInfo){window.WATER_LIVE_DEVICE_R1?.invalidate('draft');deviceCatalogR2=null;devicePeriodR2=null;deviceEpochR2++;window.WATER_LIVE_DEVICE_R1?.invalidate('catalog');window.WATER_LIVE_DEVICE_R1?.invalidate('overview');tabCatalogDirtyR1=true;catalogEpoch++;catalogVersion='';lastCatalogCheck=0;}
  if(period){window.WATER_LIVE_DEVICE_R1?.invalidate('period');tabPeriodDirtyR1=true;}
  if(catalog||period||assign){window.WATER_LIVE_DEVICE_R1?.invalidate('assignment');tabAssignDirtyR1=true;}
  if(catalog||period||seed)window.WATER_WEB_SEED701_INVALIDATE?.(action);
- if(catalog||period||assign||seed){window.WATER_LIVE_DEVICE_R1?.invalidate('overview');devicePeriodR2=null;u402Cache.clear();u402Stale=true;u402Epoch++;}
+ if(catalog||period||assign||seed){window.WATER_LIVE_DEVICE_R1?.invalidate('close');window.WATER_LIVE_DEVICE_R1?.invalidate('overview');devicePeriodR2=null;u402Cache.clear();u402Stale=true;u402Epoch++;}
  return true;
 }
 function request(action='cataloglist',extra={},background=false){
@@ -677,7 +1205,7 @@ function a303EnterCacheR1(){
 }
 async function readCatalogDeviceR2(){const t=session()?.sessionToken,g=deviceEpochR2;if(!allowed()||master)return;const old=await window.WATER_LIVE_DEVICE_R1?.get('catalog','ALL');if(old&&g===deviceEpochR2&&allowed()&&session()?.sessionToken===t&&!master){deviceCatalogR2=old;render();renderTower();}}
 window.WATER_WEB_DEVICE_ERROR_R2=e=>{if(/phiên|không có quyền|hết hạn|từ chối|dự án đã thay đổi/i.test(String(e?.message||e))){deviceEpochR2++;devicePeriodR2=null;deviceCatalogR2=null;renderTower();render();}};
-window.WATER_WEB_DEVICE_PERIOD_R2=async function(wanted){const t=session()?.sessionToken,g=++deviceEpochR2;devicePeriodR2=null;const v=window.WATER_LIVE_DEVICE_R1;if(!allowed()||!v?.active())return;const [c,d]=await Promise.all([master?null:v.get('catalog','ALL'),wanted?v.get('overview',wanted):v.latest('overview')]);if(g!==deviceEpochR2||!allowed()||session()?.sessionToken!==t)return;if(!master&&c)deviceCatalogR2=c;if(d&&(!wanted||d.period===wanted))devicePeriodR2=d;document.body.dataset.waterDeviceOverviewHit=String(!!devicePeriodR2);renderTower();if(catalogPages.includes(page))render();};
+window.WATER_WEB_DEVICE_PERIOD_R2=async function(wanted){const t=session()?.sessionToken,g=++deviceEpochR2;devicePeriodR2=null;const v=window.WATER_LIVE_DEVICE_R1;if(!allowed()||!v?.active())return;const [c,d]=await Promise.all([master?null:v.get('catalog','ALL'),wanted?v.get('overview',wanted):v.latest('overview')]);if(g!==deviceEpochR2||!allowed()||session()?.sessionToken!==t)return;if(!master&&c)deviceCatalogR2=c;if(d&&(!wanted||d.period===wanted))devicePeriodR2=d;document.body.dataset.waterDeviceOverviewHit=String(!!devicePeriodR2);if(devicePeriodR2)window.WATER_WEB_REPORT_PREVIEW_R3?.(devicePeriodR2);renderTower();if(catalogPages.includes(page))render();};
 async function loadCatalog(){if(busy||editing||savingProject||photoPreparing||!allowed())return;busy=true;catalogEpoch++;attempted=true;errorText='';render();void readCatalogDeviceR2();try{master=await request('cataloglist',{webSync:'232'});deviceCatalogR2=null;void window.WATER_LIVE_DEVICE_R1?.put('catalog','ALL',master);catalogVersion=master.version||'';catalogSignature=JSON.stringify([master.info,master.infoVersion,master.catalog]);tabCatalogDirtyR1=false;lastCatalogCheck=Date.now();if(master.info&&master.info.name)$('projectName').textContent=master.info.name}catch(e){master=null;catalogVersion='';catalogSignature='';errorText=txt(e.message);window.WATER_WEB_DEVICE_ERROR_R2?.(e)}finally{busy=false;render();renderTower()}}
 window.WATER_WEB_SEED701_REQUEST=(action,extra={})=>{if(!['seedlist701','seedpreview701','seedcommit701','seeddownload701','seedimport701'].includes(action)||!canWrite())return Promise.reject(Error('Không có quyền hoặc API không hợp lệ.'));return request(action,extra)};
 window.WATER_WEB_DM_REFRESH_CATALOG=async()=>{await loadCatalog();return !!master};
@@ -696,7 +1224,7 @@ function statLine(parent,label,value){const row=document.createElement('div');ro
 function statHeading(parent,label){const h=document.createElement('h4');h.textContent=label;parent.append(h)}
 function statBars(parent,rows){const groups=new Map();for(const r of rows){const t=txt(r.tower)||'Chưa rõ';groups.set(t,(groups.get(t)||0)+1)}const max=Math.max(1,...groups.values());for(const [t,n] of [...groups].sort((a,b)=>a[0].localeCompare(b[0],'vi',{numeric:true}))){const row=document.createElement('div');row.className='catalogStatBar';const l=document.createElement('span'),track=document.createElement('div'),fill=document.createElement('i'),v=document.createElement('b');l.textContent=t;track.className='catalogStatTrack';fill.style.width=n/max*100+'%';track.append(fill);v.textContent=n.toLocaleString('vi-VN');row.append(l,track,v);parent.append(row)}}
 function qrPrintableCount(rows){const seen=new Set();for(const r of rows){const q=qrItem(r);if(q)seen.add(q.meter)}return seen.size}
-function renderCatalogStats(data,rows){const p=$('catStatsPanel'),count=$('catCount');if(!['meters','qr'].includes(page))return;const fmt=n=>n.toLocaleString('vi-VN'),ready=!!master||page==='meters'&&!!deviceCatalogR2;const box=document.createElement('div');statHeading(box,page==='qr'?'THỐNG KÊ TEM QR':'THỐNG KÊ ĐỒNG HỒ');statLine(box,'Tổng đồng hồ',ready?fmt(data.length):'—');if(page==='qr'){const n=ready?qrPrintableCount(data):0;statLine(box,'Đủ điều kiện in QR',ready?fmt(n):'—');statLine(box,'Chưa đủ điều kiện in',ready?fmt(data.length-n):'—')}else statLine(box,'Số tòa / khu vực',ready?new Set(data.map(r=>r.tower).filter(Boolean)).size:'—');statHeading(box,'Số đồng hồ theo tòa');if(ready)statBars(box,data);statHeading(box,'THỐNG KÊ THEO BỘ LỌC');statLine(box,'Số đồng hồ đang lọc',ready?fmt(rows.length):'—');if(page==='qr'){const n=ready?qrPrintableCount(rows):0;statLine(box,'Số tem có thể in',ready?fmt(n):'—');statLine(box,'Số trang A4 (80 tem/trang)',ready?fmt(Math.ceil(n/80)):'—');$('catPrintBatch').disabled=!ready||busy||!allowed()||!n}else{const known=ready&&fallback&&Array.isArray(fallback.rows)&&fallback.period;const s=known?dashboardStats(rows,fallback.rows).totals:null;statLine(box,'Đã có chỉ số',s?fmt(s.done):'—');statLine(box,'Chưa có chỉ số',s?fmt(s.total-s.done):'—');statLine(box,'Kỳ ghi nước',fallback&&fallback.period||'—')}p.replaceChildren(box,count)}
+function renderCatalogStats(data,rows){const p=$('catStatsPanel'),count=$('catCount');if(!['meters','qr'].includes(page))return;const fmt=n=>n.toLocaleString('vi-VN'),ready=!!master||!!deviceCatalogR2;const box=document.createElement('div');statHeading(box,page==='qr'?'THỐNG KÊ TEM QR':'THỐNG KÊ ĐỒNG HỒ');statLine(box,'Tổng đồng hồ',ready?fmt(data.length):'—');if(page==='qr'){const n=ready?qrPrintableCount(data):0;statLine(box,'Đủ điều kiện in QR',master?fmt(n):'—');statLine(box,'Chưa đủ điều kiện in',master?fmt(data.length-n):'—')}else statLine(box,'Số tòa / khu vực',ready?new Set(data.map(r=>r.tower).filter(Boolean)).size:'—');statHeading(box,'Số đồng hồ theo tòa');if(ready)statBars(box,data);statHeading(box,'THỐNG KÊ THEO BỘ LỌC');statLine(box,'Số đồng hồ đang lọc',ready?fmt(rows.length):'—');if(page==='qr'){const n=ready?qrPrintableCount(rows):0;statLine(box,'Số tem có thể in',master?fmt(n):'—');statLine(box,'Số trang A4 (80 tem/trang)',master?fmt(Math.ceil(n/80)):'—');$('catPrintBatch').disabled=!master||busy||!allowed()||!n}else{const known=ready&&fallback&&Array.isArray(fallback.rows)&&fallback.period;const s=known?dashboardStats(rows,fallback.rows).totals:null;statLine(box,'Đã có chỉ số',s?fmt(s.done):'—');statLine(box,'Chưa có chỉ số',s?fmt(s.total-s.done):'—');statLine(box,'Kỳ ghi nước',fallback&&fallback.period||'—')}p.replaceChildren(box,count)}
 function render(){return window.WATER_WEB_PERF_R10.measure('catalog_render',()=>renderPerfR10Original_());}
 function renderPerfR10Original_(){if(!catalogPages.includes(page))return;const data=list();$('catPrintBatch').hidden=page!=='qr';$('catPrintBatch').disabled=true;if(window.WATER_DM01)window.WATER_DM01.sync({page,master:!!master,rows:data.map(r=>({tower:r.tower,floor:r.floor,apartment:r.apartment,meter:r.meter}))});$('catReload').disabled=busy||editing||savingProject;$('catAudit').hidden=true;$('catExport').hidden=true;$('projectEditActions').hidden=page!=='project';$('catAudit').disabled=busy||!master;$('catExport').disabled=busy||page==='project'||!data.length||(!master&&!!deviceCatalogR2);$('catAuditResult').hidden=true;$('catSource').textContent=!master&&deviceCatalogR2?'Danh mục thiết bị · '+data.length+' dòng · đang đối chiếu nền':busy?'Đang tải danh mục gốc…':master?'Nguồn: DANH_MUC_DONG_HO · '+data.length+' dòng':fallback?'Tham khảo từ kỳ ghi '+fallback.period+' · Không phải danh mục gốc':'Chưa có dữ liệu danh mục';$('catNote').classList.toggle('catalogWarning',!master);$('catNote').textContent=master?(page==='qr'?'Chỉ sử dụng tem đã cấp trong danh mục. Không tự tạo mã bảo mật.':'Tra cứu chỉ đọc; chưa mở thêm/sửa/xóa để bảo vệ mã đồng hồ, công thức và lịch sử.'):((errorText?'API danh mục gốc: '+errorText+'. ':'')+'Chưa đọc được danh mục gốc. Không dùng dữ liệu kỳ ghi để kết luận số lượng đồng hồ đầy đủ hoặc tạo QR.');$('catProject').hidden=page!=='project';$('projectPhotoBox').hidden=page!=='project';$('catListing').hidden=page==='project';if(page==='project'){renderProjectForm();renderProjectPhoto();return}
 filters(data);const t=$('catTower').value,f=$('catFloor').value,ap=$('catApt').value,q=txt($('catSearch').value).toLowerCase();let rows=data.filter(r=>(!t||r.tower===t)&&(!f||r.floor===f)&&(!ap||r.apartment===ap)&&(!q||[r.tower,r.floor,r.apartment,r.meter].join(' ').toLowerCase().includes(q)));
@@ -778,9 +1306,9 @@ function projectDraft(info){const d={};editableFields.forEach(([key])=>d[key]=tx
 function dirtyProject(){return !!(pendingPhoto||(editing&&master&&draft&&JSON.stringify(draft)!==JSON.stringify(projectDraft(master.info))))}
 function updateProjectButtons(){const ready=!!(master&&master.info&&master.infoVersion&&allowed());$('projectEdit').disabled=!ready||editing||busy||savingProject||photoPreparing;$('projectSave').disabled=!ready||!editing||busy||savingProject||photoPreparing||!dirtyProject();$('projectClose').disabled=savingProject||photoPreparing;$('projectEditStatus').textContent=editMessage||(!ready?'Chưa kết nối được API quản lý thông tin dự án.':editing?'Đang chỉnh sửa thông tin dự án.':'Chế độ xem thông tin dự án.');$('catReload').disabled=busy||editing||savingProject||photoPreparing;}
 function renderProjectForm(){
- const info=master?master.info:{},box=$('catProject'),grid=document.createElement('div');grid.className='catProjectGrid';
- $('catSource').textContent=busy?'Đang tải thông tin dự án…':master?'Nguồn: THONG_TIN_DU_AN':'Chưa kết nối được thông tin dự án gốc';
- $('catNote').textContent=master?'':(errorText?'API: '+errorText+'. ':'')+'Cần cập nhật Apps Script phiên bản V2.5. Không lưu dữ liệu khi chưa đọc được bản gốc.';
+ const info=master?master.info:(deviceCatalogR2?.info||{}),box=$('catProject'),grid=document.createElement('div');grid.className='catProjectGrid';
+ $('catSource').textContent=!master&&deviceCatalogR2?.info?'Thông tin thiết bị · đang đối chiếu nền':busy?'Đang tải thông tin dự án…':master?'Nguồn: THONG_TIN_DU_AN':'Chưa kết nối được thông tin dự án gốc';
+ $('catNote').textContent=master?'':deviceCatalogR2?.info?'Thông tin đã lưu trên thiết bị, chỉ xem. Chờ xác minh trước khi chỉnh sửa.':(errorText?'API: '+errorText+'. ':'')+'Cần cập nhật Apps Script phiên bản V2.5. Không lưu dữ liệu khi chưa đọc được bản gốc.';
  const fields=[['code','Mã dự án',project],['name','Tên dự án',info.name||(fallback&&fallback.projectName)],['address','Địa chỉ',info.address],['unit','Đơn vị quản lý',info.unit],['manager','Người quản lý',info.manager],['status','Trạng thái',info.status],['startDay','Ngày bắt đầu ghi',info.startDay],['endDay','Ngày kết thúc ghi',info.endDay],['avgMonths','Số tháng tính bình quân',info.avgMonths],['notes','Ghi chú',info.notes]];
  fields.forEach(([key,label,value])=>{const def=editableFields.find(x=>x[0]===key);if(!editing||!def){appendField(grid,label+':',txt(value)||'Chưa có dữ liệu');grid.lastElementChild.dataset.projectField=key;return}const wrap=document.createElement('label');wrap.className='catField projectInputField';wrap.dataset.projectField=key;const cap=document.createElement('small');cap.textContent=label+':';let input;if(key==='avgMonths'){input=document.createElement('select');['','2','3'].forEach(v=>input.add(new Option(v||'Chọn số tháng',v)))}else if(key==='notes'){input=document.createElement('textarea');input.rows=2;input.maxLength=def[2]}else{input=document.createElement('input');if(key==='startDay'||key==='endDay'){input.type='number';input.min='1';input.max='31';input.step='1'}else{input.type='text';input.maxLength=def[2]}}input.name=key;input.value=draft[key]||'';input.disabled=savingProject;input.addEventListener('input',()=>{draft[key]=input.value;editMessage='';updateProjectButtons()});wrap.append(cap,input);grid.append(wrap)});
  box.replaceChildren(grid);updateProjectButtons();
@@ -796,7 +1324,7 @@ $('projectSave').onclick=async()=>{if(!canWrite())return;if(!editing||savingProj
  const clean=Object.fromEntries(Object.entries(draft).map(([k,v])=>[k,txt(v)])),start=Number(clean.startDay),end=Number(clean.endDay),avg=Number(clean.avgMonths);
  if(!Number.isInteger(start)||start<1||start>31||!Number.isInteger(end)||end<start||end>31||![2,3].includes(avg)){editMessage='Ngày ghi phải từ 1–31, kết thúc không trước bắt đầu; bình quân chọn 2 hoặc 3 tháng.';updateProjectButtons();return}
  if(!dirtyProject())return;savingProject=true;editMessage='Đang lưu thông tin dự án…';let saved=false;projectSaveDialog('pending','Đang lưu thông tin dự án, vui lòng không đóng trang…');renderProjectForm();renderProjectPhoto();
- try{const d=await request('projectinfosave',{info:JSON.stringify(clean),expectedVersion:master.infoVersion,imageData:pendingPhoto});if(!d.info||!d.infoVersion||(pendingPhoto&&!safePhotoUrl(d.info.imageUrl)))throw Error('Phản hồi lưu chưa đầy đủ. Làm mới để kiểm tra.');master.info=d.info;master.infoVersion=d.infoVersion;if(pendingPhoto){savedPhoto=pendingPhoto;photoKey=safePhotoUrl(d.info.imageUrl);photoSeq++;photoLoading=false;photoAttempted=true;}pendingPhoto='';editing=false;draft=null;photoMessage='';editMessage='Đã lưu thông tin dự án.';saved=true;if(d.info.name)$('projectName').textContent=d.info.name}
+ try{const d=await request('projectinfosave',{info:JSON.stringify(clean),expectedVersion:master.infoVersion,imageData:pendingPhoto});if(!d.info||!d.infoVersion||(pendingPhoto&&!safePhotoUrl(d.info.imageUrl)))throw Error('Phản hồi lưu chưa đầy đủ. Làm mới để kiểm tra.');master.info=d.info;master.infoVersion=d.infoVersion;void window.WATER_LIVE_DEVICE_R1?.put('catalog','ALL',master);if(pendingPhoto){savedPhoto=pendingPhoto;photoKey=safePhotoUrl(d.info.imageUrl);photoSeq++;photoLoading=false;photoAttempted=true;}pendingPhoto='';editing=false;draft=null;photoMessage='';editMessage='Đã lưu thông tin dự án.';saved=true;if(d.info.name)$('projectName').textContent=d.info.name}
  catch(e){editMessage=txt(e.message)+' Nếu yêu cầu hết thời gian, kiểm tra dữ liệu đã lưu trước khi thử lại.'}
  finally{savingProject=false;renderProjectForm();renderProjectPhoto();if(saved){const wrap=document.querySelector('.webLayout>.wrap');if(wrap)wrap.scrollTop=0;projectSaveDialog('success','Đã lưu thông tin dự án thành công.')}else projectSaveDialog('error',editMessage)}
 };
@@ -880,7 +1408,7 @@ window.addEventListener('beforeunload',e=>{if(a303Saving||(page==='assignment'&&
 setInterval(()=>{if(page==='assignment'&&!document.hidden&&navigator.onLine&&allowed()&&a303Data&&!a303Loading&&!a303Saving&&!a303Dirty()&&!$('a303Body').querySelector('details[open]'))a303Load(undefined,true);},60000);
 // V4.01 FIX03: read-only, session-scoped summary cache; lazy detail by visible towers.
 // V4.02: unified operational list. Close/lock and exception writes remain disabled.
-let u402Data=null,u402Busy=false,u402Opening=false,u402Stale=true,u402Session='',u402Cache=new Map(),u402Epoch=0,u402EntryTower='',u402EntryPeriod='',u402RefreshPending=false;
+let u402DiskPreviewR3=false,u402Data=null,u402Busy=false,u402Opening=false,u402Stale=true,u402Session='',u402Cache=new Map(),u402Epoch=0,u402EntryTower='',u402EntryPeriod='',u402RefreshPending=false;
 const u402NumberFormatR11=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:4});
 const u402Fmt=v=>u402NumberFormatR11.format(Number(v));
 const u402Names={ALL:'Tổng đồng hồ',DONE:'Đã ghi',MISSING:'Chưa ghi',ISSUE:'Cần xử lý',PENDING:'Chưa đối chiếu',CHECKED:'Đã đối chiếu',READY:'Đủ điều kiện chốt',BLOCKED:'Chưa đủ điều kiện chốt',EXTRA:'Ngoài danh mục'};
@@ -892,7 +1420,7 @@ function u402Entries(groups,state){
  return groups.filter(r=>({ALL:r.inCatalog,DONE:r.inCatalog&&r.has,MISSING:r.inCatalog&&!r.has,READY:r.ready,BLOCKED:!r.ready,EXTRA:!r.inCatalog})[state]).map(r=>({group:r,rec:(r.reviewRows||[])[0]||null,index:0}));
 }
 function u402ResetScroll_(){const wrap=$('c401Body')?.closest('.u402Table');if(wrap)wrap.scrollTop=0;}
-function u402SessionCheck(){const token=session()?.sessionToken||'';if(token!==u402Session){u402Session=token;u402Cache.clear();u402Data=null;u402Stale=true;u402ResetScroll_();u402Epoch++;}return token;}
+function u402SessionCheck(){const token=session()?.sessionToken||'';if(token!==u402Session){u402Session=token;u402DiskPreviewR3=false;u402Cache.clear();u402Data=null;u402Stale=true;u402ResetScroll_();u402Epoch++;}return token;}
 function u402FiltersReset(state='ALL'){for(const id of ['c401Tower','u402Floor','u402Apt','u402Search'])$(id).value='';$('c401State').value=state;u402ResetScroll_();}
 function u402Render(){return window.WATER_WEB_PERF_R10.measure('close_render',()=>u402RenderPerfR10Original_());}
 function u402RenderPerfR10Original_(){
@@ -907,7 +1435,7 @@ function u402RenderPerfR10Original_(){
  $('c401Reload').disabled=u402Busy||u402Opening;$('c401Period').disabled=u402Busy||u402Opening;
  const tb=$('c401Body'),wrap=tb.closest('.u402Table'),scrollTop=wrap?.scrollTop||0,fragment=document.createDocumentFragment();const val=v=>v==null||v===''?'—':u402Fmt(v);
  // R11C: render is synchronous; session/role checks captured once per render, not once per row. Click handlers retain their own live authorization checks.
- const renderReadOnly=window.WATER_WEB_READ_ONLY,renderCanWrite=canWrite(),renderReadAllowed=!!(renderReadOnly&&d&&allowed()&&session()?.sessionToken===u402Session&&!u402Opening),renderStatus=String(d?.config?.status||'').toUpperCase();
+ const renderReadOnly=window.WATER_WEB_READ_ONLY,renderCanWrite=canWrite(),renderReadAllowed=!!(!u402DiskPreviewR3&&renderReadOnly&&d&&allowed()&&session()?.sessionToken===u402Session&&!u402Opening),renderStatus=String(d?.config?.status||'').toUpperCase();
  entries.forEach(({group:r,rec:v,index},i)=>{
   const tr=document.createElement('tr');if(v?.issue)tr.className='reviewProblem';else if(v?.checked)tr.className='reviewConfirmed';
   const label=v?.label||'—',reason=r.ready?'':(r.reasons||[]).join('; '),s=state==='BLOCKED'||state==='EXTRA'?(reason||v?.state||'Chưa ghi'):(v?.state||r.reviewState||'Chưa ghi');
@@ -925,7 +1453,7 @@ function u402RenderPerfR10Original_(){
  $('c401Check').textContent=d?'Đủ điều kiện chốt: '+u402Fmt(d.total.confirmed)+'/'+u402Fmt(d.total.total)+' · '+(d.ready?'Đạt kiểm tra sơ bộ':'Còn '+u402Fmt(d.total.total-d.total.confirmed)+' đồng hồ chưa đạt')+(d.total.extra||d.total.duplicate||d.total.pending?' · Ngoài DM: '+d.total.extra+' · Trùng: '+d.total.duplicate+' · Chờ/lỗi AI: '+d.total.pending:'')+' · Chưa kích hoạt chốt/khóa':'';$('c401Check').className=d?(d.ready?'c401ok':'c401bad'):'';
 }
 function u402ViewR1(r,v){
- if(!window.WATER_WEB_READ_ONLY||!allowed()||page!=='closePeriod'||!u402Data||session()?.sessionToken!==u402Session||!u402Data.rows.includes(r))return;
+ if(u402DiskPreviewR3||!window.WATER_WEB_READ_ONLY||!allowed()||page!=='closePeriod'||!u402Data||session()?.sessionToken!==u402Session||!u402Data.rows.includes(r))return;
  closeDetailPhoto();detailKey=null;const p=u402Data.period,body=$('catDetailBody'),section=$('catDetail');
  $('catDetailTitle').textContent='CHI TIẾT ĐỒNG HỒ – KỲ '+p+' · Chỉ xem'+(u402Busy||u402Stale?' · Dữ liệu lần trước':'');
  section.classList.add('meterDetailCompact');const first=document.createElement('div');first.className='meterInlineRow meterLocationRow';
@@ -939,24 +1467,24 @@ function u402Valid(d,wanted){return d&&d.closeVersion==='401'&&d.fix==='06'&&d.u
 let u402R2ReadAt={token:"",period:"",at:0};
 async function u402Load(wanted){
  if(u402Busy||u402Opening||!allowed()||window.WATER_WEB_DM_ONLY||page!=='closePeriod')return;
- const token=u402SessionCheck(),requested=typeof wanted==='string'?wanted:($('c401Period').value||''),cached=u402Cache.get(requested),seq=++u402Epoch;
+ const token=u402SessionCheck();let requested=typeof wanted==='string'?wanted:($('c401Period').value||'');const cached=u402Cache.get(requested),seq=++u402Epoch;u402DiskPreviewR3=false;
  u402Data=cached||null;u402Busy=true;u402Stale=true;u402Render();$('c401Status').textContent=cached?'Đang kiểm tra cập nhật · dữ liệu lần trước.':'Đang tải kỳ ghi số…';const started=Date.now();
- try{const d=await request('closecheck401',{period:requested,closeMode:'unified',knownVersion:cached?.version||''});if(token!==session()?.sessionToken||seq!==u402Epoch||!allowed()||page!=='closePeriod')return;
-  if(!u402Valid(d,requested))throw Error('API chưa đúng V4.02. Cập nhật module 44_Web_Close_Period.');
+ try{if(!cached){const v=window.WATER_LIVE_DEVICE_R1,old=requested?await v?.get('close',requested):await v?.latest('close');if(token!==session()?.sessionToken||seq!==u402Epoch||!allowed()||page!=='closePeriod')return;if(old&&u402Valid(old,requested)){requested=old.period;u402Data=old;u402DiskPreviewR3=true;a303Options($('c401Period'),old.periods.map(p=>({label:p,value:p})),null);$('c401Period').value=old.period;u402Render();$('c401Status').textContent='Dữ liệu thiết bị · kỳ '+old.period+' · đang đối chiếu nền (chỉ xem).';}}const d=await request('closecheck401',{period:requested,closeMode:'unified',knownVersion:cached?.version||''});if(token!==session()?.sessionToken||seq!==u402Epoch||!allowed()||page!=='closePeriod')return;
+  if(d.projectId!==project||!u402Valid(d,requested))throw Error('API chưa đúng V4.02. Cập nhật module 44_Web_Close_Period.');
   if(d.unchanged){if(!cached||cached.version!==d.version)throw Error('Phiên bản dữ liệu không khớp.');u402Data=cached;}
   else{if(!d.total||!d.config||!Array.isArray(d.periods)||!Array.isArray(d.rows))throw Error('Thiếu dữ liệu quản lý ghi số.');for(const [state,key] of Object.entries({ALL:'total',DONE:'done',MISSING:'missing',ISSUE:'reviewIssues',PENDING:'reviewPending',CHECKED:'reviewChecked',READY:'confirmed'})){if(u402Entries(d.rows,state).length!==d.total[key])throw Error('Số thống kê '+u402Names[state]+' không khớp danh sách.');}u402Data=d;u402Cache.delete(d.period);u402Cache.set(d.period,d);while(u402Cache.size>3)u402Cache.delete(u402Cache.keys().next().value);}
-  a303Options($('c401Period'),u402Data.periods.map(p=>({label:p,value:p})),null);$('c401Period').value=u402Data.period;u402Stale=false;u402R2ReadAt={token,period:u402Data.period,at:Date.now()};$('c401Status').textContent=(d.unchanged?'Dữ liệu không thay đổi':'Đã cập nhật')+' · '+((Date.now()-started)/1000).toFixed(1)+' giây';
- }catch(e){if(token===session()?.sessionToken&&seq===u402Epoch)$('c401Status').textContent='Chưa cập nhật được: '+txt(e.message)+(cached?' · Dữ liệu lần trước, chỉ xem.':'');}
+  a303Options($('c401Period'),u402Data.periods.map(p=>({label:p,value:p})),null);$('c401Period').value=u402Data.period;u402DiskPreviewR3=false;u402Stale=false;void window.WATER_LIVE_DEVICE_R1?.put('close',u402Data.period,{...u402Data,ok:true,projectId:project});u402R2ReadAt={token,period:u402Data.period,at:Date.now()};$('c401Status').textContent=(d.unchanged?'Dữ liệu không thay đổi':'Đã cập nhật')+' · '+((Date.now()-started)/1000).toFixed(1)+' giây';
+ }catch(e){if(token===session()?.sessionToken&&seq===u402Epoch){if(/phiên|hết hạn|không có quyền|từ chối|sai dự án|không đúng dự án/i.test(txt(e.message))){u402Data=null;u402DiskPreviewR3=false;window.WATER_LIVE_DEVICE_R1?.invalidate('close');}$('c401Status').textContent='Chưa cập nhật được: '+txt(e.message)+(u402Data?' · Dữ liệu lần trước, chỉ xem.':'');}}
  finally{u402Busy=false;if(token!==session()?.sessionToken||!allowed()){u402SessionCheck();u402Data=null;}if(page==='closePeriod'){u402Render();if(u402RefreshPending){u402RefreshPending=false;u402Load(u402EntryPeriod||$('c401Period').value);u402EntryPeriod='';}}}
 }
 function u402Enter(){const token=u402SessionCheck();const p=u402EntryPeriod||$('c401Period').value||'';if(u402Busy){u402EntryPeriod=p;u402RefreshPending=true;return;}u402EntryPeriod='';const cached=u402Cache.get(p);if(token&&cached&&!u402Stale&&u402R2ReadAt.token===token&&u402R2ReadAt.period===p&&Date.now()-u402R2ReadAt.at<60000){u402Data=cached;u402Render();$('c401Status').textContent='Dữ liệu vừa xác minh · Bấm Làm mới để cập nhật ngay.';return;}u402Load(p);}
 function u402Leave(){u402Epoch++;u402RefreshPending=false;}
-async function u402Open(r,v){if(window.WATER_WEB_READ_ONLY)return;if(!v||u402Busy||u402Stale||u402Opening||!u402Data||!allowed()||page!=='closePeriod')return;u402Opening=true;u402Render();$('c401Status').textContent='Đang xác minh bản ghi…';try{await window.WATER_402_OPEN_REVIEW({...v,period:u402Data.period});$('c401Status').textContent='Đã xác minh bản ghi kiểm tra.';}catch(e){u402Stale=true;$('c401Status').textContent=txt(e.message)+' · Bấm Làm mới.';}finally{u402Opening=false;u402Render();}}
+async function u402Open(r,v){if(u402DiskPreviewR3||window.WATER_WEB_READ_ONLY)return;if(!v||u402Busy||u402Stale||u402Opening||!u402Data||!allowed()||page!=='closePeriod')return;u402Opening=true;u402Render();$('c401Status').textContent='Đang xác minh bản ghi…';try{await window.WATER_402_OPEN_REVIEW({...v,period:u402Data.period});$('c401Status').textContent='Đã xác minh bản ghi kiểm tra.';}catch(e){u402Stale=true;$('c401Status').textContent=txt(e.message)+' · Bấm Làm mới.';}finally{u402Opening=false;u402Render();}}
 $('c401State').value='ALL';$('c401Reload').onclick=()=>u402Load();$('c401Period').onchange=()=>{u402FiltersReset();u402Load($('c401Period').value);};
 for(const el of $('c401Panel').querySelectorAll('[data-c403-state]'))el.onclick=()=>{$('c401State').value=el.dataset.c403State;u402ResetScroll_();u402Render();};
 for(const id of ['c401Tower','u402Floor','u402Apt','u402Search','c401State'])$(id).addEventListener(id==='u402Search'?'input':'change',()=>{if(id==='c401Tower'){$('u402Floor').value='';$('u402Apt').value='';}if(id==='u402Floor')$('u402Apt').value='';u402ResetScroll_();u402Render();});
 $('c401Clear').onclick=()=>{u402FiltersReset('ALL');u402Render();};
-window.addEventListener('WATER_402_REVIEW_SAVED',e=>{u402Cache.delete(e.detail.period);u402Stale=true;if(page==='closePeriod')u402Load(e.detail.period);});
+window.addEventListener('WATER_402_REVIEW_SAVED',e=>{window.WATER_LIVE_DEVICE_R1?.invalidate('close');window.WATER_LIVE_DEVICE_R1?.invalidate('overview');u402Cache.delete(e.detail.period);u402Stale=true;if(page==='closePeriod')u402Load(e.detail.period);});
 
 window.addEventListener('WATER_BQL_AUTH_OK',applyDmAccess);view('overview');applyDmAccess();
 })();
@@ -1038,7 +1566,7 @@ global.WATER_SEED_EXCEL_R5D=Object.freeze({parse,workbook});
 const project=String(new URLSearchParams(location.search).get('project')||'').trim().toUpperCase(),DB='water_live_device_r1',STORE='kv',ENC=new TextEncoder(),DEC=new TextDecoder(),MAX=4*1024*1024,AGE=30*86400000;
 const norm=v=>String(v??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function scope(){try{const s=root.WATER_BQL_READ_SESSION?.(),st=s?.staff,code=String(st?.ma||st?.code||st?.staffCode||'').trim().toUpperCase(),role=norm(st?.quyen||st?.role||st?.permission),parts=s?.sessionToken?.split('.');if(!root.WATER_BQL_AUTH_OK||root.WATER_WEB_DM_ONLY||!code||!(['quan ly','bql','admin','quan tri','administrator'].includes(role)&&!root.WATER_WEB_READ_ONLY||['nhan vien','ktv','ky thuat vien','ca truong'].includes(role)&&root.WATER_WEB_READ_ONLY===true)||!parts||parts.length!==2||!parts[1]||!project)return null;const p=JSON.parse(atob(parts[0].replace(/-/g,'+').replace(/_/g,'/')));if(p.p!==project||p.s!==code||p.e!==Number(s.expiresAt)||p.e<=Date.now()||p.e>Date.now()+8*3600000+60000||!(/^[A-Za-z0-9_-]{24}$/.test(p.v)))return null;return {id:JSON.stringify([project,code,role]),readOnly:root.WATER_WEB_READ_ONLY===true,version:p.v,token:s.sessionToken,expires:p.e};}catch(e){return null}}
-const permitted=(s,k)=>!s.readOnly||['catalog','overview'].includes(k);
+const permitted=(s,k)=>!s.readOnly||['catalog','overview','close'].includes(k);
 const same=s=>{const t=scope();return !!t&&t.id===s.id&&t.token===s.token&&t.version===s.version};
 function open(){return new Promise((res,rej)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(Error('IDB_BLOCKED'))})}
 async function txn(mode,action){const db=await open();return new Promise((res,rej)=>{let value;const t=db.transaction(STORE,mode),st=t.objectStore(STORE);try{const q=action(st);if(q)q.onsuccess=()=>{value=q.result}}catch(e){db.close();rej(e);return}t.oncomplete=()=>{db.close();res(value)};t.onabort=t.onerror=()=>{db.close();rej(t.error||Error('IDB'))}})}
@@ -1050,23 +1578,25 @@ function valid(k,p,d){if(d?.ok!==true||d.projectId!==project)return false;
  if(k==='catalog')return p==='ALL'&&typeof d.version==='string'&&!!d.version&&Array.isArray(d.catalog)&&d.catalog.length<=5000&&d.catalog.every(r=>r&&typeof r.meter==='string');
  if(k==='period')return p==='ALL'&&d.autoVersion==='302'&&Array.isArray(d.periods)&&d.periods.length<=200;
  if(k==='assignment')return periodOk(p)&&d.period===p&&d.assignmentVersion==='303'&&d.assignmentFix==='303_FIX02'&&Array.isArray(d.rows)&&d.rows.length<=5000&&Array.isArray(d.staff)&&Array.isArray(d.periods);
+ if(k==='close')return periodOk(p)&&d.period===p&&d.closeVersion==='401'&&d.fix==='06'&&d.unifiedVersion==='402'&&d.readOnly===true&&typeof d.version==='string'&&!!d.version&&Array.isArray(d.rows)&&d.rows.length<=5000&&Array.isArray(d.periods)&&d.total&&d.config;
  if(k==='staff')return p==='ALL'&&Array.isArray(d.staff)&&d.staff.length<=5000;
  if(k==='draft')return p==='ALL'&&Array.isArray(d.rows)&&d.rows.length<=5000&&typeof d.version==='string';
  if(!periodOk(p)||d.period!==p||typeof d.version!=='string'||!d.version||!Array.isArray(d.rows)||d.rows.length>5000)return false;
  if(k==='overview')return d.rows.every(r=>r&&typeof r.meter==='string');
  return k==='seed'&&typeof d.writable==='boolean'&&d.rows.every(r=>r&&typeof r.meter==='string'&&r.meter.length>0)}
 const fields=(r,names)=>Object.fromEntries(names.filter(k=>r?.[k]!==undefined).map(k=>[k,r[k]])),loc=['tower','floor','apartment','meter'];
-function clean(k,d){const base={ok:true,projectId:d.projectId};
- if(k==='catalog')return {...base,version:d.version,catalog:d.catalog.map(r=>fields(r,loc))};
- if(k==='overview')return {...base,version:d.version,period:d.period,rows:d.rows.map(r=>fields(r,[...loc,'previous','current','consumption','needsReview','checked','waiting']))};
+function clean(k,d,s){const base={ok:true,projectId:d.projectId};
+ if(k==='catalog')return {...base,version:d.version,catalog:d.catalog.map(r=>fields(r,loc)),info:fields(d.info,['name','address','unit','manager','status','startDay','endDay','avgMonths','notes'])};
+ if(k==='overview')return {...base,version:d.version,period:d.period,months:Array.isArray(d.months)?d.months.filter(periodOk):[d.period],rows:d.rows.map(r=>fields(r,[...loc,'previous','current','consumption','needsReview','checked','waiting']))};
  if(k==='period')return {...base,autoVersion:d.autoVersion,periods:d.periods.map(r=>fields(r,['period','start','end','avgMonths','status','note','configured']))};
  if(k==='assignment')return {...base,assignmentVersion:d.assignmentVersion,assignmentFix:d.assignmentFix,period:d.period,periods:d.periods,editable:false,staff:[],rows:d.rows.map(r=>fields(r,[...loc,'key','staffCode','staffName','staffActive','done','inCatalog','hasPhoto','mutable']))};
- if(k==='staff')return {...base,staff:d.staff.filter(r=>r&&String(r.code||'').trim().toUpperCase()!=='ADMIN'&&!['admin','quan tri','administrator'].includes(norm(r.role))).map(r=>fields(r,['code','name','position','shift','status','role']))};
+ if(k==='close')return {...base,closeVersion:d.closeVersion,fix:d.fix,unifiedVersion:d.unifiedVersion,readOnly:true,version:d.version,period:d.period,periods:d.periods.filter(periodOk),ready:!!d.ready,total:fields(d.total,['total','done','missing','reviewIssues','reviewPending','reviewChecked','confirmed','water','extra','duplicate','pending']),config:fields(d.config,['status']),rows:d.rows.map(r=>({...fields(r,[...loc,'inCatalog','has','ready','duplicate','reviewState','previous','current','used']),reasons:Array.isArray(r.reasons)?r.reasons.map(String):[],reviewRows:Array.isArray(r.reviewRows)?r.reviewRows.map(x=>fields(x,['meter','issue','checked','label','state','previous','current','consumption'])):[]}))};
+ if(k==='staff')return {...base,staff:d.staff.filter(r=>r&&(JSON.parse(s.id)[1]==='ADMIN'||(String(r.code||'').trim().toUpperCase()!=='ADMIN'&&!['admin','quan tri','administrator'].includes(norm(r.role))))).map(r=>fields(r,['code','name','position','shift','status','role']))};
  if(k==='draft')return {...base,version:d.version,rows:d.rows.map(r=>fields(r,loc))};
  return {...base,period:d.period,version:d.version,writable:d.writable,rows:d.rows.map(r=>({tower:r.tower,floor:r.floor,apartment:r.apartment,meter:r.meter,previous:r.previous??null,note:r.note??'',reason:r.reason??''}))}}
 async function seal(s,k,d){const bytes=ENC.encode(JSON.stringify(d));if(bytes.length>MAX)throw Error('CACHE_SIZE');const iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:ENC.encode(k)},await dataKey(s),bytes);return {iv,cipher}}
 async function unseal(s,k){const r=await txn('readonly',st=>st.get(k));if(!r||!r.cipher||r.cipher.byteLength>MAX+32)return null;return JSON.parse(DEC.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:r.iv,additionalData:ENC.encode(k)},await dataKey(s),r.cipher)))}
-async function put(k,p,d){const s=scope(),at=Date.now();if(!s||!permitted(s,k)||!valid(k,p,d))return false;try{const key=rec(s,k,p),r=await seal(s,key,{at,data:clean(k,d)});if(!same(s)||at<invalidAt(s,k))return false;await txn('readwrite',st=>st.put(r,key));const l=rec(s,k,'@latest'),pointer=await seal(s,l,{p,at});if(!same(s)||at<invalidAt(s,k))return false;await txn('readwrite',st=>st.put(pointer,l));return same(s)}catch(e){return false}}
+async function put(k,p,d){const s=scope(),at=Date.now();if(!s||!permitted(s,k)||!valid(k,p,d))return false;try{const key=rec(s,k,p),r=await seal(s,key,{at,data:clean(k,d,s)});if(!same(s)||at<invalidAt(s,k))return false;await txn('readwrite',st=>st.put(r,key));const l=rec(s,k,'@latest'),pointer=await seal(s,l,{p,at});if(!same(s)||at<invalidAt(s,k))return false;await txn('readwrite',st=>st.put(pointer,l));return same(s)}catch(e){return false}}
 async function read(s,k,p){try{const r=await unseal(s,rec(s,k,p));return same(s)&&r&&r.at>=invalidAt(s,k)&&Date.now()-r.at<=AGE&&r.at<=Date.now()+1000&&valid(k,p,r.data)?r.data:null}catch(e){return null}}
 async function get(k,p){const s=scope();return s&&permitted(s,k)?read(s,k,p):null}
 async function latest(k){const s=scope();if(!s||!permitted(s,k))return null;try{const d=await unseal(s,rec(s,k,'@latest'));return same(s)&&d?.p?read(s,k,d.p):null}catch(e){return null}}
