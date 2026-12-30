@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 
-const BUILD='water-manager-staff-admin-r3-session-cache';
+const BUILD='water-manager-staff-admin-r4-hide-provider';
 const BACKEND='https://script.google.com/macros/s/AKfycbyGukOADD3lJlR8amVhF3Slw-TLkAJmK77h5zv96wq3M1Z3yRGHIrRQnmS0SyjhGVoGcg/exec';
 const qs=new URLSearchParams(location.search);
 const PROJECT=String(qs.get('project')||qs.get('projectId')||'').trim().toUpperCase();
@@ -46,6 +46,7 @@ function isManager(){
 }
 function isRootAdmin(){const st=currentStaff();return isManager()&&txt(st&&(st.ma||st.code||st.staffCode)).toUpperCase()==='ADMIN';}
 function protectedAdmin(row){return !!row&&(txt(row.code).toUpperCase()==='ADMIN'||['admin','quan tri','administrator'].includes(norm(row.role)));}
+function visibleStaffR4(rows){return (Array.isArray(rows)?rows:[]).filter(r=>r&&(isRootAdmin()||!protectedAdmin(r)));}
 function canManageTarget(row){return isManager()&&(!protectedAdmin(row)||isRootAdmin());}
 function rid(){return 'staffadm_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,10);}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -258,6 +259,7 @@ function renderStaff(){
   const body=byId('waterStaffBody'),empty=byId('waterStaffEmpty');
   if(!body)return;
   body.innerHTML='';
+  staffRows=visibleStaffR4(staffRows);
   staffRows.forEach(function(r){
     const tr=document.createElement('tr');
     tr.innerHTML='<td>'+esc(r.code)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.position)+'</td><td>'+esc(r.shift)+'</td><td>'+esc(r.email)+'</td><td>'+esc(r.status)+'</td><td><b>'+esc(r.role)+'</b></td><td><button class="waterStaffAct" data-act="edit" type="button">Sửa</button><button class="waterStaffAct reset" data-act="reset" type="button">Đặt lại MK</button></td>';
@@ -280,7 +282,7 @@ async function loadStaff(force=true){
     const d=await postAction('stafflist',{},18000);
     if(staffScopeCheckR3()!==key||gen!==staffGenR3)throw Error('Phiên hoặc dữ liệu nhân sự đã thay đổi. Bấm Làm mới.');
     if(d.projectId!==PROJECT||!Array.isArray(d.staff))throw Error('Phản hồi nhân sự không đúng dự án.');
-    staffRows=d.staff;staffReadyR3=true;staffAtR3=Date.now();
+    staffRows=visibleStaffR4(d.staff);staffReadyR3=true;staffAtR3=Date.now();
     renderStaff();setStatus('Đã tải '+staffRows.length+' nhân sự.','ok');
   }catch(err){
     staffInvalidateR3();staffRows=[];renderStaff();setStatus(txt(err&&err.message)||'Không tải được nhân sự.','err');
@@ -311,7 +313,7 @@ async function saveEditor(){
     if(d.projectId!==PROJECT||!d.staff||!txt(d.staff.code))throw Error('Đã nhận phản hồi lưu nhưng chưa xác minh được nhân sự; bấm Làm mới.');
     const savedCode=txt(d.staff.code).toUpperCase(),prior=staffRows.find(r=>txt(r.code).toUpperCase()===savedCode);
     staffRows=staffRows.filter(r=>txt(r.code).toUpperCase()!==savedCode);
-    staffRows.push({...prior,...d.staff});
+    staffRows=visibleStaffR4([...staffRows,{...prior,...d.staff}]);
     staffRows.sort((a,b)=>txt(a.code).localeCompare(txt(b.code),'vi',{numeric:true,sensitivity:'base'}));
     staffReadyR3=true;staffAtR3=priorFresh?priorAt:0;renderStaff();
   }catch(err){staffInvalidateR3();setStatus(txt(err&&err.message)||'Không lưu được nhân sự.','err');}
